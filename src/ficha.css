@@ -1,0 +1,61 @@
+/* Ficha complementaria · Cuaderno */
+.ft,.ft-seccion,.ft-columna,.ft-bloque[open]{display:grid;gap:16px;min-width:0}
+.ft-cab .entrada{max-width:min(100%,340px);background:white}
+.ft-identidad,.ft-id summary,.ft-multi summary,.ft-sub,.ft-ejes,.ft-fin{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ft-identidad{justify-content:space-between;background:var(--nav);border-radius:14px;padding:17px 22px;color:#fff}
+.ft-identidad strong{font-size:1.18rem;letter-spacing:-.01em}
+.ft-identidad p{font-size:.87rem;color:#e2f3f2;margin-top:3px}
+.ft-identidad button{color:var(--tinta)}
+.ft-id{border:1px solid var(--regla);background:var(--papel);border-radius:10px;padding:12px 18px}
+.ft-id summary,.ft-multi summary,.ft-bloque summary,.ft-anotaciones summary{color:var(--marca);font-weight:620;cursor:pointer}
+.ft-id summary::before,.ft-multi summary::before{content:'+';font-size:1rem}
+.ft-id[open] summary::before,.ft-multi[open] summary::before{content:'−'}
+.ft-id summary span{color:var(--tinta-2);font-weight:400;margin-left:auto;font-size:.9rem}
+.ft-id dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px}
+.ft-id dt{color:var(--tinta-2);font-size:.85rem}.ft-id dd{margin:2px 0 0}
+.ft-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ft-pasos button{display:flex;align-items:center;gap:14px;text-align:left;background:white;border-radius:11px;border:1px solid var(--regla);padding:14px 17px;color:var(--tinta)}
+.ft-pasos button[aria-current]{background:var(--suave);border-color:var(--marca);box-shadow:inset 4px 0 var(--marca)}
+.ft-pasos button:hover,.ft-sub button:hover,.ft-ejes button:hover{border-color:var(--marca)}
+.ft-pasos b{display:grid;place-items:center;width:34px;height:34px;background:var(--mesa);border:1px solid var(--regla);border-radius:50%;flex:none;font-variant-numeric:tabular-nums}
+.ft-pasos [aria-current] b{color:white;background:var(--marca)}
+.ft-pasos strong,.ft-pasos small{display:block}.ft-pasos strong{font-size:.81rem;text-transform:uppercase;color:var(--marca);letter-spacing:.07em}.ft-pasos small,.ft-columna small,.ft .campo small{color:var(--tinta-2)}
+.ft-cuerpo{border:0;margin:0;padding:0;min-width:0}
+.ft-cuerpo .campo,.ft-seccion>*,.ft-par>*,.ft-cruce>*{min-width:0}
+.ft .campo textarea{display:block;line-height:1.5}
+.ft .campo small{display:block;text-align:right;margin:3px 0 -8px}
+.ft-par,.ft-checks,.ft-cruce{display:grid;gap:15px 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ft-dimension,.ft-bloque{border-top:1px solid var(--regla);padding-top:16px;display:grid;gap:12px}
+.ft-dimension .ft-par{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.ft-multi{background:var(--mesa);padding:12px 14px;border-radius:10px}
+.ft-multi summary{line-height:1.35}
+.ft-checks{margin-top:12px;gap:6px 18px;font-size:.92rem}
+.ft-checks label,.ft-cita label,.ft-ejes label{cursor:pointer;display:flex;align-items:flex-start;gap:8px;padding:6px 0}
+.ft input[type=checkbox]{width:18px;height:18px;flex:none;margin:2px 0 0}
+.ft-seleccion{color:var(--tinta-2);font-size:.87rem}.ft-seleccion:empty{display:none}
+.ft-sub,.ft-ejes{gap:7px}.ft-sub button,.ft-ejes button{background:white;color:var(--tinta);border-radius:8px;border:1px solid var(--regla);padding:8px 13px;font-weight:600;min-height:43px}
+.ft-sub button[aria-pressed=true]{background:var(--marca);color:#fff}
+.ft-ejes button{flex:auto;font-size:.92rem;border-bottom:3px solid var(--c,var(--regla))}
+.ft-ejes button[aria-pressed=true]{background:var(--c,var(--marca));color:#fff;border-color:transparent}
+.ft-ejes span{margin-left:8px;font-weight:400;font-size:.85rem}
+.ft-ejes label{border:1px solid var(--regla);border-radius:8px;padding:9px;font-size:.87rem}
+.ft-cruce{align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
+.ft-fuentes{padding:17px;background:var(--mesa);border-radius:12px;border:1px solid var(--regla)}
+.ft-fuentes>.nota,.ft-fuentes input.entrada{margin:9px 0;font-size:.9rem}
+.ft-scroll{max-height:480px;overflow:auto;overscroll-behavior:contain}
+.ft-cita{background:white;border-radius:9px;padding:8px 12px;margin:6px 0;border:1px solid var(--regla)}
+.ft-cita:has(input:checked){border-color:var(--marca);background:var(--suave)}
+.ft-cita label{flex-wrap:wrap;font-size:.88rem;color:var(--marca);align-items:center}
+.ft-cita summary{cursor:pointer;font:1rem/1.5 Georgia,serif}
+.ft-cita p,.ft-anotaciones p{font-size:.9rem;margin-top:9px}
+.ft-anotaciones{padding:10px 14px;background:var(--mesa);border-radius:9px}
+.ft-bloque summary{font-size:1.06rem;padding:4px 0}
+.ft-fin{justify-content:flex-end}.ft-fin:empty{display:none}
+.ft .hoja+.hoja{margin-top:0}
+.ft .aviso{margin:0}
+.ft [data-solo-lectura=true] :is(textarea,select):disabled{color:var(--tinta);opacity:1;background:var(--mesa)}
+body[data-tema="b"] .enlaces{flex-wrap:wrap}
+@media(max-width:1100px){.ft-pasos button{padding:12px;gap:8px;font-size:.9rem}.ft-pasos b{display:none}.ft-cruce{gap:14px}.ft-fuentes{padding:11px}}
+@media(max-width:980px){.marco .enlaces{flex-wrap:wrap}}
+@media(max-width:800px){.ft-cruce,.ft-par,.ft-checks,.ft-id dl,.ft-dimension .ft-par{grid-template-columns:minmax(0,1fr)}.ft-scroll{max-height:330px}.ft-pasos{gap:6px}.ft-id summary span{margin-left:0}.ft .hoja{padding:16px}.ft{gap:12px}}
+@media(max-width:530px){.ft-pasos button{align-items:start;font-size:.8rem;padding:9px 6px 9px 9px}.ft-pasos strong{font-size:.68rem;letter-spacing:.02em}.ft-pasos small{font-size:.73rem;margin-top:4px}.ft-identidad{padding:14px}.ft .btn{white-space:normal}.ft-id{padding:12px}.ft .ft-sub button{width:100%}.marco .enlaces:has([data-v="ficha"]) button[data-v="ficha"]{grid-column:span 2}}

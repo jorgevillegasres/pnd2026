@@ -1,0 +1,418 @@
+{
+ "CHO-P1.1-01": {
+  "propuesta": "Realizar mesas de revisión predial con los consejos y entregar una ruta escrita por expediente.",
+  "indicador": "Expedientes con ruta de trámite acordada",
+  "meta": "4 expedientes a junio de 2027",
+  "estrategia": "1.4.1 Articulación Nación-territorio y gobernanza multinivel",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P1.2-01": {
+  "propuesta": "Crear una escuela itinerante de contratación con tutoría contable y ejercicios de presupuesto.",
+  "indicador": "Organizaciones que completan un ejercicio supervisado",
+  "meta": "6 organizaciones en 2027",
+  "estrategia": "1.2.2 Modernización de la gestión financiera y asociativa de los territorios",
+  "comision": "Comisión II",
+  "sector": "Función pública"
+ },
+ "CHO-P1.3-01": {
+  "propuesta": "Instalar una mesa trimestral con agenda comunitaria y seguimiento público de compromisos.",
+  "indicador": "Sesiones con informe de avance publicado",
+  "meta": "4 sesiones anuales desde 2027",
+  "estrategia": "1.4.1 Articulación Nación-territorio y gobernanza multinivel",
+  "comision": "Comisión II",
+  "sector": "Planeación"
+ },
+ "CHO-P1.F-01": {
+  "propuesta": "Publicar fichas de inversión con ejecución y responsable en carteleras y medios digitales.",
+  "indicador": "Puntos con fichas de inversión actualizadas",
+  "meta": "5 puntos activos a diciembre de 2027",
+  "estrategia": "1.3.1 Integración, monitoreo y simplificación de la información territorial",
+  "comision": "Comisión II",
+  "sector": "Estadística"
+ },
+ "CHO-P2.1-01": {
+  "propuesta": "Concertar una pauta de evaluación que reconozca proyectos pedagógicos con mayores y familias.",
+  "indicador": "Escuelas que prueban la pauta concertada",
+  "meta": "3 escuelas durante 2027",
+  "estrategia": "2.1.2 Formación integral, pertinencia de los aprendizajes y equidad",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P2.2-01": {
+  "propuesta": "Diseñar con instituciones y jóvenes dos trayectos de formación superior territorial con apoyo de movilidad.",
+  "indicador": "Cupos con apoyo de transporte previsto",
+  "meta": "30 cupos ofertados a 2028",
+  "estrategia": "2.2.1 Educación media y tránsito a la formación posmedia",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P2.3-01": {
+  "propuesta": "Elaborar secuencias de historia oral con autorización previa para su uso escolar.",
+  "indicador": "Secuencias revisadas por portadores de saber",
+  "meta": "4 secuencias al finalizar 2027",
+  "estrategia": "2.1.2 Formación integral, pertinencia de los aprendizajes y equidad",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P2.4-01": {
+  "propuesta": "Acompañar la incorporación de la Cátedra en los planes de aula con tiempo docente y materiales.",
+  "indicador": "Sedes con programación anual y recursos asignados",
+  "meta": "8 sedes en 2028",
+  "estrategia": "2.1.2 Formación integral, pertinencia de los aprendizajes y equidad",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P2.5-01": {
+  "propuesta": "Conformar un comité editorial comunitario que documente ajustes y permisos de publicación.",
+  "indicador": "Materiales con revisión comunitaria registrada",
+  "meta": "6 materiales a junio de 2028",
+  "estrategia": "2.1.2 Formación integral, pertinencia de los aprendizajes y equidad",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P2.6-01": {
+  "propuesta": "Dotar laboratorios comunitarios con herramientas sin conexión y tutoría para investigación local.",
+  "indicador": "Proyectos que usan el laboratorio comunitario",
+  "meta": "6 proyectos terminados en 2028",
+  "estrategia": "2.3.1 Talento para la innovación basada en conocimiento",
+  "comision": "Comisión II",
+  "sector": "Ciencia, tecnología e innovación"
+ },
+ "CHO-P2.F-01": {
+  "propuesta": "Acordar planes escolares de continuidad con rutas alternas y actividades fuera de línea.",
+  "indicador": "Sedes con plan de continuidad probado",
+  "meta": "5 sedes a diciembre de 2027",
+  "estrategia": "2.1.3 Acceso, permanencia y culminación desde la educación inicial a la educación superior sin interrupciones",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P3.1-01": {
+  "propuesta": "Acompañar alternativas de ingreso definidas con familias y equipos civiles de atención territorial.",
+  "indicador": "Iniciativas de sustento con acompañamiento",
+  "meta": "6 iniciativas en 2027",
+  "estrategia": "3.2.6 Territorios libres de cultivos ilícitos y respuestas integrales frente al fenómeno de las drogas",
+  "comision": "Comisión II",
+  "sector": "Inclusión Social y Reconciliación"
+ },
+ "CHO-P3.2-01": {
+  "propuesta": "Concertar medidas colectivas de cuidado y un canal reservado de orientación jurídica.",
+  "indicador": "Organizaciones con ruta colectiva acordada",
+  "meta": "3 organizaciones a junio de 2027",
+  "estrategia": "3.4.3 Reconciliación y protección de personas y colectivos",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P3.3-01": {
+  "propuesta": "Programar revisiones participativas de condiciones para retornos voluntarios y alternativas de permanencia.",
+  "indicador": "Procesos con informe de condiciones y compromisos",
+  "meta": "2 informes a septiembre de 2027",
+  "estrategia": "3.4.2 Oportunidades para las víctimas",
+  "comision": "Comisión II",
+  "sector": "Inclusión Social y Reconciliación"
+ },
+ "CHO-P3.4-01": {
+  "propuesta": "Establecer un calendario de preparación con recursos para transporte, lectura y devolución territorial.",
+  "indicador": "Encuentros con materiales y movilidad previstos",
+  "meta": "4 encuentros con preparación en 2027",
+  "estrategia": "3.3.2 Fortalecer organizaciones e instancias para la promoción de la participación ciudadana en los territorios",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P3.F-01": {
+  "propuesta": "Organizar jornadas de atención confidencial con equipos capacitados en discriminación y diversidad.",
+  "indicador": "Jornadas de orientación disponibles",
+  "meta": "12 jornadas en 2028",
+  "estrategia": "3.2.1 Justicia articulada, descentralizada y efectiva para la resolución de conflictos",
+  "comision": "Comisión II",
+  "sector": "Justicia y del derecho"
+ },
+ "CHO-P4.1-01": {
+  "propuesta": "Preparar planes de operación y mantenimiento con recursos identificados para los puestos rurales.",
+  "indicador": "Puestos con plan operativo financiado",
+  "meta": "2 puestos a diciembre de 2027",
+  "estrategia": "4.1.1 Salud en las regiones",
+  "comision": "Comisión II",
+  "sector": "Salud y protección social"
+ },
+ "CHO-P4.2-01": {
+  "propuesta": "Concertar con la red de parteras una ruta de reconocimiento y remuneración con seguimiento territorial.",
+  "indicador": "Acuerdos de remuneración con seguimiento semestral",
+  "meta": "2 acuerdos suscritos en 2028",
+  "estrategia": "4.6.1 Cierre de brechas en educación, salud y justicia para pueblos y comunidades étnicas",
+  "comision": "Comisión II",
+  "sector": "Salud y protección social"
+ },
+ "CHO-P4.3-01": {
+  "propuesta": "Fortalecer huertas diversificadas con bancos de semillas y entregas acordadas con comedores escolares.",
+  "indicador": "Huertas que abastecen comedores después del autoconsumo",
+  "meta": "20 huertas en 2028",
+  "estrategia": "4.1.4 Seguridad alimentaria y nutricional: articulación institucional y abastecimiento territorial",
+  "comision": "Comisión II",
+  "sector": "Agropecuario, pesquero y de desarrollo rural"
+ },
+ "CHO-P4.4-01": {
+  "propuesta": "Habilitar puntos de acopio con báscula, protocolo de precios y acuerdos de venta directa.",
+  "indicador": "Asociaciones con contratos de venta directa",
+  "meta": "3 asociaciones en 2028",
+  "estrategia": "4.6.3 Desarrollo de las economías propias, el turismo y el desarrollo productivo",
+  "comision": "Comisión II",
+  "sector": "Comercio, industria y turismo"
+ },
+ "CHO-P4.5-01": {
+  "propuesta": "Vincular a jóvenes con talleres locales y dotar un banco rotativo de herramientas.",
+  "indicador": "Aprendices que concluyen la práctica acompañada",
+  "meta": "15 aprendices a diciembre de 2027",
+  "estrategia": "4.2.3 Inclusión productiva para población pobre y vulnerable",
+  "comision": "Comisión II",
+  "sector": "Trabajo"
+ },
+ "CHO-P4.6-01": {
+  "propuesta": "Acordar un servicio de relevo de cuidados con personal formado y horarios definidos por las usuarias.",
+  "indicador": "Turnos semanales de relevo disponibles",
+  "meta": "4 turnos semanales desde 2028",
+  "estrategia": "4.3.5 Mujer, cuidado, autonomía y vida libre de violencias",
+  "comision": "Comisión II",
+  "sector": "Inclusión Social y Reconciliación"
+ },
+ "CHO-P4.7-01": {
+  "propuesta": "Adecuar accesos, publicar convocatorias sonoras y revisar barreras con personas con discapacidad.",
+  "indicador": "Sedes con accesibilidad comprobada por sus usuarios",
+  "meta": "3 sedes a junio de 2028",
+  "estrategia": "4.3.3 Atención integral, apoyos y autonomía para una vida independiente",
+  "comision": "Comisión II",
+  "sector": "Inclusión Social y Reconciliación"
+ },
+ "CHO-P4.8-01": {
+  "propuesta": "Financiar círculos intergeneracionales con acuerdos comunitarios sobre registro y uso de saberes.",
+  "indicador": "Círculos con facilitadores remunerados",
+  "meta": "6 círculos en 2027",
+  "estrategia": "4.6.6 Pervivencia de la cultura de los pueblos y comunidades étnicas",
+  "comision": "Comisión II",
+  "sector": "Cultura"
+ },
+ "CHO-P4.9-01": {
+  "propuesta": "Crear una agenda de circulación artística remunerada con acompañamiento en contratación cultural.",
+  "indicador": "Presentaciones remuneradas realizadas",
+  "meta": "12 presentaciones en 2028",
+  "estrategia": "4.4.5 Fortalecimiento de capacidades de agentes culturales",
+  "comision": "Comisión II",
+  "sector": "Cultura"
+ },
+ "CHO-P4.10-01": {
+  "propuesta": "Adecuar un espacio multipropósito con calendario comunitario de juegos y encuentros.",
+  "indicador": "Espacios con cubierta y programación comunitaria",
+  "meta": "1 espacio habilitado en 2028",
+  "estrategia": "4.4.9 Infraestructura y financiación territorial para el deporte",
+  "comision": "Comisión II",
+  "sector": "Deporte"
+ },
+ "CHO-P4.11-01": {
+  "propuesta": "Financiar movilidad y acompañamiento a escuelas deportivas con criterios públicos de selección.",
+  "indicador": "Salidas con transporte y plan de entrenamiento",
+  "meta": "4 salidas durante 2028",
+  "estrategia": "4.4.6 Formación integral y desarrollo del talento deportivo",
+  "comision": "Comisión II",
+  "sector": "Deporte"
+ },
+ "CHO-P4.12-01": {
+  "propuesta": "Acordar mejoras de abastecimiento y mantenimiento con formación y repuestos disponibles en territorio.",
+  "indicador": "Sistemas con mantenimiento comunitario financiado",
+  "meta": "3 sistemas a diciembre de 2028",
+  "estrategia": "4.6.4 Hábitat y servicios públicos con pertinencia cultural",
+  "comision": "Comisión II",
+  "sector": "Vivienda, ciudad y territorio"
+ },
+ "CHO-P4.13-01": {
+  "propuesta": "Diseñar mejoras habitacionales adaptadas a las crecientes y a los usos productivos familiares.",
+  "indicador": "Viviendas con diseño acordado con sus ocupantes",
+  "meta": "10 diseños a junio de 2028",
+  "estrategia": "4.5.2 Acceso a vivienda digna",
+  "comision": "Comisión II",
+  "sector": "Vivienda, ciudad y territorio"
+ },
+ "CHO-P4.14-01": {
+  "propuesta": "Establecer una revisión participativa de cobertura y devolver resultados agregados en territorio.",
+  "indicador": "Operativos con revisión territorial de cobertura",
+  "meta": "2 ejercicios de revisión en 2027",
+  "estrategia": "4.6.5 Eficiencia de los sistemas de información estadística y focalización diferencial",
+  "comision": "Comisión II",
+  "sector": "Estadística"
+ },
+ "CHO-P4.F-01": {
+  "propuesta": "Pilotear un servicio fluvial con asistencia al embarque y horarios concertados.",
+  "indicador": "Embarcaderos con servicio de apoyo en operación",
+  "meta": "2 embarcaderos en 2028",
+  "estrategia": "4.5.3 Movilidad centrada en la ciudadanía",
+  "comision": "Comisión II",
+  "sector": "Transporte"
+ },
+ "CHO-P5.1-01": {
+  "propuesta": "Acordar una ruta temprana de información y participación con los consejos afectados por proyectos ambientales.",
+  "indicador": "Proyectos con ruta de participación documentada",
+  "meta": "3 casos piloto a diciembre de 2027",
+  "estrategia": "5.4.1 Conservación y aprovechamiento sostenible del capital natural",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P5.2-01": {
+  "propuesta": "Diseñar adecuaciones de muelles de uso cotidiano con revisión comunitaria de impactos.",
+  "indicador": "Muelles con diseño concertado",
+  "meta": "2 diseños en 2027",
+  "estrategia": "5.1.7 Corredores Nacionales Estratégicos de Infraestructura de Transporte",
+  "comision": "Comisión II",
+  "sector": "Transporte"
+ },
+ "CHO-P5.3-01": {
+  "propuesta": "Acordar una cadena de frío compartida para la pesca artesanal con costos de operación publicados.",
+  "indicador": "Grupos con acceso a conservación en frío",
+  "meta": "4 grupos a junio de 2028",
+  "estrategia": "5.1.8 Agroindustria: transformación productiva, admisibilidad sanitaria y nuevos mercados",
+  "comision": "Comisión II",
+  "sector": "Agropecuario, pesquero y de desarrollo rural"
+ },
+ "CHO-P5.4-01": {
+  "propuesta": "Fortalecer la programación educativa de radio y habilitar puntos comunitarios de conectividad.",
+  "indicador": "Puntos con servicio de radio y conectividad",
+  "meta": "6 puntos en 2028",
+  "estrategia": "5.2.5 El Sistema Operativo de la Patria Milagro: Transformación digital y conectividad",
+  "comision": "Comisión II",
+  "sector": "Tecnologías de la Información y las Comunicaciones"
+ },
+ "CHO-P5.F-01": {
+  "propuesta": "Organizar rutas de aprovechamiento de residuos y producción comunitaria de abono.",
+  "indicador": "Plazas con separación y recolección acordadas",
+  "meta": "2 plazas a diciembre de 2027",
+  "estrategia": "5.4.3 Bioeconomía regenerativa y sostenible y Economía circular: de la biodiversidad a los mercados",
+  "comision": "Comisión II",
+  "sector": "Ambiente y desarrollo sostenible"
+ },
+ "CHO-P6.1-01": {
+  "propuesta": "Programar brigadas interinstitucionales con seguimiento presencial y telefónico de solicitudes.",
+  "indicador": "Brigadas con reporte de trámites resueltos",
+  "meta": "4 brigadas al año desde 2027",
+  "estrategia": "6.1.1 Acceso sin fricciones (gobierno digital y acceso híbrido)",
+  "comision": "Comisión II",
+  "sector": "Función pública"
+ },
+ "CHO-P6.2-01": {
+  "propuesta": "Ofrecer tutorías para estructuración de proyectos y revisión de requisitos con las organizaciones.",
+  "indicador": "Proyectos completos preparados en tutoría",
+  "meta": "5 proyectos a septiembre de 2027",
+  "estrategia": "6.2.2 Un Estado que abre oportunidades (compras públicas, infraestructura pública digital e inversión)",
+  "comision": "Comisión II",
+  "sector": "Planeación"
+ },
+ "CHO-P6.3-01": {
+  "propuesta": "Organizar rutas conjuntas de transporte y compras locales para asociaciones de productores.",
+  "indicador": "Rutas de comercialización con fletes compartidos",
+  "meta": "2 rutas en 2028",
+  "estrategia": "6.2.2 Un Estado que abre oportunidades (compras públicas, infraestructura pública digital e inversión)",
+  "comision": "Comisión II",
+  "sector": "Agropecuario, pesquero y de desarrollo rural"
+ },
+ "CHO-P6.F-01": {
+  "propuesta": "Crear un registro de compromisos con responsable institucional y fecha de respuesta.",
+  "indicador": "Compromisos con responsable y plazo visibles",
+  "meta": "100 % de los compromisos del piloto en 2027",
+  "estrategia": "6.3.3 Un Estado que responde por lo público (integridad y transparencia, contratación con idoneidad)",
+  "comision": "Comisión II",
+  "sector": "Función pública"
+ },
+ "CHO-P7.1-01": {
+  "propuesta": "Realizar diagnósticos participativos de riesgo y comparar alternativas de permanencia y reubicación voluntaria.",
+  "indicador": "Sectores con alternativas discutidas públicamente",
+  "meta": "2 sectores a diciembre de 2027",
+  "estrategia": "7.4.1 Territorios seguros y resilientes",
+  "comision": "Comisión II",
+  "sector": "Vivienda, ciudad y territorio"
+ },
+ "CHO-P7.2-01": {
+  "propuesta": "Establecer reservas rotativas de semillas y herramientas para recuperación de medios de vida.",
+  "indicador": "Familias con acceso a la reserva comunitaria",
+  "meta": "24 familias en 2028",
+  "estrategia": "7.2.3 Reactivación y recuperación del sector agropecuario",
+  "comision": "Comisión II",
+  "sector": "Agropecuario, pesquero y de desarrollo rural"
+ },
+ "CHO-P7.3-01": {
+  "propuesta": "Estructurar una cartera de obras colectivas con costos y fuentes de financiación identificadas.",
+  "indicador": "Iniciativas con presupuesto y fuente identificada",
+  "meta": "3 iniciativas en 2028",
+  "estrategia": "7.3.1 Arquitectura y Gobernanza para la Financiación de la Recuperación y Recuperación Resiliente",
+  "comision": "Comisión II",
+  "sector": "Hacienda y crédito público"
+ },
+ "CHO-P7.4-01": {
+  "propuesta": "Diseñar y probar con la comunidad una red de alertas accesibles con apoyos para la movilidad.",
+  "indicador": "Ejercicios de alerta accesible realizados",
+  "meta": "2 ejercicios durante 2027",
+  "estrategia": "7.4.1 Territorios seguros y resilientes",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P7.F-01": {
+  "propuesta": "Incorporar apoyos a redes de cuidado y pequeños negocios en los planes de recuperación local.",
+  "indicador": "Planes con un componente de cuidado e ingresos",
+  "meta": "2 planes a junio de 2028",
+  "estrategia": "7.2.2 Recuperación y fortalecimiento del tejido productivo, científico, tecnológico y empresarial de los territorios afectados",
+  "comision": "Comisión II",
+  "sector": "Inclusión Social y Reconciliación"
+ },
+ "CHO-P1.1-02": {
+  "propuesta": "Incluir devolución cartográfica y registro de observaciones en cada revisión predial.",
+  "indicador": "Consejos que reciben devolución cartográfica",
+  "meta": "4 consejos en 2027",
+  "estrategia": "1.4.1 Articulación Nación-territorio y gobernanza multinivel",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P2.4-02": {
+  "propuesta": "Crear muestras pedagógicas territoriales con participación de estudiantes y familias.",
+  "indicador": "Muestras de experiencias pedagógicas realizadas",
+  "meta": "2 muestras en 2028",
+  "estrategia": "2.1.2 Formación integral, pertinencia de los aprendizajes y equidad",
+  "comision": "Comisión II",
+  "sector": "Educación"
+ },
+ "CHO-P3.4-02": {
+  "propuesta": "Programar espacios de preparación y devolución con participación de lideresas y apoyo al cuidado.",
+  "indicador": "Encuentros con medidas de participación y cuidado",
+  "meta": "4 encuentros a diciembre de 2027",
+  "estrategia": "3.3.2 Fortalecer organizaciones e instancias para la promoción de la participación ciudadana en los territorios",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ },
+ "CHO-P4.2-02": {
+  "propuesta": "Incluir un componente de movilidad fluvial en los acuerdos con las redes de parteras.",
+  "indicador": "Rutas con costos de movilidad acordados",
+  "meta": "3 rutas en 2028",
+  "estrategia": "4.6.1 Cierre de brechas en educación, salud y justicia para pueblos y comunidades étnicas",
+  "comision": "Comisión II",
+  "sector": "Salud y protección social"
+ },
+ "CHO-P5.4-02": {
+  "propuesta": "Desarrollar un ciclo práctico de mantenimiento y producción radial comunitaria.",
+  "indicador": "Jóvenes que completan el ciclo práctico",
+  "meta": "10 jóvenes a junio de 2028",
+  "estrategia": "5.2.5 El Sistema Operativo de la Patria Milagro: Transformación digital y conectividad",
+  "comision": "Comisión II",
+  "sector": "Tecnologías de la Información y las Comunicaciones"
+ },
+ "CHO-P6.1-02": {
+  "propuesta": "Entregar comprobantes de trámite con plazo, contacto y alternativa de respuesta presencial.",
+  "indicador": "Brigadas que entregan comprobantes de seguimiento",
+  "meta": "4 brigadas en 2027",
+  "estrategia": "6.1.1 Acceso sin fricciones (gobierno digital y acceso híbrido)",
+  "comision": "Comisión II",
+  "sector": "Función pública"
+ },
+ "CHO-P7.4-02": {
+  "propuesta": "Documentar las fallas de cobertura de cada simulacro y acordar medidas de mejora.",
+  "indicador": "Informes de cobertura con ajustes acordados",
+  "meta": "2 informes a diciembre de 2027",
+  "estrategia": "7.4.1 Territorios seguros y resilientes",
+  "comision": "Comisión II",
+  "sector": "Interior"
+ }
+}

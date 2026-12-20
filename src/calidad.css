@@ -1,0 +1,44 @@
+/* El código, el testimonio y los datos acompañan al análisis. */
+.qc-voz{position:sticky;top:0;z-index:3;background:var(--papel);padding:10px 0 4px;border-bottom:1px solid var(--regla)}
+.qc-voz .cita{margin:8px 0 5px;padding:10px 15px;font-size:1.04rem;line-height:1.4;max-height:21vh;overflow:auto;scrollbar-width:thin}
+.qc-voz .cita small{display:block;margin-top:5px;font: .89rem/1.38 var(--texto);color:var(--tinta-2)}
+.qc-voz .cod{font-weight:750}
+.as-editor .as-decision{padding:9px 10px}
+.as-editor :is(input,select,textarea,summary,button){scroll-margin-top:calc(21vh + 78px);scroll-margin-bottom:114px}
+.as-editor .as-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.as-sub label.campo{margin:0;min-width:205px}
+#qc-falta{font-size:.88rem;color:var(--marca);margin-bottom:6px;font-weight:600}
+.as-decision:has(.principal:disabled) #qc-falta{color:var(--ambar)}
+.as-decision .btn.principal:disabled{background:#e8eae1;color:#495b50;opacity:1;box-shadow:none;transform:none;border-color:var(--regla);cursor:not-allowed}
+.as-editor>label.campo,.qc-duda .campo,#qc-testimonio,.qc-ficha,#qc-propuesta .dos,.qc-importar .btn{margin-top:12px}
+#qc-propuesta>p{margin-top:14px}
+.as-editor .as-decision .btn{white-space:normal;overflow-wrap:anywhere}
+.qc-importar summary,.qc-cambios summary{cursor:pointer;color:var(--marca);font-weight:650}
+.qc-importar summary{font-size:.88rem}
+.qc-original,.qc-cambio,.qc-enlaces,.as-sintesis p{overflow-wrap:anywhere;white-space:pre-line}
+.qc-cambio,.qc-original{background:#f4f5ec;border-left:3px solid var(--marca);padding:12px;margin:10px 0;font-size:.93rem}
+.qc-diff{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:8px}
+.qc-diff b{grid-column:1/-1}
+.qc-diff p{background:var(--papel);padding:8px}
+.qc-diff p:last-child{background:var(--suave)}
+.qc-cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--suave);border-radius:10px;overflow:hidden;gap:1px}
+.qc-cifras>div{padding:12px 14px;color:var(--nav);font-size:.86rem;font-weight:600;border-left:1px solid var(--regla)}
+.qc-cifras>div:first-child{border:0}
+.qc-cifras strong{display:block;font:700 1.55rem/1.2 var(--rotulo);margin-bottom:4px}
+.qc-ambar{background:#fff1ce;color:var(--ambar);padding:10px}
+.qc-enlaces,.qc-ejes{margin-block:10px;gap:8px}
+.qc-ejes{display:grid;grid-template-columns:repeat(2,1fr);font-size:.87rem}
+.qc-ejes span{padding:5px;background:var(--suave)}
+.as-sintesis #qc-error{flex:1 1 220px}
+#dlg .qc-cifras{grid-template-columns:repeat(2,1fr);margin:12px 0}
+#dlg details{cursor:pointer;overflow-wrap:anywhere;margin:12px 0}
+#dlg summary{font-weight:650}
+.as-editor .qc-duda{border-top:1px solid var(--regla);padding-top:12px}
+@media(max-width:760px){
+ .qc-cifras{grid-template-columns:repeat(2,1fr)}
+ .qc-diff,.qc-ejes{grid-template-columns:1fr}
+ .as-linea{flex-wrap:wrap}
+ .as-editor .as-sub label.campo{width:100%}
+ .qc-voz .cita{max-height:18vh}
+}
+@media(max-height:540px){.qc-voz,.as-editor .as-decision{position:static}}

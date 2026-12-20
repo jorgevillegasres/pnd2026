@@ -1,0 +1,21 @@
+# Piloto aislado. Un único servicio y un disco para los cierres de prueba.
+services:
+  - type: web
+    name: cuaderno-encp-piloto
+    runtime: python
+    region: virginia
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements.txt && python -X utf8 herramientas/armar.py
+    startCommand: python -m servidor.web
+    healthCheckPath: /salud
+    disk:
+      name: cuaderno-piloto
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PND_ACCESOS
+        sync: false
+      - key: PND_DIRECTORIO
+        value: /var/data

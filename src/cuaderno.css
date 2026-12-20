@@ -1,0 +1,201 @@
+/* Cuaderno territorial. Ilustraciones de la presentación compartida por el ENCP. */
+:root,body[data-tema]{
+ --nav:#153c32;--tinta:#1d3029;--tinta-2:#506057;--mesa:#f6f3e9;--papel:#fffefa;
+ --regla:#d6d6c6;--marca:#12634d;--marca-tinta:#fff;--suave:#e6f0e6;--sello:#206546;
+ --ambar:#87510e;--oro:#ffc758;--contorno:#273d32;--radio:7px;--radio-g:12px;
+ --eje-1:#256546;--eje-2:#266285;--eje-3:#854964;--eje-4:#17656e;
+ --eje-5:#925314;--eje-6:#655287;--eje-7:#526526;
+ --sombra:0 2px 0 #203b2710;
+ --rotulo:"Bahnschrift","Franklin Gothic Medium","Segoe UI",system-ui,sans-serif;
+}
+body[data-tema=b]{--radio-g:8px;--radio:5px}
+body{background-color:var(--mesa)}
+.main{padding-top:24px}
+.cab{background:var(--papel);min-height:68px;padding-block:10px;gap:14px;border-color:#cfcfbd}
+.cab .entidad b{color:var(--nav);font-weight:740}
+.cab #btn-sinc,.rol-activo{color:var(--marca);border:1px solid #cbdccb;background:#ecf4e9;border-radius:7px}
+.rol-activo{display:flex;align-items:center;gap:7px;font-size:.85rem;font-weight:650;color:var(--nav);background:none;padding:7px 10px;border-color:transparent}
+.rol-activo:hover{background:var(--mesa)}
+.cab #btn-sinc:hover{border-color:var(--marca)}
+.cab select{max-width:190px}
+.nav{background:var(--nav);color:#fffdef;isolation:isolate}
+.nombre{font-weight:750;letter-spacing:-.035em}
+.nombre small{color:#ffda89}
+.nombre svg{width:44px;flex:none}
+.enlaces button{color:#e9f2e8;font-size:.96rem;gap:14px;font-weight:550;border-radius:7px}
+.enlaces .icono{height:20px;width:20px}
+.marco .nav .enlaces button[aria-current]{background:var(--oro);color:#192e25;font-weight:700;box-shadow:0 2px 0 #071f1c}
+.nav .enlaces button[aria-current] .icono{color:inherit}
+.nav .enlaces button:hover:not([aria-current]){background:#ffffff19}
+.btn{border-color:#bfc8b9;transition:background-color .15s,transform .15s}
+.btn.principal,.btn.sello{border-color:#144331;box-shadow:0 2px 0 #0b392d}
+.btn.principal:hover,.btn.sello:hover{transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.campo input,.campo textarea,.campo select,.entrada,.cab select{background:#fff;border-color:#bfc7ba}
+label.campo>span{font-weight:630}
+h1,h2,h3{color:var(--tinta)}
+h1{font-weight:750}
+h2{font-weight:700}
+.ft-identidad strong,.ft-identidad p{color:white}
+@media(min-width:981px){
+ body[data-tema=a] .nav{padding-bottom:0}
+ body[data-tema=a] .nav .enlaces{padding-bottom:16px;flex-shrink:0;flex-basis:auto}
+ body[data-tema=a] .paisaje-lateral{margin:0 -14px;height:clamp(86px,22vh,265px);flex-shrink:0;order:5;
+ background:linear-gradient(180deg,var(--nav) 0%,transparent 56%),url(vineta-ribera.jpg) 57% 100%/cover}
+}
+@media(min-width:981px) and (max-height:710px){body[data-tema=a] .paisaje-lateral{display:none}}
+@media(max-width:1220px){.cab{gap:9px}.cab:has(select) .rol-activo{display:none}}
+/* Portada en dos viñetas. El texto siempre se mantiene fuera de las ilustraciones. */
+.portada{isolation:isolate;position:relative;background:#fff7dc;border:2px solid var(--contorno);
+ box-shadow:3px 4px 0 #23372b;margin:0 3px 24px 0;border-radius:10px;overflow:hidden;
+ display:grid;grid-template-columns:51% minmax(0,1fr);min-height:clamp(191px,15vw,226px)}
+.letrero{padding:clamp(20px,2vw,34px) 8% clamp(20px,2vw,34px) clamp(20px,2.55vw,39px);
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;isolation:isolate}
+.letrero:before,.guia-pase:before{position:absolute;content:"";inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(#97733c50 1px,transparent 1px) 0 0/5px 5px;mask-image:linear-gradient(118deg,transparent 60%,#000)}
+.rotulo{display:inline-block;font:700 .79rem/1.24 var(--rotulo);text-transform:uppercase;letter-spacing:.065em;
+ transform:rotate(-1.5deg);padding:6px 11px 4px;color:#20322a;background:var(--oro);border:1.6px solid var(--contorno);box-shadow:2px 2px var(--contorno);border-radius:3px}
+.letrero h1{font:800 clamp(2.25rem,3.62vw,3.65rem)/1.03 var(--titulos);letter-spacing:-.052em;color:#173d30;margin:14px 0 9px;text-wrap:balance}
+.letrero p{font-size:clamp(.94rem,1.12vw,1.1rem);max-width:42ch;line-height:1.45;color:#32463a}
+.escena{position:relative;background:var(--contorno)}
+.escena:before{content:"";position:absolute;inset:0;background-image:var(--foto);background-position:32% 25%;background-size:cover}
+.portada[data-escena=mesa]{--foto:url(vineta-mesa.jpg)}
+.portada[data-escena=asesor]{--foto:url(vineta-asesor.jpg)}
+.portada[data-escena=comision]{--foto:url(vineta-comision.jpg)}
+@media(min-width:721px){
+ .escena{margin-left:-22px;clip-path:polygon(22px 0,100% 0,100% 100%,0 100%)}
+ .escena:before{clip-path:polygon(24px 0,100% 0,100% 100%,2px 100%)}
+ .portada[data-escena=asesor] h1,.portada[data-escena=comision] h1{font-size:clamp(1.88rem,3vw,3.1rem)}
+ .portada[data-escena=asesor] .escena:before{background-position:left top;clip-path:polygon(2px 0,100% 0,100% 100%,24px 100%)}
+ .portada[data-escena=asesor] .escena{clip-path:polygon(0 0,100% 0,100% 100%,22px 100%)}
+ .portada[data-escena=comision] .escena:before{background-position:50% 31%}
+}
+.inicio-doble{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(300px,1fr);align-items:stretch;gap:20px;margin-bottom:20px}
+.inicio-doble>.hoja{margin:0;display:flex;flex-direction:column;gap:15px;justify-content:center;padding:20px 23px;min-width:0}
+.inicio-doble .hoja h2{margin:0;font-size:1.25rem;display:flex;gap:10px;align-items:center}
+.inicio-doble h2 .icono{color:var(--marca);width:22px;height:22px}
+.inicio-doble .iniciar{grid-template-columns:minmax(0,1fr) max-content;gap:13px}
+.inicio-doble .dos{gap:14px}
+.inicio-doble label,.inicio-doble .dos>*{min-width:0}
+.inicio-doble .guia-pase{background:#eaf2e5;border-color:#b6c8b4;gap:10px;position:relative;isolation:isolate}
+.guia-pase:before{background:radial-gradient(#5f956555 1px,transparent 1px) 0 0/5px 5px;mask-image:linear-gradient(225deg,#000,transparent 29%)}
+.guia-pase .btn{align-self:flex-start;font-size:.89rem;min-height:37px;padding:7px 12px}
+.guia-pase p{font-size:.9rem;line-height:1.42;color:#37493d;max-width:56ch}
+.ruta-equipos,.actor,.trayecto{display:flex;align-items:center}
+.ruta-equipos{gap:11px;max-width:340px;color:var(--nav);font-size:.86rem}
+.actor{gap:7px}.actor .icono{width:29px;height:29px;padding:5px;border:1.3px solid var(--contorno);border-radius:5px;background:var(--oro);box-shadow:1px 1px var(--contorno)}
+.actor:last-child .icono{background:#a2d4c7}
+.trayecto{gap:4px;flex:auto;justify-content:center;font-size:.72rem;letter-spacing:.07em;font-weight:720}
+.trayecto .icono{width:16px}.trayecto:before,.trayecto:after{content:"";flex:1;height:1px;background:#6e8876}
+.locales .fila{flex-wrap:wrap}
+.locales>.fila .btn+.btn{margin-left:0}
+.locales>.fila{padding-block:15px}
+.locales .vacio{padding-block:20px}
+.locales .vacio .medallon,.respaldo .medallon{border-radius:8px}
+.respaldo{flex-wrap:wrap}
+.respaldo .fila{max-width:100%}
+.respaldo p{max-width:49ch}
+.sigla{background:#fdf0ce;color:#755019}
+.respaldo .btn{font-size:.87rem;min-height:37px;padding:7px 11px}
+.pase-jornada,.previa-pase{display:grid;gap:14px}
+.pase-jornada{padding:19px;background:#f3f7ed;border:1px solid #b9cab3;border-radius:var(--radio)}
+.enc-pase,.archivo-pase{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.enc-pase .ruta-equipos{flex:1;min-width:min(248px,100%)}
+.enc-pase small,.datos-pase small{display:block;color:var(--tinta-2);font-weight:600;font-size:.81rem}
+.enc-pase h3{font-size:1.32rem}
+.datos-pase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-block:1px solid #c2d1bd;padding:13px 0}
+.datos-pase b{font-size:.96rem}
+.archivo-pase{justify-content:flex-start}
+.archivo-pase code{font-size:.86rem;overflow-wrap:anywhere}
+.previa-pase .rotulo{justify-self:start}
+.previa-pase .fila{justify-content:flex-end}
+.previa-pase .datos-pase{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dlg:has(.previa-pase){width:min(540px,94vw);border:2px solid var(--contorno)}
+
+/* Las escenas pequeñas identifican la consulta, los documentos y el seguimiento. */
+body[data-vista=panel]{--franja:url(vineta-region.jpg);--ancho-franja:178px}
+body[data-vista=ficha]{--franja:url(vineta-ficha.jpg);--ancho-franja:177px}
+body[data-vista=documentos]{--franja:url(vineta-acta.jpg);--ancho-franja:113px}
+@media(min-width:1160px){
+ body:is([data-vista=ficha],[data-vista=panel],[data-vista=documentos]) .ancho>.titulo-vista{
+   margin-bottom:19px;display:grid;align-items:center;grid-template-columns:var(--ancho-franja) minmax(0,1fr) auto;gap:21px}
+ body:is([data-vista=ficha],[data-vista=panel],[data-vista=documentos]) .ancho>.titulo-vista:before{
+   content:"";background:var(--franja) center 38% /cover;width:100%;height:88px;border:2px solid var(--contorno);border-radius:7px;box-shadow:2px 2px var(--contorno)}
+ body[data-vista=panel] .titulo-vista .acciones{justify-content:flex-end}
+ .ft-cab .entrada{max-width:min(27vw,300px)}
+}
+@media(min-width:1160px) and (max-width:1390px){
+ body[data-vista=panel] .titulo-vista .acciones{flex-direction:column}
+ body[data-vista=panel] .acciones .btn{min-height:37px}
+}
+@media(min-width:1160px){
+ body[data-vista=documentos] .ancho>.titulo-vista:before{background-position:center 31%}
+}
+.titulo-vista h1{color:var(--nav)}
+.pasos button[aria-current]{background:#ffefbe;color:var(--nav);box-shadow:inset 0 -3px #dc9821}
+.pasos button[aria-current] .n{color:#fff;background:var(--nav)}
+.ejes .indice{background:#f8f5e9}
+.eje-btn[aria-expanded=true] .num{border:1px solid #253529}
+.eje-btn .num{border-radius:5px}
+.pregunta .texto,.cita{font-family:Georgia,"Times New Roman",serif}
+.pregunta .texto{color:#192a20}
+.cita{border:1.5px solid #869e86;border-left:4px solid var(--marca);background:#f5f8ec}
+.pregunta .cod{font:700 1rem var(--rotulo)}
+.momento button[aria-pressed=true],.ft-pasos button[aria-current]{background:#fff1c9;border-color:#d49a31;color:var(--nav)}
+.ft-pasos button[aria-current]{box-shadow:inset 4px 0 #dda035}
+.ft-pasos .cantidad,.cantidad{background:#e2efdf;color:#23513a}
+.ft-identidad{border-radius:var(--radio-g)}
+.cifra .medallon{border:1px solid #283c352c;border-radius:7px}
+.cifra:nth-child(2) .medallon{background:#eaf1ef;color:#215955}
+.cifra:nth-child(3) .medallon{background:#ffeac6;color:#865619}
+.cifra:nth-child(4) .medallon{background:#fce2d4;color:#904322}
+@media(max-width:1159px){
+ .inicio-doble{gap:14px;grid-template-columns:minmax(0,1.4fr) minmax(265px,1fr)}
+ .inicio-doble>.hoja{padding:17px}
+ .inicio-doble .iniciar .btn{padding-inline:10px}
+ .inicio-doble .iniciar{gap:9px}
+ .inicio-doble .dos{gap:10px}
+ .main{padding-top:18px}
+}
+@media(max-width:1000px){
+ .cab .rol-activo{display:none}
+ .inicio-doble .iniciar{grid-template-columns:minmax(0,1fr)}
+ .portada{margin-bottom:18px}
+}
+@media(max-width:720px){
+ .portada{display:flex;flex-direction:column-reverse}
+ .portada .escena{height:clamp(115px,41vw,190px);border-bottom:2px solid var(--contorno)}
+ .portada .escena:before{background-position:30% 18%}
+ .portada[data-escena=asesor] .escena:before{background-position:left top}
+ .letrero{padding:20px;z-index:1}
+ .letrero h1{font-size:1.95rem;margin:5px 0 6px}
+ .letrero .rotulo{margin-top:-37px;margin-bottom:7px;font-size:.71rem}
+ .letrero p{font-size:.9rem}
+ .inicio-doble{grid-template-columns:minmax(0,1fr)}
+ .inicio-doble .iniciar{grid-template-columns:minmax(0,1fr) auto}
+ .inicio-doble .iniciar .btn{min-width:0}
+ .pase-jornada{padding:13px}
+ .datos-pase{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .locales>.fila .btn{margin-left:0}
+ .guia-pase .btn{align-self:stretch}
+ .locales>.fila .cantidad{margin-right:auto}
+}
+@media(max-width:540px){
+ .inicio-doble .dos,.inicio-doble .iniciar{grid-template-columns:1fr}
+ .inicio-doble .fila .btn,.archivo-pase .btn{width:100%}
+ .inicio-doble>.hoja{gap:13px}
+ .inicio-perfil .dos>.campo:nth-child(2){grid-row:1}
+ .locales>.fila .btn{flex:auto}
+ .cab:has(select) select{max-width:57%}
+ .cab #btn-sinc{padding-inline:9px}
+ .cab .estado-guardado{max-width:53%}
+ .marco .nombre svg{width:30px}
+ .marco .enlaces button{gap:4px;font-size:.8rem}
+ .marco .enlaces .icono{width:16px;height:16px}
+ .actor{gap:4px}
+ .ruta-equipos{gap:6px}
+ .actor .icono{width:24px;height:24px;padding:3px}
+ .pase-jornada .ruta-equipos{font-size:.8rem}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
+@media print{body{background:white}}

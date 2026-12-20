@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuaderno PND · Piloto de sincronización</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#163b32;font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+header{color:#fff;background:#163b32}header div,main{max-width:1120px;width:92%;margin:auto}
+header div{display:flex;justify-content:space-between;align-items:center;padding:17px 0;gap:20px}
+header b{color:#ffcc66}main{padding:32px 0}
+section{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:28px;margin-bottom:24px}
+img{width:100%;height:210px;object-fit:cover;border-radius:12px}
+small{font-size:13px;letter-spacing:1.3px;font-weight:700;text-transform:uppercase;color:#236148}
+h1,h2{line-height:1.1;letter-spacing:-.03em;margin:10px 0}h1{font-size:clamp(34px,4vw,55px)}p{margin:8px 0 14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article{display:flex;flex-direction:column;padding:23px;border:1px solid #cdcdbc;border-top:5px solid #20624a;border-radius:10px;background:#fffefa}
+article p{flex:1}a{color:#16563e;font-weight:650;text-align:center;text-underline-offset:4px}
+a:first-of-type{padding:11px;background:#155b43;color:white;border-radius:6px;text-decoration:none;margin:10px 0 16px}
+a:hover,a:focus-visible{outline:3px solid #df9d28;outline-offset:3px}
+aside{margin:24px 0;padding:18px;background:#fff1c7;border-left:5px solid #ebaf40}
+footer{font-size:15px}summary{cursor:pointer;font-weight:700}li{margin-bottom:7px}
+@media(max-width:740px){section,nav{grid-template-columns:1fr;gap:12px}img{height:135px}header div{flex-wrap:wrap;gap:4px}main{padding:18px 0}}
+</style>
+<header><div><b>Cuaderno PND 2026–2030</b><span>Comisión Segunda · ENCP</span></div></header>
+<main>
+<section><div><small>Piloto de sincronización · 0.12</small><h1>Asambleas territoriales</h1>
+<p>Elija su función. Para intercambiar información, abra Ajustes y conecte su perfil con la clave individual.</p></div>
+<img src="/ribera.jpg" alt=""></section>
+<nav aria-label="Aplicaciones por perfil">
+<article><small>01 · Registro</small><h2>Técnico</h2><p>Registre las voces de las mesas y de la plenaria. Prepare la entrega al asesor.</p><a href="/tecnico">Abrir Técnico →</a><a href="/descargar/tecnico" download>Descargar Técnico</a></article>
+<article><small>02 · Revisión</small><h2>Asesor</h2><p>Reciba la entrega, analice las propuestas y sincronice el cierre de la asamblea.</p><a href="/asesor">Abrir Asesor →</a><a href="/descargar/asesor" download>Descargar Asesor</a></article>
+<article><small>03 · Seguimiento</small><h2>Comisión</h2><p>Consulte los cierres confirmados, sus fichas y la matriz consolidada.</p><a href="/comision">Abrir Comisión →</a><a href="/descargar/comision" download>Descargar Comisión</a></article>
+</nav>
+<aside><b>Use solo información ficticia.</b> Para probar el envío, cree una jornada de Chocó desde Técnico con datos inventados. El ensayo integrado del asesor siempre queda en su equipo.</aside>
+<footer><details><summary>Cómo trabajar sin conexión y conservar el avance</summary>
+<ol><li>Descargue el HTML de su perfil antes de salir a campo. Ábralo siempre desde la misma ruta y el mismo perfil del navegador. La web y el archivo guardan copias locales independientes.</li>
+<li>Guarde una copia de respaldo en un lugar privado. Para el intercambio entre equipos comparta únicamente la entrega JSON o use la sincronización.</li>
+<li>En el archivo descargado, escriba en Ajustes la dirección de este sitio sin la ruta del perfil y su clave. En la web la dirección ya está configurada.</li>
+<li>Compruebe que el asesor reciba la versión F1 y que el panel muestre el mismo recibo. La ficha técnica se envía por separado.</li></ol></details></footer>
+</main></html>

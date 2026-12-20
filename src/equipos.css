@@ -1,0 +1,41 @@
+
+/* Tres portadas. Se mantienen las tintas, las viñetas y la escala del cuaderno. */
+.eq-recibir,.eq-tarea{display:grid;gap:24px;align-items:center;grid-template-columns:1.8fr 1fr}
+.eq-recibir p,.eq-guia p,.eq-tarea p,.eq-practica p{margin:7px 0 13px;color:var(--tinta-2)}
+.eq-recibir h2,.eq-guia h2,.eq-practica h3{margin:0}
+.eq-practica{border-left:1px solid var(--regla);padding:2px 0 2px 24px}
+.eq-etiqueta{letter-spacing:.1em;text-transform:uppercase;font-size:.75rem;font-weight:700;color:var(--marca)}
+.eq-practica p,.eq-guia p{font-size:.9rem}
+.eq-guia ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0 6px;padding:0}
+.eq-guia li{display:flex;gap:9px;align-items:start}
+.eq-guia li>b{display:grid;place-items:center;background:var(--suave);color:var(--nav);border-radius:50%;min-width:28px;height:28px}
+.eq-guia li:first-child>b{background:var(--oro)}
+.eq-guia .nota{border-top:1px solid var(--regla);padding-top:12px;margin-bottom:0}
+.eq-tarea{grid-template-columns:1fr 1fr auto;padding:14px 0;border-top:1px solid var(--regla);gap:12px}
+.eq-tarea p{margin:3px 0;font-size:.92rem}
+.eq-tarea:last-child{padding-bottom:0}
+.eq-estado{color:var(--tinta-2);margin:8px 0 18px;font-size:.91rem;line-height:1.6}
+.eq-estado b{color:var(--marca)}
+.eq-drive{display:flex;gap:10px;align-items:center;margin:10px 0 0;flex-wrap:wrap}
+.eq-drive .nota{flex:1 1 240px}
+.eq-drive a{text-decoration:none}
+body[data-equipo=Tecnico] .inicio-perfil>.dos{grid-template-columns:1fr}
+body[data-equipo=Comision] .as-fuente{overflow-wrap:anywhere}
+body[data-equipo=Comision] .titulo-vista h1{margin-top:9px}
+body[data-equipo=Comision] .titulo-vista>.fila{justify-content:flex-end}
+body[data-equipo=Comision] .alcance-panel{margin-bottom:20px}
+@media(max-width:1090px){.eq-guia ol{grid-template-columns:1fr 1fr}.eq-recibir{grid-template-columns:1.4fr 1fr}}
+@media(max-width:760px){
+ .eq-recibir,.eq-tarea,.eq-guia ol{grid-template-columns:1fr;gap:12px}
+ .eq-practica{padding:14px 0 0;border-top:1px solid var(--regla);border-left:0}
+ .eq-tarea button{justify-self:start}
+ .eq-guia li p{margin-bottom:0}
+ body[data-equipo=Comision] .titulo-vista>.fila{justify-content:start}
+}
+
+.eq-recibir+.eq-guia,.eq-recibir+.eq-bandeja,.eq-bandeja+.eq-guia{margin-top:18px}
+.eq-grupo[hidden],.eq-grupo [hidden]{display:none!important}
+.eq-grupo summary{font-weight:650;cursor:pointer;color:var(--marca)}
+.eq-grupo .as-fuente{white-space:normal}
+.eq-grupo .as-fuente p{white-space:pre-wrap}
+.eq-grupo .as-fuente p:first-of-type{margin-top:5px}
