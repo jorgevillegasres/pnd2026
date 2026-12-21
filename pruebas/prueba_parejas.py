@@ -50,6 +50,20 @@ def probar(carpeta, origen, claves):
         assert pg.evaluate("servidor()") == url + "/v1"
         return pg
 
+    guia = ctx.new_page()
+    with urlopen(origen + "/guia") as r:
+        archivo = carpeta / "Guia.html"
+        archivo.write_bytes(r.read())
+    guia.goto(archivo.as_uri())
+    for rol in ("tecnico", "asesor"):
+        guia.click(f'[data-rol="{rol}"]')
+        guia.wait_for_selector(f'[data-rol="{rol}"][aria-pressed=true]')
+        assert guia.locator("#pasos details").count() == 6
+        with guia.expect_download() as descarga:
+            guia.click("#pdf")
+        assert descarga.value.path().read_bytes() == (p.R / "guia" / f"Guia-{rol.capitalize()}.pdf").read_bytes()
+    guia.close()
+
     tecnico = abrir(uno, "tecnico")
     assert tecnico.locator("#sel-nueva option").all_text_contents()[1:] == ["Chocó"]
     base = json.loads((p.R / "src/ensayo-choco.json").read_bytes())["asamblea"]

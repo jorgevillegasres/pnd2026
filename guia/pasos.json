@@ -1,0 +1,80 @@
+{
+  "tecnico": {
+    "nombre": "Técnico",
+    "foto": "mesa",
+    "titulo": "Del registro a la entrega",
+    "descripcion": "Abra la jornada del Chocó, pruebe el guardado sin conexión y entregue los 52 aportes al asesor.",
+    "pasos": [
+      [
+        "Copie su carpeta al computador",
+        "Confirme con el asesor el número de equipo. En la USB, abra **Equipo-XX** y copie **Tecnico-Equipo-XX** a Documentos. Sustituya XX por su número, del 01 al 05.",
+        "Expulse la USB. Abra **Tecnico-Equipo-XX.html** desde Documentos en Chrome o Edge, en una ventana normal. Compruebe el número en la pantalla."
+      ],
+      [
+        "Cargue el ejercicio del Chocó",
+        "En **Mis asambleas**, pulse **Importar archivos** y seleccione **Equipo-XX_Choco_Inicial.json** de su carpeta. Importe una sola vez, sin crear otra jornada.",
+        "Abra Chocó. Debe ver **52 aportes**. Use únicamente datos ficticios en esta práctica."
+      ],
+      [
+        "Pruebe el guardado sin conexión",
+        "Desconecte internet. Entre en **Registrar**, escriba una observación ficticia en los datos de la jornada y espere la confirmación de guardado.",
+        "Cierre y vuelva a abrir el mismo HTML en el mismo navegador. Compruebe el cambio. En Mis asambleas, pulse **Descargar copia** y guárdela en un lugar privado."
+      ],
+      [
+        "Prepare la primera entrega",
+        "Entre en **Entrega al asesor** y resuelva los avisos pendientes. Pulse **Preparar entrega al asesor**. Compruebe Chocó, la fecha, los 52 aportes y la versión **R1**."
+      ],
+      [
+        "Elija una sola vía de entrega",
+        "**Sin internet.** Pulse **Descargar entrega JSON**. Pase al asesor únicamente el archivo que termina en **_Entrega.json**, por un medio privado. Conserve el archivo inicial y su respaldo.",
+        "**Con internet.** En **Ajustes**, ingrese su clave y pulse **Conectar y sincronizar**. Si R1 sigue pendiente, vuelva a Entrega al asesor y pulse **Sincronizar registro**. Compruebe que figure en el servidor."
+      ],
+      [
+        "Confirme la recepción con el asesor",
+        "Pida al asesor que compruebe el mismo equipo, Chocó, **R1 y 52 aportes**. Si recibe una aclaración, use **Importar aclaración**, corrija y entregue la siguiente versión.",
+        "La Comisión verá la jornada cuando el asesor sincronice el cierre. El asesor también debe enviar la ficha técnica por separado."
+      ]
+    ],
+    "control": "El asesor ve R1 y los 52 aportes. Usted conserva su respaldo privado.",
+    "aviso": "Entregue solo el archivo que termina en _Entrega.json. La copia completa es su respaldo privado."
+  },
+  "asesor": {
+    "nombre": "Asesor",
+    "foto": "asesor",
+    "titulo": "De la entrega al cierre",
+    "descripcion": "Reciba los aportes del técnico, revise los siete ejes y confirme el cierre y la ficha con la Comisión.",
+    "pasos": [
+      [
+        "Copie su carpeta al computador",
+        "Confirme el número de equipo con el técnico. En la USB, abra **Equipo-XX** y copie **Asesor-Equipo-XX** a Documentos. Sustituya XX por su número, del 01 al 05.",
+        "Expulse la USB. Abra **Asesor-Equipo-XX.html** desde Documentos en Chrome o Edge, en una ventana normal. Compruebe el número en la pantalla."
+      ],
+      [
+        "Reciba la entrega por una sola vía",
+        "**Por archivo.** Pulse **Importar entrega JSON** y elija el archivo terminado en **_Entrega.json**. Revise los datos y pulse **Confirmar importación**.",
+        "**Por internet.** Si el técnico sincronizó, entre en **Ajustes**, ingrese su clave y pulse **Solo recibir · Sin enviar pendientes**. En ambos casos, compruebe Chocó, **R1 y 52 aportes**."
+      ],
+      [
+        "Revise los siete ejes sin conexión",
+        "Abra la entrega, escriba un nombre ficticio y pulse **Iniciar revisión**. Desconecte internet. Lea las voces, agrupe las complementarias y conserve los códigos y las diferencias.",
+        "Precise propuesta, indicador, meta, plazo y fuente. Marque prioridades y confirme la lectura de cada eje. Use **Guardar y pausar** para retomar en el mismo HTML y navegador."
+      ],
+      [
+        "Complete la ficha técnica",
+        "En **Antes**, documente el contexto y las fuentes. En **Durante**, contraste brechas, voces y disensos. En **Después**, revise las apuestas, sus códigos, metas y responsables. Descargue una copia privada de su trabajo antes de cerrar."
+      ],
+      [
+        "Cierre y sincronice la asamblea",
+        "Resuelva los avisos en **Cerrar la asamblea**. Pulse **Cerrar la asamblea y sincronizar** y luego **Confirmar y enviar cierre**. Sin red verá **C1**, un cierre local pendiente.",
+        "Al recuperar internet, vaya a **Ajustes**, ingrese su clave y pulse **Conectar y sincronizar**. Espere **F1** y conserve el recibo del cierre."
+      ],
+      [
+        "Envíe la ficha y verifique los dos recibos",
+        "En **Ficha técnica → Después**, pulse **Enviar ficha a la Comisión**. Verifique la ficha **v1**. Pida a la Comisión que pulse **Actualizar ahora** y compare los dos recibos.",
+        "Descargue la ficha en Word. En **Documentos**, genere de nuevo el ZIP final con la relatoría, la matriz, el texto y el JSON para incluir la ficha actualizada en la matriz."
+      ]
+    ],
+    "control": "La Comisión ve F1, 52 aportes y la ficha v1. Los dos recibos coinciden con los suyos.",
+    "aviso": "C1 indica que falta sincronizar. Espere F1 y envíe la ficha por separado. Cada envío tiene su propio recibo."
+  }
+}

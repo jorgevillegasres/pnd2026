@@ -11,6 +11,7 @@ from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .guia import construir
 from .servidor import COMISION, EXPERTO, TECNICO, BASE, Rechazo, exigir, inicializar, procesar, serie
 
 EQUIPOS = ("Tecnico", "Asesor", "Comision")
@@ -72,8 +73,16 @@ def aplicacion(directorio, perfiles, origen, parejas=None):
     for ruta, grupo in perfiles_practica(parejas or {}, perfiles):
         practicas[ruta] = crear_app(directorio, grupo, origen, ruta)
 
+    guia = construir()
+    cabeceras = SEGURIDAD + [("Content-Type", "text/html; charset=utf-8"),
+                             ("Content-Length", str(len(guia))),
+                             ("Content-Security-Policy", politica(guia))]
+
     def servir(env, inicio):
         camino = env["PATH_INFO"]
+        if camino in ("/guia", "/guia/") and env["REQUEST_METHOD"] in ("GET", "HEAD"):
+            inicio("200 OK", cabeceras.copy())
+            return [guia if env["REQUEST_METHOD"] == "GET" else b""]
         for ruta, practica in practicas.items():
             if camino == ruta or camino.startswith(ruta + "/"):
                 return practica(dict(env, PATH_INFO=camino[len(ruta):] or "/"), inicio)
@@ -109,6 +118,7 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
                    .replace("Piloto de", "Chocó · Base separada · Piloto de"))
     if equipo:
         titulo = "Equipo " + practica.split("-")[-1].upper() + " · Chocó"
+        portada = portada.replace("<footer>", '<p><a href="/guia">Guía paso a paso para Técnico y Asesor</a></p><footer>')
         aviso = ("Si tiene el JSON inicial de su equipo, abra Técnico y elija Importar archivos "
                  "antes de crear otra jornada. Compruebe el número de equipo con su pareja.")
         conexion = "La dirección ya está configurada en la web y en el HTML descargado. En Ajustes ingrese su clave."
