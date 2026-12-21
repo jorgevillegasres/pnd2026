@@ -86,5 +86,5 @@ for perfil in ("Tecnico","Asesor","Comision"):
     for prefijo in ("/", "/descargar/"):
         indice = indice.replace('href="'+prefijo+perfil.lower()+'"', 'href="'+perfil+'.html"')
 indice = indice.replace("Descargar ", "Guardar copia de ").replace("la dirección de este sitio", "la dirección HTTPS del servidor que le entregó la coordinación")
-indice = indice.replace("Piloto de sincronización · 0.16", "Aplicaciones locales · 0.16")
+indice = indice.replace("Piloto de sincronización · 0.16.1", "Aplicaciones locales · 0.16.1")
 (destino/"Inicio.html").write_text(indice, encoding="utf8")

@@ -85,10 +85,18 @@ def preparar():
 
 def probar():
     abrir()
-    click('ir','[data-v="ficha"]')
+    pg.get_by_role('button',name='Preparar ficha técnica').click()
     pg.select_option('#ft-territorio',value='territorio-CHO')
     antes()
     assert pg.evaluate('!A()')
+    p.ir(pg,'inicio')
+    copia_antes=p.bajar(pg,'copia')[1]
+    pg.close()
+    abrir()
+    p.abrir(pg,copia_antes,True)
+    pg.get_by_role('button',name='Preparar ficha técnica').click()
+    assert pg.input_value('#ft-territorio')=='territorio-CHO'
+    assert 'Plan ficticio' in exportar('Antes')
     pg.close()
     print('Antes sin entrega del técnico OK')
     abrir()

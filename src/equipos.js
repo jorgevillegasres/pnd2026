@@ -21,9 +21,11 @@ function inicioAsesor(){
  const lista=Object.values(S.asambleas).sort((a,b)=>(b.actualizado||'').localeCompare(a.actualizado||'')),abiertas=lista.length>0;
  return `<section class="portada eq-portada" data-escena="asesor"><div class="letrero">
  <span class="rotulo">Cuaderno del asesor</span><h1>${abiertas?'Mis asambleas':'Recibir entrega'}</h1>
- <p>${abiertas?'Retome su revisión o consulte una asamblea cerrada en este equipo.':'Su trabajo comienza cuando el técnico le entrega el registro de la asamblea.'}</p>
+ <p>${abiertas?'Retome su revisión o consulte una asamblea cerrada en este equipo.':'Antes de la asamblea puede preparar la ficha técnica. Para revisar los aportes, reciba la entrega del técnico.'}</p>
  </div><div class="escena" aria-hidden="true"></div></section>
  ${diferencias()}${entregasAsesor(lista)}
+ <section class="hoja eq-antes"><div><strong>Antes de la asamblea</strong><p>Prepare la radiografía territorial y descargue su Word sin esperar la entrega.</p></div>
+ <button class="btn" data-a="f-abrir" data-modo="antes">${icono('ficha')}Preparar ficha técnica</button></section>
  <section class="hoja eq-recibir">
  <div><h2>Archivo del técnico</h2><p>Busque el archivo que termina en <b>_Entrega.json</b>. Compruebe el territorio y los aportes antes de iniciar la revisión.</p>
  <div class="fila"><button data-a="elegir-pase" class="btn principal">${icono('importar')}Importar entrega JSON</button>

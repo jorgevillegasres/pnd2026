@@ -146,6 +146,7 @@ function restaurar(o){
   S.qcSoportes={...S.qcSoportes,[k]:tiposSoporte.map(([key])=>key).filter(key=>recibidos.includes(key))};
  }
  Object.assign(S.fichas||={},fichas);
+ if(!S.ultimoTerritorioFT&&Object.hasOwn(fichas,o.ultimoTerritorioFT))S.ultimoTerritorioFT=o.ultimoTerritorioFT;
  Object.assign(S.borradores,borradores);
  if(PERFIL===EXP){
   for(const llave of ['posicionAsesor','pasosGuia','borradoresAnalisis','trabajoEjes'])S[llave]={...o[llave],...S[llave]};
@@ -197,8 +198,16 @@ function sellar(a,fase){
 }
 function nuevaCorreccion(a){
  if(!confirmado(a)||S.rol!==EXP)return;
+ const ficha=aptaFT(a)?S.fichas?.[claveFT(a)]||fichaVigente(a):null;
+ if(ficha?.pendiente){avisar('Confirme el envío de la ficha o retírelo de la cola antes de iniciar la corrección.');return false}
  const motivo=$('#motivo').value.trim();
  if(!motivo)return avisar('Escriba el motivo de la corrección.');
+ // La ficha recibida sigue vinculada al primer cierre. Solo se edita una copia.
+ if(ficha&&ficha.cierre===a.recibo){
+  const copia=copiaParaEditar(ficha);
+  delete copia.cierre;
+  guardarFT(a,copia);
+ }
  a.motivo=motivo;a.base=a.recibo;a.recibo='';a.evento=uid();a.sincronizado=null;
  a.revisadaEl=a.consolidadaEl=null;
  pasar(a,'revision');UI.vista='revisar';prepararAsesor(a);

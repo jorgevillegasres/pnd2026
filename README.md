@@ -1,4 +1,4 @@
-# Cuaderno 0.16 · Revisión por ejes
+# Cuaderno 0.16.1 · Candidata para el piloto
 
 Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HTML autónomos. El servidor ofrece la portada en /, las vistas en /tecnico, /asesor y /comision, las descargas en /descargar/tecnico, /descargar/asesor y /descargar/comision, el control de salud en /salud y la API en /v1.
 
@@ -6,7 +6,7 @@ Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HT
 
 ## Piloto local de la rama `cuaderno-0.16-integridad`
 
-Esta rama local parte de la 0.15. Use una carpeta independiente y datos ficticios. Para probar el intercambio utilice un servidor aislado de la misma versión 0.16. No conecte estos archivos al servicio de la 0.13. El ensayo integrado del Chocó permanece en el equipo.
+Esta rama local parte de la 0.15. Use una carpeta independiente y datos ficticios. Para probar el intercambio utilice un servidor aislado de la misma versión 0.16.1. No conecte estos archivos al servicio de la 0.13. El ensayo integrado del Chocó permanece en el equipo.
 
 1. Abra `dist/Equipos/Asesor.html` en Chrome o Edge. Pulse **Probar con el Chocó**, **Confirmar importación**, escriba su nombre de ensayo y pulse **Iniciar revisión**.
 2. En cada eje, lea las voces de la mesa y de la plenaria. En **Agrupar**, marque las voces y elija el aporte principal. Puede cambiarlo abriendo el complemento y pulsando **Usar como principal**. Puede sumar intervenciones de otras preguntas del mismo eje o justificar un testimonio sin petición. Para retirar una intervención, despliegue su código. Revise qué agrega cada complemento.
@@ -28,7 +28,13 @@ En ejes de seis aportes o más puede buscar propuestas por código, título y pa
 
 La prueba `prueba_analisis.py` trabaja sin red y deja las pantallas y un Word parcial del ensayo en `pruebas/salida/analisis/`. Prueba la inversión del aporte principal, la recuperación del grupo y la diferencia entre agrupar tres o cuatro medidas.
 
-En `src/data.json`, `reglas.metaEnTerritorio` queda en `false` para este piloto, pendiente de la decisión de la Comisión Segunda. Permite dejar indicador, meta y origen juntos «Por concertar». Para una medición registrada se comprueban plazo, fundamento y fuente, además de la referencia si se declara un acuerdo. El servidor usa su propia configuración. Para exigir medición completa, cambie la regla a `true`, reconstruya los HTML y reinicie el servidor de prueba. Las comisiones temáticas quedan por confirmar.
+En `src/data.json`, `reglas.metaEnTerritorio` queda en `false` para este piloto, pendiente de la decisión de la Comisión Segunda. Permite dejar indicador, meta y origen juntos «Por concertar». Para una medición registrada se comprueban plazo, fundamento y fuente, además de la referencia si se declara un acuerdo. El servidor usa su propia configuración. Para exigir medición completa, cambie la regla a `true`, reconstruya los HTML y reinicie el servidor de prueba. La comisión sugerida puede dejarse por confirmar.
+
+### Corrección del cierre y de la ficha
+
+La versión 0.16.1 conserva el recibo de la ficha anterior y crea un borrador independiente al abrir una corrección. Confirme o retire los envíos de ficha pendientes antes de corregir el cierre. Compruebe en el panel que la ficha anterior deja de mostrarse al llegar F2. Revise y envíe el nuevo borrador por separado. Si recupera un borrador antiguo, use **Preparar borrador para este cierre** después de comparar sus fuentes.
+
+**Restaurar copia** admite una radiografía previa a la entrega. Si restaura una ficha ya recibida en otro equipo, compruebe sus recibos con el servidor desde **Solo recibir**. Los archivos de entrega del técnico se importan desde **Importar entrega JSON**.
 
 ## Consultar el cierre
 
@@ -49,7 +55,7 @@ En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CH
 
    La carpeta de destino debe ser nueva y estar fuera del repositorio. El programa crea tres archivos individuales y un archivo reservado al administrador. Comparta con cada participante únicamente su clave por un canal privado. Reserve el archivo completo para el administrador. No lo pegue en chats, incidencias ni archivos del proyecto.
 3. En la primera aprobación, copie el contenido de `PND_ACCESOS.txt` en la variable secreta `PND_ACCESOS`. Render lo solicitará porque está declarada con `sync: false`. Para rotar claves en un servicio existente, actualice esa variable en el panel de Render. No incluya estos valores en Git. La aplicación usa el dominio de Render, sin dominio personalizado. Los cambios futuros requieren revisión manual.
-4. Una vez activo, abra /salud y compruebe la versión 0.16. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
+4. Una vez activo, abra /salud y compruebe la versión 0.16.1. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
 5. Para contrastar el Blueprint con la CLI de Render en Windows puede instalarla con `winget install render.cli`, iniciar sesión con `render login` y ejecutar `render blueprints validate render.yaml`. La validación no activa el servicio.
 
 ## Recorrido entre tres equipos

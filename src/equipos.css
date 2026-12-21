@@ -39,3 +39,7 @@ body[data-equipo=Comision] .alcance-panel{margin-bottom:20px}
 .eq-grupo .as-fuente{white-space:normal}
 .eq-grupo .as-fuente p{white-space:pre-wrap}
 .eq-grupo .as-fuente p:first-of-type{margin-top:5px}
+
+.eq-antes{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.eq-antes p{margin:4px 0 0;color:var(--tinta-2)}
+.eq-antes .btn{flex:none}

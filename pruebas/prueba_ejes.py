@@ -108,7 +108,11 @@ def prueba_integral():
     web.esperar(tec)
     a=web.abrir('Asesor')
     a.set_viewport_size(dict(width=1366,height=768))
+    a.get_by_role('button',name='Preparar ficha técnica').click()
+    a.select_option('#ft-territorio',value='territorio-CHO')
+    a.fill('[data-ft=contexto]','Documento preparatorio anterior a R1')
     web.conectar(a,p.EXPERTO)
+    assert a.evaluate('fichaDe(A()).campos.contexto')=='Documento preparatorio anterior a R1'
     p.accion(a,'abrir')
     principio(a)
     a.context.set_offline(True)
@@ -219,6 +223,65 @@ def prueba_integral():
             (salida/'Ficha siete ejes.docx').write_bytes(p.bajar(com,accion)[1])
     assert not p.errores,p.errores
     print('Originales, modo estricto, cola, ficha recibida, Comisión, Word y matriz OK')
+
+    # La ficha recibida en F1 debe poder corregirse y enviarse con F2.
+    p.ir(a,'revisar')
+    a.locator('summary').filter(has_text='Preparar una corrección').first.click()
+    a.fill('#motivo','Segunda revisión de la síntesis')
+    click('corregir-final')
+    for n in range(1,8):
+        a.locator(f'#ruta-indice [data-a=ruta-ir][data-n="{n}"]').click()
+        paso(a,3)
+        if n==4:
+            a.fill('[data-lectura=texto]','Nueva lectura del eje 4 para el segundo cierre')
+        click('eje-listo')
+    click('ruta-cerrar')
+    click('ruta-confirmar')
+    web.esperar(a)
+    assert not a.evaluate('ultimoError'),a.evaluate('ultimoError')
+    f2=p.actual(a)
+    assert f2['f']==2 and f2['recibo']!=f['recibo']
+    com.evaluate('actualizarPanel()')
+    assert p.actual(com)['recibo']==f2['recibo'] and not com.evaluate('fichaVigente(A())')
+    p.ir(a,'ficha')
+    a.click('[data-a=f-paso][data-i="2"]')
+    assert not a.evaluate('revisarFT(A(),fichaDe(A()))'),a.evaluate('revisarFT(A(),fichaDe(A()))')
+    a.once('dialog',lambda d:d.accept())
+    click('f-enviar')
+    web.esperar(a)
+    assert not a.evaluate('ultimoError'),a.evaluate('ultimoError')
+    com.evaluate('actualizarPanel()')
+    v2=com.evaluate('fichaVigente(A())')
+    assert v2['numero']==2 and v2['cierre']==f2['recibo']
+    assert v2['ejes'][3]['demanda']=='Nueva lectura del eje 4 para el segundo cierre'
+    assert v2['apuestas'][0]['solicitud']==ficha['apuestas'][0]['solicitud']
+    assert len(p.estado(a)['fichasRecibidas'])==2
+    assert com.locator('.cifra b').all_inner_texts()==['1 de 1','52','49','3']
+    assert not p.errores,p.errores
+    print('F1, ficha v1, F2 sin ficha anterior y ficha v2 OK')
+    p.ir(a,'inicio')
+    copia=p.bajar(a,'copia')[1]
+    nuevo=web.abrir('Asesor')
+    nuevo.context.set_offline(True)
+    p.abrir(nuevo,copia,True)
+    p.ir(nuevo,'ficha')
+    assert 'recibo por verificar' in nuevo.inner_text('main')
+    assert not nuevo.locator('[data-a=f-word]').count()
+    nuevo.context.set_offline(False)
+    web.conectar(nuevo,p.EXPERTO)
+    assert nuevo.evaluate('fichaVigente(A())')==v2
+    assert not p.estado(nuevo)['diferencias']
+    p.ir(nuevo,'ficha')
+    for i,nombre in enumerate(['Antes','Durante','Despues']):
+        nuevo.click(f'[data-a=f-paso][data-i="{i}"]')
+        archivo,datos=p.bajar(nuevo,'f-momento')
+        assert nombre in archivo and 'v2' in archivo
+        with zipfile.ZipFile(io.BytesIO(datos)) as z:
+            txt=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
+            assert 'Ficha recibida v2' in z.read('word/footer1.xml').decode()
+            assert ('Nueva lectura del eje 4 para el segundo cierre' in txt)==(i==1)
+    assert not p.errores,p.errores
+    print('Asesor en equipo nuevo, recibo de ficha v2 y tres Word verificados')
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:

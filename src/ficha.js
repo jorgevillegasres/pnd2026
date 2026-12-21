@@ -275,12 +275,14 @@ function vistaFT(){
  if(!f)return cab+'<div class="hoja">No hay ficha recibida para esta jornada.</div>';
  if(!f.apuestas[FT.apuesta])FT.apuesta=0;
  const bloqueada=protegidaFT(a,f);
+ if(f.evento&&!finalReal(a)&&a.fase==='final')return cab+'<section class="hoja"><h2>Ficha restaurada · recibo por verificar</h2><p>La copia está guardada en este equipo. Conecte el perfil del asesor para comprobar el cierre y la ficha antes de usarlos como versión recibida.</p><button class="btn" data-a="solo-recibir">Consultar servidor</button></section>';
  if(PERFIL&&f.evento&&f.reciboFicha&&f.cierre===a.recibo)return cab+lecturaRecibida(a,f);
  
  const cabFicha=`<div class="ft-identidad"><div><strong>${esc(a.espacio)} · ${f.evento?'Recibida':a.ensayo?'Ensayo':'Borrador local'}</strong><p>${esc(plazoFT(a))}</p></div>
  <div class="fila">${a.id===A()?.id&&puedeRevisar(a)?'<button class="btn" data-a="ir" data-v="revisar">Volver a la revisión</button>':''}<button class="btn" data-a="f-word">${icono('bajar')}Ficha completa · Word</button><button class="btn" data-a="f-imprimir">Imprimir</button></div></div>`;
  return cab+`<div class="ft">${cabFicha}
- ${f.cierre&&f.cierre!==a.recibo?'<div class="aviso">Esta ficha corresponde a un cierre anterior. Revise sus referencias antes de actualizarla.</div>':''}
+ ${f.cierre&&f.cierre!==a.recibo?`<div class="aviso">Esta ficha corresponde a un cierre anterior. Compare las fuentes con el nuevo cierre.
+ ${S.rol===EXP&&finalReal(a)&&!f.pendiente?'<button class="btn chico" data-a="f-actualizar-cierre">Preparar borrador para este cierre</button>':''}</div>`:''}
  <div id="ft-integridad" role="status">${estadoIntegridad(a,f)}</div>
  ${contextoFT(a,f)}
  <div class="ft-pasos">${[['Antes','Radiografía territorial'],['Durante','Lectura de la asamblea'],['Después','Apuestas estratégicas']].map(([t,st],i)=>`<button data-a="f-paso" data-i="${i}" ${FT.paso===i?'aria-current="step"':''}><b>${i+1}</b><span><strong>${t}</strong>${st}<small data-avance="${i}">${avancesFT(a,f)[i]}</small></span></button>`).join('')}</div>
@@ -673,6 +675,7 @@ Object.assign(ACC,{
  'f-abrir':d=>{
   if(PERFIL&&$('#buscador'))memorizarOrigen();
   reiniciarFT();UI.vista='ficha';
+  if(d.modo==='antes')FT.territorio=A()?'seleccionar':S.ultimoTerritorioFT||'';
   if(d.modo==='eje'){
    const a=A(),x=a?.aportes.find(x=>x.id===UI.revSel);
    FT.paso=1;FT.eje=x?PREG(x.preg).e:UI.revEje||1;
@@ -722,7 +725,15 @@ Object.assign(ACC,{
   if(fallos.length){avisar(fallos[0],9000);return false}
   imprimir(filasFT(a,fichaDe(a)).map(([k,v])=>v?`<p><b>${esc(k)}</b> · ${esc(v)}</p>`:`<h2>${esc(k)}</h2>`).join(''));return false
  },
-  'f-comparada':()=>{
+ 'f-actualizar-cierre':()=>{
+   const a=jornadaFT(),f=fichaDe(a);
+   if(S.rol!==EXP||!finalReal(a)||f.pendiente||!f.cierre||f.cierre===a.recibo)return false;
+   if(!confirm('¿Preparar un borrador para '+version(a)+' con los datos de la ficha anterior? Revise cada eje y sus fuentes antes de enviarlo.'))return false;
+   const copia=copiaParaEditar(f);
+   delete copia.cierre;
+   guardarFT(a,copia);FT.oficial=false;
+ },
+ 'f-comparada':()=>{
    const a=jornadaFT(),f=fichaDe(a),ultima=fOficial(a);
    if(!ultima||protegidaFT(a,f))return;
    if(!confirm('¿Conservar este borrador como revisión de la ficha v'+ultima.numero+'? Incorpore los cambios necesarios antes de enviarlo.'))return;
