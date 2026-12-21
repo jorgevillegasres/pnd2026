@@ -13,6 +13,7 @@ function faltasAnalisis(x,a=A()){
   if(Object.keys(basesAnalisis).some(k=>noVacio(x[k])))return ['hay una propuesta en curso'];
   return noVacio(x.justificacion)?[]:['justificación del testimonio'];
  }
+ if(porEjes()&&puedeRevisar(a)&&!estrategiasEje(x).opciones.includes(x.estrategia))return ['Elija una estrategia'];
  return pendientesGuia(x).flat();
 }
 const conforme=(x,a=A())=>x.revisado&&!faltasAnalisis(x,a).length;

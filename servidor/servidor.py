@@ -86,12 +86,26 @@ def guia_completa(x):
     return valor("meta") == objetivo + " · " + plazo
 
 
+def diferida(x):
+    return all(x.get(k) == 'Por concertar' for k in ('indicador', 'meta', 'origenMeta'))
+
+
 def analisis_completo(x, guiada=False):
     if texto(x.get("duda")):
         return False
     datos = [texto(x.get(k)) for k in ("propuesta", "indicador", "meta")]
     if x.get("tratamiento") == "Solo testimonio":
         return not any(datos) and texto(x.get("justificacion"))
+    if guiada and any(x.get(k) == 'Por concertar' for k in ('indicador', 'meta', 'origenMeta')):
+        # La regla la fija el servidor, nunca el archivo recibido.
+        eje = next((p['e'] for p in DATOS['preguntas'] if p['c'] == x.get('preg')), None)
+        opciones = [s['s'] for s in DATOS['catalogo'] if s['e'] == eje]
+        opciones.append('No está en las Bases (propuesta nueva de las comunidades)')
+        detalle = ('nivel forma unidad reglaConteo numerador denominador criterio fuenteIndicador '
+                   'valorMeta valorPorcentaje logro plazo fundamento refAcuerdo lineaBase fechaBase fuenteBase')
+        return (DATOS.get('reglas', {}).get('metaEnTerritorio') is False and diferida(x)
+                and datos[0] and x.get('estrategia') in opciones
+                and not any(texto(x.get(k)) for k in detalle.split()))
     return (all(datos) and x.get('origenMeta') != 'Por contrastar' and
             (not guiada or guia_completa(x)))
 
@@ -130,6 +144,7 @@ def revision_completa(a):
             pid = x.get("principalId")
             y = por_id.get(pid) if isinstance(pid, str) else None
             if (not guiada or not y or y is x or not y.get("revisado") or
+                    x["preg"].split('.')[0] != y["preg"].split('.')[0] or
                     y.get("tratamiento") in ("Solo testimonio", "Aporte complementario") or
                     not texto(y.get("cod")) or y["cod"] != x.get("principalCod") or
                     not texto(x.get("complemento")) or

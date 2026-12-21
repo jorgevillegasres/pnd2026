@@ -8,7 +8,7 @@ const camposClasificacion=['estrategia','sector','comision'];
 function faltasVinculo(x,a){
  const y=principalDe(a,x);
  if(!x.principalId)return ['Seleccione la propuesta principal'];
- if(!independiente(y)||y===x||!y.revisado||!y.cod||y.cod!==x.principalCod||faltasAnalisis(y,a).length)return ['Revise la propuesta principal o elija otra'];
+ if(!independiente(y)||PREG(y.preg).e!==PREG(x.preg).e||y===x||!y.revisado||!y.cod||y.cod!==x.principalCod||faltasAnalisis(y,a).length)return ['Revise la propuesta principal o elija otra'];
  if(!noVacio(x.complemento))return ['Explique qué agrega este aporte'];
  if(Object.keys(basesAnalisis).some(k=>noVacio(x[k])))return ['Revise el tratamiento del aporte'];
  return [];
@@ -22,7 +22,7 @@ function pendientesVinculados(a,x){
  for(const y of hijosAporte(a,x))y.revisado=false;
 }
 function opcionesPrincipales(a,x){
- return aportesOrdenados(a).filter(y=>y!==x&&independiente(y)&&conforme(y,a))
+ return aportesOrdenados(a).filter(y=>y!==x&&PREG(y.preg).e===PREG(x.preg).e&&independiente(y)&&conforme(y,a))
   .sort((u,v)=>Number(v.preg===x.preg)-Number(u.preg===x.preg)||Number(PREG(v.preg).e===PREG(x.preg).e)-Number(PREG(u.preg).e===PREG(x.preg).e));
 }
 function panelVinculo(a,x){

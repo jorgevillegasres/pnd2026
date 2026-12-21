@@ -18,6 +18,13 @@ function actualizarMetaGuia(x,k){
 }
 function pendientesGuia(x){
  const falta=[[],[],[],[]],f=formaGuia(x),origen=x.origenMeta||origenesGuia[0];
+ if(diferida(x)){
+  if(D.reglas.metaEnTerritorio||detalleNumerico.some(k=>noVacio(x[k])))falta[1].push('Complete el indicador y la meta');
+  if(!noVacio(x.propuesta))falta[0].push('Escriba la propuesta');
+  if(!estrategiasEje(x).opciones.includes(x.estrategia))falta[0].push('Elija una estrategia');
+  return falta;
+ }
+ if([x.meta,x.origenMeta,x.indicador].includes(concertar))falta[1].push('Complete la medición o déjela por concertar');
  if(!noVacio(x.propuesta))falta[0].push('propuesta');
  if(!noVacio(x.indicador))falta[1].push('indicador');
  if(!nivelesGuia.includes(x.nivel))falta[1].push('tipo de indicador');
