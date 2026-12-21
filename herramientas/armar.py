@@ -27,6 +27,9 @@ for ext in ('js','css'):
         flujo += '\n' + texto
     else:
         css += '\n' + texto
+for modulo in ('ruta','eje','cierre'):
+    flujo += '\n' + (R / ('src/' + modulo + '.js')).read_text(encoding='utf8')
+css += '\n' + (R / 'src/ruta.css').read_text(encoding='utf8')
 for archivo in sorted((R / 'src/vinetas').glob('*.jpg')):
     etiqueta = 'vineta-' + archivo.stem + '.jpg'
     assert etiqueta in css
@@ -83,5 +86,5 @@ for perfil in ("Tecnico","Asesor","Comision"):
     for prefijo in ("/", "/descargar/"):
         indice = indice.replace('href="'+prefijo+perfil.lower()+'"', 'href="'+perfil+'.html"')
 indice = indice.replace("Descargar ", "Guardar copia de ").replace("la dirección de este sitio", "la dirección HTTPS del servidor que le entregó la coordinación")
-indice = indice.replace("Piloto de sincronización · 0.13", "Aplicaciones locales · 0.13")
+indice = indice.replace("Piloto de sincronización · 0.14", "Aplicaciones locales · 0.14")
 (destino/"Inicio.html").write_text(indice, encoding="utf8")

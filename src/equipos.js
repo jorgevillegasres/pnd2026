@@ -43,6 +43,10 @@ ACC['eq-choco']=()=>{
 function entregasAsesor(lista){
  const tareas=lista.map(a=>{
   if(finalReal(a))return tarjetaCierre(a);
+  if(porEjes()&&puedeRevisar(a)&&aptaFT(a)){
+   const r=rutaLocal(a),num=D.ejes.filter(e=>listoEje(a,e.n)).length;
+   return `<article class="eq-tarea"><div><strong>${esc(a.espacio)}</strong><p>${a.aportes.length} aportes · ${a.ensayo?'Ensayo local':'Recibida'}</p></div><p>${num} de 7 ejes listos</p><button class="btn principal" data-a="abrir" data-id="${esc(a.id)}">${r.n===8?'Ver cierre':r.n?'Retomar eje '+r.n:'Ver entrega'} ${icono('seguir')}</button></article>`;
+  }
   const pendientes=aportesOrdenados(a).filter(x=>!conforme(x,a));
   const prox=pendientes.find(x=>S.posicionAsesor?.[a.id]===x.id)||pendientes[0];
   const nombre=a.ensayo?'Ensayo · ':'';

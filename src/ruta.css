@@ -1,0 +1,86 @@
+/* Índice lateral de trabajo y pliegos de lectura */
+body[data-ruta=si] .nav{padding:15px 13px;gap:0}
+body[data-ruta=si] .nombre{padding-bottom:13px}
+body[data-ruta=si] .main{padding-top:18px}
+.ruta-inicio,.ruta-lineas button,.ruta-menu button,.eje-link,.eje-pasos button{font:inherit;background:transparent;border:none;cursor:pointer;color:inherit}
+.ruta-inicio{font-size:.91rem;color:var(--oro);padding:6px}
+.ruta-territorio{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:.87rem;padding:8px;border-block:1px solid #ffffff38;margin:5px 0}
+.ruta-territorio strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ruta-territorio span{white-space:nowrap}
+.ruta-lineas{display:grid;gap:3px}
+.ruta-lineas button{display:flex;align-items:center;gap:10px;padding:6px 8px;min-height:44px;font-size:.92rem;font-weight:620;text-align:left;border-radius:7px;line-height:1.15}
+.ruta-lineas small{display:block;font-size:.75rem;font-weight:400;opacity:.88;margin-top:3px}
+.ruta-lineas button:hover:not(:disabled){background:#ffffff1f}
+.ruta-lineas button:disabled{opacity:.6;cursor:default}
+.ruta-lineas button[aria-current],.ruta-lineas button[aria-current]:hover:not(:disabled){color:var(--nav);background:var(--oro)}
+.ruta-num{display:grid;place-items:center;border:1px solid #ffffff59;border-radius:50%;height:25px;width:25px;flex:none}
+[aria-current] .ruta-num{background:var(--nav);color:white}
+.ruta-menu{position:relative}
+.ruta-menu>div{position:absolute;z-index:12;right:0;top:100%;background:var(--papel);border:1px solid var(--regla);border-radius:8px;box-shadow:0 6px 20px #12342b20;min-width:205px;padding:6px}
+.ruta-menu button{display:flex;align-items:center;gap:9px;padding:10px;width:100%}
+.ruta-menu button:hover{background:var(--suave)}
+.eje-titulo,.eje-sub,.eje-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eje-titulo h1{font-size:clamp(1.65rem,2.3vw,2.25rem);margin:10px 0 0;letter-spacing:-.04em}
+.eje-titulo>div{flex:1 1 340px}
+.eje-pasos{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin:16px 0}
+.eje-pasos button{border:1px solid var(--regla);border-radius:var(--radio);background:var(--papel);display:flex;gap:10px;padding:11px 14px;align-items:center;font-weight:650}
+.eje-pasos button[aria-current]{background:#fff1cc;border-color:#b2711a;box-shadow:inset 4px 0 var(--oro)}
+.eje-pasos b{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--suave)}
+.eje-pasos [aria-current] b,.eje-pagina .btn[aria-pressed=true],[data-a=modo-ejes][aria-pressed=true]{background:var(--nav);color:var(--papel)}
+.eje-voz,.eje-dudas,.eje-pie,.eje-lectura,.eje-cierre{margin:12px 0}
+.eje-voz blockquote{margin:13px 0;padding:0 0 0 18px;font:1.23rem/1.5 Georgia,serif;border-left:4px solid var(--oro);white-space:pre-wrap}
+.eje-pagina,.eje-cierre{overflow-wrap:anywhere}
+.eje-pagina summary,.eje-cierre summary,.eje-link{color:var(--marca);font-weight:620;font-size:.91rem;cursor:pointer;padding:6px 0}
+.eje-link{text-decoration:underline;margin-right:10px}
+.tag-eje{color:var(--marca);background:var(--suave);border-radius:6px;padding:4px 9px;font-size:.84rem;font-weight:640}
+.eje-columnas{display:grid;grid-template-columns:minmax(290px,2fr) minmax(0,3fr);gap:16px;align-items:start}
+.eje-columnas>.hoja,.eje-voz{padding:18px 20px}
+.eje-propuestas{scroll-margin-top:12px}
+.eje-columnas h2,.eje-sub h2{margin:0;font-size:1.22rem}
+.eje-columnas h3{font-size:1rem;margin:12px 0 4px}
+.eje-columnas .campo{margin:10px 0;min-width:0}
+.eje-columnas select{max-width:100%;text-overflow:ellipsis}
+.eje-columnas .nota{margin:8px 0;font-size:.9rem}
+.eje-seleccion{max-height:38vh;overflow:auto;overscroll-behavior:contain}
+.eje-seleccion label{display:flex;align-items:start;gap:9px;padding:10px 8px;border-top:1px solid var(--regla);cursor:pointer;line-height:1.38;font-size:.92rem}
+.eje-seleccion input{flex:none;accent-color:var(--marca);width:18px;height:18px;margin:3px 0}
+.eje-seleccion label:has(:checked){background:var(--suave);box-shadow:inset 3px 0 var(--marca)}
+.eje-tarjetas,.eje-prioridad{margin:12px 0;gap:6px}
+.eje-origen,.eje-prioridad,.eje-medicion{border-top:1px solid var(--regla);padding-top:7px}
+.eje-vacio{max-width:38ch;margin:24px auto;text-align:center}
+.eje-vacio>div{height:146px;border-radius:10px;background:url(vineta-mesa.jpg) center/cover}
+.eje-pie{justify-content:flex-end}
+.eje-pie>span{flex:1 1 240px;color:var(--tinta-2)}
+.eje-pagina .btn,.eje-cierre .btn{white-space:normal}
+.eje-lectura textarea{min-height:155px}
+.eje-lectura [data-lectura=problema]{min-height:78px}
+.eje-tabla{overflow:auto}
+.eje-cierre table{width:100%;border-collapse:collapse;text-align:left}
+.eje-cierre th,.eje-cierre td{padding:8px 10px;border-bottom:1px solid var(--regla)}
+.eje-cierre tfoot,.eje-cierre th{background:var(--suave);font-weight:650}
+.eje-tramos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.eje-tramos .btn{display:grid;text-align:left;justify-content:start}
+.eje-tramos small{font-weight:400}
+@media(min-width:1280px){
+ body[data-ruta=si] .marco{grid-template-columns:242px minmax(0,1fr);grid-template-areas:"nav cab" "nav main";grid-template-rows:auto 1fr}
+ body[data-ruta=si] .nav{display:block;position:sticky;height:100dvh}
+ body[data-ruta=si] .cab{padding:10px 2vw;gap:10px}
+ body[data-ruta=si] .main{padding-inline:2vw}
+}
+@media(max-width:1279px){
+ body[data-ruta=si] .marco{grid-template-columns:minmax(0,1fr);grid-template-areas:"nav" "cab" "main";grid-template-rows:auto auto 1fr}
+ body[data-ruta=si] .nav{height:auto;position:static;display:block;padding:8px 14px}
+ body[data-ruta=si] .nombre{display:none}
+ .ruta-inicio,.ruta-territorio{display:inline-flex;margin:0 10px 5px 0;border:0}
+ .ruta-lineas{grid-template-columns:repeat(5,1fr)}
+ .ruta-lineas button{font-size:.82rem;padding:6px;gap:5px}
+}
+@media(max-width:850px){
+ .eje-columnas,.eje-tramos{grid-template-columns:minmax(0,1fr)}
+ .ruta-lineas{display:flex;overflow:auto}
+ .ruta-lineas button{min-width:130px}
+ .eje-pasos button{padding:7px 4px;gap:5px;justify-content:center;font-size:.84rem}
+ .eje-pasos b{display:none}
+ .eje-columnas>.hoja{padding:14px}
+ .ruta-menu>div{right:auto;left:0}
+}

@@ -56,6 +56,7 @@ function recordarAporte(a,x){
 const textoAvance=v=>v.revisados+' de '+v.total+' revisados';
 function mesaAsesor(a){
  if(!a)return sinAsamblea('Revisión y cierre');
+ if(usarRuta(a))return vistaRuta(a);
  if(EQUIPO==='Asesor'&&finalReal(a))return detalleComision(a);
  if(UI.asesorId!==a.id||UI.asesorFase!==a.fase)prepararAsesor(a);
  const paso=UI.asesorPaso,v=avance(a),editable=puedeRevisar(a);
@@ -77,7 +78,7 @@ function recepcionAsesor(a,v){
   ${EQUIPO==='Asesor'?campo('Responsable de la revisión','S.usuario',S.usuario,{ph:'Escriba su nombre y apellido'}):''}
  ${cambiosEntrega(a)}
  <p><b>${a.aportes.filter(x=>x.momento!=='Plenaria').length} aportes de mesa · ${a.aportes.filter(x=>x.momento==='Plenaria').length} de plenaria.</b> Las fotos y firmas se reciben por separado.</p>
- <div class="fila">${puedeRevisar(a)?'<button class="btn principal" data-a="as-retomar">Continuar revisión</button>':'<button class="btn principal" data-a="recibir">Iniciar revisión '+icono('seguir')+'</button>'}${verOriginal()}</div>
+ <div class="fila">${puedeRevisar(a)?`<button class="btn principal" data-a="${usarRuta(a)?'ruta-retomar':'as-retomar'}">Continuar revisión</button>`:'<button class="btn principal" data-a="recibir">Iniciar revisión '+icono('seguir')+'</button>'}${verOriginal()}</div>
  <p class="nota">El testimonio original queda protegido. Su análisis se guarda en este equipo.${a.ensayo?' Este ensayo queda fuera de la sincronización y del panel.':''}</p></section>
  <section class="hoja entrega"><h2>Cobertura de la jornada</h2><p class="nota">${v.ejesCon} de 7 ejes con aportes · ${v.ev} tipos de evidencia reportados por el técnico. Compruebe la recepción de los soportes.</p>
  ${soportesAsesor(a)}

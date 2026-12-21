@@ -148,7 +148,7 @@ function restaurar(o){
  Object.assign(S.fichas||={},fichas);
  Object.assign(S.borradores,borradores);
  if(PERFIL===EXP){
-  for(const llave of ['posicionAsesor','pasosGuia','borradoresAnalisis'])S[llave]={...o[llave],...S[llave]};
+  for(const llave of ['posicionAsesor','pasosGuia','borradoresAnalisis','trabajoEjes'])S[llave]={...o[llave],...S[llave]};
  }
  if(PERFIL&&!S.usuario&&typeof o.usuario==='string')S.usuario=o.usuario;
  hist.forEach(recordar);dif.forEach(apartar);
@@ -237,7 +237,7 @@ function wordNativo(a){
   }).join('')+'</w:tr>').join('')+'</w:tbl><w:p/>';
  caja.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
  const cuerpo=parte(encabezado(a),true)+[...caja.children].map(n=>n.tagName==='TABLE'?tabla(n):parte(n.textContent,true,n.tagName==='H1'?28:24)).join('')+
-  parte('Análisis del experto',true,24)+aportesOrdenados(a).map(x=>parte(x.cod,true)+parte(!independiente(x)?detalleAnalisis(x,a):x.propuesta||x.obs||'Sin propuesta adicional')+(independiente(x)&&relacionAporte(a,x)?parte(relacionAporte(a,x),false,20)+hijosAporte(a,x).map(y=>parte(y.cod+' · '+y.complemento,false,20)).join(''):'')+(camposInforme(x).length?parte('Indicador · '+(x.indicador||'')):'')+(x.meta&&x.origenMeta?parte('Meta · '+x.origenMeta+' · '+x.meta):'')+camposInforme(x).filter(([k])=>['Regla','Fuente','Sustento','Acuerdo'].includes(k)).map(([k,v])=>parte(k+' · '+v,false,20)).join('')).join('');
+  parte('Análisis del experto',true,24)+aportesOrdenados(a).map(x=>parte(x.cod,true)+parte(!independiente(x)?detalleAnalisis(x,a):x.propuesta||x.obs||'Sin propuesta adicional')+(independiente(x)&&relacionAporte(a,x)?parte(relacionAporte(a,x),false,20)+hijosAporte(a,x).map(y=>parte(y.cod+' · '+y.complemento,false,20)).join(''):'')+(camposInforme(x).length||diferida(x)?parte('Indicador · '+(x.indicador||'')):'')+(diferida(x)?parte('Meta · Por concertar'):x.meta&&x.origenMeta?parte('Meta · '+x.origenMeta+' · '+x.meta):'')+camposInforme(x).filter(([k])=>['Regla','Fuente','Sustento','Acuerdo'].includes(k)).map(([k,v])=>parte(k+' · '+v,false,20)).join('')).join('');
  return docxDesdeCuerpo(cuerpo);
 }
 function docxDesdeCuerpo(cuerpo){
@@ -339,6 +339,7 @@ function encolar(a){
  if(!S.cola.includes(a.evento))S.cola.push(a.evento);
  guardar();
  if(!acceso){UI.vista='ajustes';avisar('Envío guardado en este equipo. Conecte su perfil para continuar.');return}
+ if(!navigator.onLine){avisar('Sin conexión. El envío quedó en la cola del equipo.');return}
  sincronizar(false);
 }
 async function sincronizar(recibir=true,soloLectura=false){

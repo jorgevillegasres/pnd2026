@@ -32,7 +32,7 @@ const propuestaFT=[
  ['solicitud','Solicitud concreta al Gobierno','Verbo de acción, medida, población, territorio y resultado esperado.'],
  ['ubicacion','Ubicación en el PND','Eje, tema, estrategia y página o referencia por verificar.'],
  ['mecanismo','Mecanismo',['Nueva inclusión','Modificación','Por concertar']],
- ['destinos','Destino propuesto',['Bases del PND','Disposición del proyecto de ley','Plan Plurianual de Inversiones','Seguimiento en el Plan Indicativo'],'multi'],
+ ['destinos','Destino propuesto',['Bases del PND','Disposición del proyecto de ley','Plan Plurianual de Inversiones','Seguimiento en el Plan Indicativo','Por concertar'],'multi'],
  ['producto','Indicador de producto','Nombre y unidad de lo que se entregará.'],
  ['resultado','Indicador de resultado','Nombre y unidad del cambio esperado.'],
  ['linea','Línea base, año y fuente','Indique la referencia de cada indicador o qué falta por establecer.'],
@@ -42,12 +42,12 @@ const propuestaFT=[
  ['sector','Sector propuesto',[...D.sectores,'Intersectorial','Por concertar']],
  ['lider','Entidad líder propuesta','Entidad que asumiría el compromiso.'],
  ['aliados','Corresponsables y articulación','Entidades, organizaciones y formas de coordinación.'],
- ['comisiones','Comisiones del ENCP',D.comisiones,'multi'],
+ ['comisiones','Comisiones del ENCP',[...D.comisiones,'Por confirmar'],'multi'],
  ['costo','Costo estimado','Monto, unidad y referencia de cálculo o «Por costear».'],
  ['fondos','Financiación propuesta',financiaciones.concat('Por concertar'),'multi'],
  ['garantia','Garantía de financiación y seguimiento','Asignación, ejecución y control comunitario. El trazador no reemplaza los recursos.'],
  ['alcance','Alcance',['Territorial','Macrorregional','Nacional']],
- ['legitimidad','Origen de la apuesta',['Propuesta comunitaria','Recomendación técnica']],
+ ['legitimidad','Origen de la apuesta',['Propuesta comunitaria','Recomendación técnica','Por confirmar']],
  ['acuerdo','Estado de concertación',['Pendiente','Validada','Con disenso']],
  ['disenso','Disenso o condición de concertación','Conserve posiciones distintas y condiciones para llegar a un acuerdo.'],
  ['regional','Deliberación macrorregional','Posible convergencia, territorios por consultar y recomendación para el encuentro.'],
@@ -184,11 +184,13 @@ function referenciaFT(a,p){
 }
 function despuesFT(a,f){
  const o=f.apuestas[FT.apuesta];
- const bloque=(inicio,fin)=>listaFT(o,propuestaFT.slice(inicio,fin),'p');
+ const breve=!!o.origen&&!D.reglas.metaEnTerritorio;
+ const bloque=(inicio,fin)=>listaFT(o,propuestaFT.slice(inicio,fin).filter(([k])=>!breve||D.reglas.camposNucleoFicha.includes(k)||['legitimidad','acuerdo'].includes(k)),'p');
  const opciones=D.ejes.map(e=>String(e.n));
  return `<section class="hoja ft-seccion">
  <div class="fila"><h2>Hallazgos y apuestas estratégicas</h2><button class="btn" data-a="f-agregar">+ Nueva apuesta</button></div>
  <div class="ft-ejes">${f.apuestas.map((p,i)=>`<button data-a="f-apuesta" data-i="${i}" aria-pressed="${i===FT.apuesta}">${esc(nombreApuesta(a,p))}</button>`).join('')}</div>
+ ${o.origen?`<p class="aviso">Prioridad del eje · ${o.editados?.length?'Esta apuesta conserva sus cambios manuales.':'Revise el borrador y confirme quién formuló la solicitud.'}</p>`:''}
  <div class="ft-cruce"><div class="ft-columna"><h3>Origen y formulación</h3>
  <p class="nota">Vincule uno o varios ejes y las intervenciones que convergen. Para priorizar, valore la urgencia, los derechos en juego y la prioridad expresada por la comunidad.</p>
  <div class="ft-ejes">${opciones.map(n=>`<label><input type="checkbox" data-ft="analisis" data-g="p" value="${n}" ${o.analisis?.includes(n)?'checked':''}>Eje ${n}</label>`).join('')}</div>
@@ -198,10 +200,10 @@ function despuesFT(a,f){
  <small>Solo se completan campos vacíos con la propuesta, estrategia, sector, comisión, indicador y meta. Compruebe su pertinencia.</small>
  ${controlFT(o,tituloApuestaFT,'p')}${bloque(0,2)}</div>${fuentesFT(a,o,'p')}</div>
  <details class="ft-bloque"><summary>Ubicación y mecanismo en el PND</summary>${bloque(2,5)}</details>
- <details class="ft-bloque"><summary>Indicadores, metas y plazo</summary><div class="ft-par">${bloque(5,11)}</div></details>
+ ${breve?'':`<details class="ft-bloque"><summary>Indicadores, metas y plazo</summary><div class="ft-par">${bloque(5,11)}</div></details>`}
  <details class="ft-bloque"><summary>Responsables, financiación y garantía</summary>${bloque(11,18)}</details>
  <details class="ft-bloque"><summary>Alcance y legitimidad</summary>${bloque(18,22)}</details>
- <details open class="ft-bloque"><summary>Proyección macrorregional y Plan Indicativo</summary>${bloque(22)}</details>
+ ${breve?`<details class="ft-bloque"><summary>Para la sistematización (opcional)</summary>${listaFT(o,propuestaFT.filter(([k])=>!D.reglas.camposNucleoFicha.includes(k)&&!['acuerdo','legitimidad'].includes(k)),'p')}</details>`:`<details open class="ft-bloque"><summary>Proyección macrorregional y Plan Indicativo</summary>${bloque(22)}</details>`}
  ${f.apuestas.length>1?'<button class="btn chico peligro" data-a="f-quitar">Retirar esta apuesta</button>':''}</section>`;
 }
 function lecturasFT(f,o){
@@ -214,11 +216,23 @@ function revisarFT(a,f){
   errores.push('Revise la cobertura territorial, las cuatro dimensiones, sus fuentes y los compromisos.');
  const faltan=f.ejes.flatMap((e,i)=>ejeListo(e)?[]:[i+1]);
  if(faltan.length)errores.push('Lectura pendiente en los ejes '+faltan.join(', ')+'.');
- if(transversalFT.some(([k])=>!noVacio(o[k])))errores.push('Complete derechos, demandas, referencias y participación.');
+ const breve=D.reglas?.metaEnTerritorio===false&&f.apuestas.some(p=>p.origen);
+ if(!breve&&transversalFT.some(([k])=>!noVacio(o[k])))errores.push('Complete derechos, demandas, referencias y participación.');
+ const origenes=new Set();
  for(const p of f.apuestas){
-  const faltantes=propuestaFT.filter(([k])=>!noVacio(p[k])&&(k!=='disenso'||p.acuerdo==='Con disenso')).map(c=>c[1]);
+  const faltantes=propuestaFT.filter(([k])=>(!breve||!p.origen||D.reglas.camposNucleoFicha.includes(k))&&!noVacio(p[k])&&(k!=='disenso'||p.acuerdo==='Con disenso')).map(c=>c[1]);
   if(!p.analisis?.length)faltantes.unshift('Ejes de origen');
   if(a.aportes.length&&!p.ids?.length)faltantes.unshift('Intervenciones de origen');
+  if(p.origen){
+   const x=a.aportes.find(v=>v.id===p.origen);
+   if(!x||!independiente(x)||sinDestino(x)||origenes.has(p.origen)
+       ||!p.analisis?.includes(String(PREG(x.preg).e))
+       ||[x,...hijosAporte(a,x)].some(y=>!p.ids?.includes(y.id)))
+    faltantes.push('Revise la propuesta y sus intervenciones vinculadas');
+   origenes.add(p.origen);
+   if(p.comisiones?.length>1&&p.comisiones.includes('Por confirmar'))faltantes.push('Confirme la comisión');
+   if(p.destinos?.length>1&&p.destinos.includes(concertar))faltantes.push('Confirme el destino');
+  }
   if(faltantes.length)errores.push(codApuesta(a,p.n)+' · '+faltantes.join(', ')+'.');
  }
  if([...f.ejes,...f.apuestas].some(o=>o.ids?.some(id=>!a.aportes.some(x=>x.id===id))))errores.push('Revise las intervenciones que ya no figuran en el registro.');
@@ -268,7 +282,7 @@ function vistaFT(){
  ${f.cierre&&f.cierre!==a.recibo?'<div class="aviso">Esta ficha corresponde a un cierre anterior. Revise sus referencias antes de actualizarla.</div>':''}
  ${contextoFT(a,f)}
  <div class="ft-pasos">${[['Antes','Radiografía territorial'],['Durante','Lectura de la asamblea'],['Después','Apuestas estratégicas']].map(([t,st],i)=>`<button data-a="f-paso" data-i="${i}" ${FT.paso===i?'aria-current="step"':''}><b>${i+1}</b><span><strong>${t}</strong>${st}<small data-avance="${i}">${avancesFT(a,f)[i]}</small></span></button>`).join('')}</div>
- ${esPilotoChoco(a)&&S.rol===EXP&&(f.apuestas.length<7||!f.apuestas.some(x=>x.titulo))?`<div class="aviso"><button class="btn chico" data-a="f-ejemplo">${f.actualizada?'Crear copia para el encuentro':'Cargar ejemplo de Chocó'}</button> Una apuesta por eje. Las metas de resultado y los costos son supuestos del ejercicio.</div>`:''}
+ ${!porEjes()&&esPilotoChoco(a)&&S.rol===EXP&&(f.apuestas.length<7||!f.apuestas.some(x=>x.titulo))?`<div class="aviso"><button class="btn chico" data-a="f-ejemplo">${f.actualizada?'Crear copia para el encuentro':'Cargar ejemplo de Chocó'}</button> Una apuesta por eje. Las metas de resultado y los costos son supuestos del ejercicio.</div>`:''}
  <fieldset class="ft-cuerpo" data-solo-lectura="${bloqueada}">${[antesFT,duranteFT,despuesFT][FT.paso](a,f)}</fieldset>
  <div class="fila ft-fin">${FT.paso?`<button class="btn" data-a="f-paso" data-i="${FT.paso-1}">Anterior</button>`:''}
  ${FT.paso<2?`<button class="btn principal" data-a="f-paso" data-i="${FT.paso+1}">Continuar · ${FT.paso?'Después':'Durante'} ${icono('seguir')}</button>`:''}</div>
@@ -278,6 +292,23 @@ function actualizarFT(el){
  const a=jornadaFT(),f=fichaDe(a);
  if(protegidaFT(a,f))return;
  const g=el.dataset.g,k=el.dataset.ft,o=grupoFT(f,g);
+ if(g==='p'&&o.origen){
+  if(k==='analisis'&&!el.checked&&el.value===String(PREG(a.aportes.find(x=>x.id===o.origen)?.preg)?.e)){
+   el.checked=true;avisar('El eje de la propuesta se conserva como fuente.');return
+  }
+  if(['comisiones','destinos'].includes(k)&&el.checked){
+   const pendiente=k==='comisiones'?'Por confirmar':concertar;
+   o[k]=el.value===pendiente?[]:(o[k]||[]).filter(v=>v!==pendiente);
+   for(const otro of el.closest('.ft-multi').querySelectorAll('input'))if(otro!==el&&!o[k].includes(otro.value))otro.checked=false;
+  }
+  o.editados=[...new Set([...(o.editados||[]),k])];
+  if(k==='ids'){
+   const principal=a.aportes.find(x=>x.id===o.origen);
+   const incluidos=principal?[principal,...hijosAporte(a,principal)].map(x=>x.id):[];
+   if(!el.checked&&incluidos.includes(el.value)){el.checked=true;avisar('Revise el grupo en el eje antes de retirar esta fuente.');return}
+   o.adicionales=el.checked?[...new Set([...(o.adicionales||[]),el.value])]:(o.adicionales||[]).filter(v=>v!==el.value);
+  }
+ }
  if(el.type==='checkbox'){
   const actual=o[k]||[];
   o[k]=el.checked?[...new Set([...actual,el.value])]:actual.filter(x=>x!==el.value);
@@ -399,7 +430,7 @@ function wordFT(a,f){
   return lista.length?tabla([ancho,10000-ancho],lista.map(([k,v])=>[cel(k,20,true,tinta,'E2F0ED'),cel(v,tam)]),{pad}):'';
  };
  const pregunta=(k,t)=>tabla([2000,8000],[[cel(k,20,true,ambar,'F7E6C5'),cel(t,22,true,tinta,'FFF4DF')]],{pad:78});
- const o=f.campos,id=identificacionFT(a,f),piloto=esPilotoChoco(a);
+ const o=f.campos,id=identificacionFT(a,f),piloto=esPilotoChoco(a)&&!f.apuestas.some(p=>p.origen);
  const estado=a.ensayo?'Ensayo ficticio sin valor oficial':f.evento?'Ficha recibida v'+f.numero:'Borrador de trabajo';
  const nombre=a.espacio.split(' · ')[0],region=(a.region||'').replace(/^Encuentro macrorregional /i,'');
  const cod=p=>codApuesta(a,p.n);
@@ -518,7 +549,8 @@ function estructurarFT(f){
  b.ejes=f.ejes.map(o=>objeto(o,[...lecturaFT,multi('ids'),multi('referencias')]));
  b.apuestas=f.apuestas.map(p=>{
   if(!Number.isSafeInteger(p.n)||p.n<1)throw Error('Código de apuesta inválido.');
-  return {n:p.n,...objeto(p,[tituloApuestaFT,...propuestaFT,multi('ids'),['referencias'],['analisis','',D.ejes.map(e=>String(e.n)),'multi']])};
+  const auto=p.origen?{origen:limpio(p.origen),editados:(p.editados||[]).filter(k=>typeof k==='string'),adicionales:(p.adicionales||[]).map(limpio)}:{};
+  return {n:p.n,...auto,...objeto(p,[tituloApuestaFT,...propuestaFT,multi('ids'),['referencias'],['analisis','',D.ejes.map(e=>String(e.n)),'multi']])};
  });
  b.contador=Math.max(Number.isSafeInteger(f.contador)?f.contador:0,...b.apuestas.map(p=>p.n));
  for(const k of ['autor','actualizada','base','pendiente','evento','entrega','reciboFicha','cierre'])if(f[k])b[k]=String(f[k]);
@@ -602,6 +634,7 @@ Object.assign(ACC,{
  },
  'f-quitar':()=>{
   const a=jornadaFT(),f=fichaDe(a);
+  if(porEjes()&&f.apuestas[FT.apuesta].origen&&puedeRevisar(a)){avisar('Quite la prioridad desde su propuesta en el eje.');return false}
   if(f.apuestas.length>1&&confirm('¿Retirar esta apuesta? Se conservan los aportes de origen.')){
     f.apuestas.splice(FT.apuesta,1);FT.apuesta=0;guardarFT(a,f);
   }

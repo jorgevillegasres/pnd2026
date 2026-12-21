@@ -223,7 +223,7 @@ function camposInforme(x){
 }
 function hojaGuia(a){
  const xs=aportesOrdenados(a);
- if(!xs.some(x=>camposInforme(x).length))return [];
+ if(!xs.some(x=>camposInforme(x).length||diferida(x)||esComplemento(x)))return [];
  const titulos=['Necesidad','Resultado','Entidad propuesta','Aliados','Tipo','Medición','Unidad','Regla','Fuente','Frecuencia','Verifica','Universo','Línea base','Fecha base','Fuente base','Sustento','Acuerdo','Viabilidad'];
  const filas=xs.map(x=>{
   const campos=Object.fromEntries(camposInforme(x));

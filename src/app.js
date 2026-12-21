@@ -1,7 +1,7 @@
 'use strict';
 /* Asambleas PND 2026-2030. Aplicación local: todo se guarda en este equipo y, si se elige, en un archivo de trabajo. */
 const D = JSON.parse(document.getElementById('datos').textContent);
-const VERSION = '0.13';
+const VERSION = '0.14';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
 const EQUIPO=document.body.dataset.equipo||'';
 const PERFIL=({Tecnico:'Técnico',Asesor:'Experto asesor',Comision:'Comisión Segunda'})[EQUIPO]||'';
@@ -487,6 +487,7 @@ function pintar() {
   document.body.dataset.vista = UI.vista;
   document.body.dataset.asesor = S.rol===EXP?'si':'no';
   const a = A(), lista = Object.values(S.asambleas).sort((x, y) => x.espacio.localeCompare(y.espacio));
+  const ruta=usarRuta(a);document.body.dataset.ruta=ruta?'si':'no';
   const vistas = [['inicio', S.rol===EXP?'Bandeja':'Inicio'], ['registrar', S.rol===TEC?'Registrar':'Jornada'], ['revisar', S.rol===EXP?'Revisar':S.rol===TEC?'Entrega':'Revisión'], ['panel', 'Seguimiento'], ['documentos', 'Documentos']];
   if(S.rol===EXP)vistas.splice(1,4,['revisar','Revisión y cierre'],['ficha','Ficha técnica'],['documentos','Documentos'],['registrar','Registro original'],['panel','Seguimiento']);
   if(PERFIL)vistas.splice(0,vistas.length,...vistasEquipo(a));
@@ -494,14 +495,15 @@ function pintar() {
     <header class="cab">
       <div class="entidad"><b>Comisión Segunda</b><span>${WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
       ${lista.length && !CENTRAL && !(EQUIPO==='Asesor'&&UI.vista==='inicio') && !(UI.vista==='ficha'&&S.rol===EXP) ? `<select id="sel-activa" aria-label="Asamblea en la que se trabaja">${lista.map(x => `<option value="${esc(x.id)}" ${x.id === S.activa ? 'selected' : ''}>${esc(x.espacio)} (${esc(x.codigo)})</option>`).join('')}</select>` : ''}
-      <button class="rol-activo" title="Ver mi perfil de trabajo" data-a="perfil">${icono('equipo')}${esc(PERFIL?etiquetaPerfil():S.rol)}</button>
+      ${ruta?menuRuta():''}<button class="rol-activo" title="Ver mi perfil de trabajo" data-a="perfil">${icono('equipo')}${esc(PERFIL?etiquetaPerfil():S.rol)}</button>
       <span class="estado-guardado" id="estado-guardado" role="status"></span>
       <button class="btn" id="btn-sinc" data-a="sincronizar" title="Información sobre el guardado y la sincronización">${icono('archivo')}${CENTRAL?(acceso?'Conexión':'Modo local'):ocupado?'Sincronizando…':(S.cola.length+colaFT().length)?(S.cola.length+colaFT().length)+' pendientes':acceso?'Sincronizar':'Modo local'}</button></header>
-    <nav class="nav" aria-label="Secciones">${PERFIL?marcaEquipo():marca}<div class="enlaces">${[...vistas, ['ajustes','Ajustes']].map(([k, t]) => `<button data-a="ir" data-v="${k}" ${UI.vista === k ? 'aria-current="page"' : ''}>${icono(k)}${t}</button>`).join('')}</div><div class="paisaje-lateral" aria-hidden="true"></div></nav>
+    <nav class="nav" aria-label="Secciones">${PERFIL?marcaEquipo():marca}${ruta?lateralRuta(a):`<div class="enlaces">${[...vistas, ['ajustes','Ajustes']].map(([k, t]) => `<button data-a="ir" data-v="${k}" ${UI.vista === k ? 'aria-current="page"' : ''}>${icono(k)}${t}</button>`).join('')}</div><div class="paisaje-lateral" aria-hidden="true"></div>`}</nav>
     <main class="main"><div class="ancho">${ocupado?'<p role="status" class="aviso">'+(UI.consultando?'Consultando sin enviar pendientes…':'Confirmando entregas con el servidor…')+'</p>':''}${({ consulta:detalleComision, inicio: vInicio, ficha:vistaFT, registrar: vRegistrar, revisar: vRevisar, panel: vPanel, documentos: vDocumentos, ajustes: vAjustes }[UI.vista])(a)}</div></main></div>`;
   document.querySelectorAll('.ft-cuerpo[data-solo-lectura="true"] :is([data-ft],[data-a="f-traer"],[data-a="f-agregar"],[data-a="f-quitar"])').forEach(el=>el.disabled=true);
   if ($('.ejes')) $('.ejes').scrollTop = desplazamiento;
   if($('.as-lista'))centrarAporte();
+  if(ruta){refrescarAgrupacion();controlarCierreEjes()}
   actualizarCierre();
   pintarEstado();
 }
@@ -836,6 +838,7 @@ function vDocumentos() {
 }
 function vAjustes() {
   return `<div class="titulo-vista"><h1>Ajustes</h1><span class="chip">Cuaderno ${VERSION}</span></div>
+  ${EQUIPO==='Asesor'?`<section class="hoja entrega"><h2>Revisión de la asamblea</h2><div class="fila"><button class="btn" data-a="modo-ejes" data-modo="ejes" aria-pressed="${!S.ajustes.anterior}">Por ejes</button><button class="btn" data-a="modo-ejes" data-modo="anterior" aria-pressed="${!!S.ajustes.anterior}">Vista anterior</button></div><p class="nota">Ambas vistas comparten las propuestas. Los cambios en los aportes requieren revisar de nuevo la lectura de su eje.</p></section>`:''}
   <div class="hoja"><h2>Apariencia</h2><div class="dos estilos">
     ${[['a','Cuaderno','Viñetas de la asamblea y navegación lateral.'],['b','Tablero','Navegación superior y tablas más anchas.']].map(([k,n,d]) => `<button data-a="tema" data-t="${k}" aria-pressed="${S.ajustes.tema === k}"><span class="muestra"></span><span><b>${n}</b><span class="nota">${d}</span></span></button>`).join('')}
   </div></div>
