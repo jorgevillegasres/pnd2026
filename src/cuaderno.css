@@ -199,3 +199,8 @@ body[data-vista=documentos]{--franja:url(vineta-acta.jpg);--ancho-franja:113px}
 }
 @media(prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
 @media print{body{background:white}}
+
+.entrega .pendiente-registro{justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--suave);border-radius:var(--radio-g);padding:14px 16px}
+.pendiente-registro>div{flex:1 1 260px;overflow-wrap:anywhere}
+.pendiente-registro .nota{margin:3px 0 0}
+.pendiente-registro p:last-child{margin:6px 0 0;font-size:.95rem}

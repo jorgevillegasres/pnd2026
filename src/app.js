@@ -571,9 +571,16 @@ function pMesas(a, dis) {
   const cuenta = c => a.aportes.filter(x => x.preg === c).length;
   const clave = a.id + '|' + p.c;
   const edicion=S.borradores[claveEdicion(a,p.c)];
-  if(!dis&&edicion){UI.borrador=edicion;UI.editando=edicion.edicion}
+  const corregir=edicion && (UI.editando===edicion.edicion || camposPendientes(a,edicion).length);
+  const nuevo=UI.nuevoPendiente===clave && !!S.borradores[clave];
+  if(!nuevo)UI.nuevoPendiente=null;
   if(dis){UI.borrador=borradorNuevo();UI.editando=null}
-  else if (!UI.editando) { if (!S.borradores[clave]) S.borradores[clave] = Object.assign(borradorNuevo(), { preg: p.c }); UI.borrador = S.borradores[clave]; if (!UI.borrador.dicho) UI.borrador.momento = UI.momento; }
+  else if(corregir&&!nuevo){UI.borrador=edicion;UI.editando=edicion.edicion}
+  else {
+    UI.editando=null;
+    UI.borrador=S.borradores[clave] ||= {...borradorNuevo(),preg:p.c};
+    if(!camposPendientes(a,UI.borrador).length)UI.borrador.momento=UI.momento;
+  }
   const b = UI.borrador, esEncuentro = a.tipo !== 'Asamblea territorial';
   const lista = a.aportes.filter(x => x.preg === p.c);
   if (b.momento) UI.momento = b.momento;
@@ -583,7 +590,8 @@ function pMesas(a, dis) {
     const q = D.preguntas[pos + dir];
     return `<button class="btn chico" data-a="mover" data-dir="${dir}" aria-label="${texto}" title="${q ? esc(temaCorto(q)) : texto}" ${!q || UI.editando ? 'disabled' : ''}>${icono('seguir')}</button>`;
   };
-  const borrador = q => !!S.borradores[a.id + '|' + q.c]?.dicho.trim();
+  const marcadas=new Set(borradoresDe(a).map(([,b])=>b.preg));
+  const borrador = q => marcadas.has(q.c);
   return `<div class="mesas">
   <div class="selector-mesa hoja">
     <label class="campo"><span>Eje</span><select id="eje-movil">${D.ejes.map(x => `<option value="${x.n}" ${x.n === e.n ? 'selected' : ''}>${x.n}. ${esc(x.nombre)}</option>`).join('')}</select></label>
@@ -634,14 +642,14 @@ function pMesas(a, dis) {
         </div>
       </details>
       <div class="fila guardar-fila">
-        <span class="nota" id="estado-aporte">${UI.editando ? 'Corrección sin confirmar' : b.dicho.trim() ? 'Borrador sin registrar' : ''}</span>
+        <span class="nota" id="estado-aporte">${estadoBorrador(a,b)}</span>
         ${UI.editando ? '<button class="btn" data-a="cancelar-edicion">Cancelar corrección</button>' : '<button class="btn" data-a="descartar">Limpiar borrador</button>'}
         <button class="btn principal" data-a="guardar-aporte">${UI.editando ? 'Guardar la corrección' : 'Guardar el aporte'}<kbd>Ctrl + Enter</kbd></button>
       </div>
     </div>`}
   </section>
   <section class="hoja historial"><h2>Aportes de esta pregunta <span class="cantidad">${lista.length}</span></h2>
-  ${lista.slice().reverse().map(x => `<div class="aporte"><div class="cab-ap"><span class="cod-ap">${esc(x.cod)}</span><span class="chip">${esc(x.tipo)}</span><span class="chip">${esc(x.momento)}</span>${dis&&EQUIPO==='Asesor'&&finalReal(A())&&A().aportes.some(v=>v.id===x.id&&v.cod===x.cod)?`<button class="btn chico" data-a="ir-fuente" data-id="${esc(a.id)}" data-cod="${esc(x.cod)}">Ver análisis</button>`:''}${dis || UI.editando ? '' : `<span style="margin-left:auto" class="fila"><button class="btn chico" data-a="editar" data-id="${esc(x.id)}">Corregir</button><button class="btn chico peligro" data-a="quitar-aporte" data-id="${esc(x.id)}">Quitar</button></span>`}</div><p class="dicho">${esc(x.dicho)}</p><p class="donde">${esc([x.lugar, x.municipio].filter(Boolean).join(', '))}${x.poblacion ? ` · Para: ${esc(x.poblacion)}` : ''}${x.distintas ? `<br>Posiciones distintas: ${esc(x.distintas)}` : ''}</p></div>`).join('') || `<p class="nota" style="margin-top:8px">Aún no hay aportes en esta pregunta.</p>`}
+  ${lista.slice().reverse().map(x => `<div class="aporte"><div class="cab-ap"><span class="cod-ap">${esc(x.cod)}</span><span class="chip">${esc(x.tipo)}</span><span class="chip">${esc(x.momento)}</span>${dis&&EQUIPO==='Asesor'&&finalReal(A())&&A().aportes.some(v=>v.id===x.id&&v.cod===x.cod)?`<button class="btn chico" data-a="ir-fuente" data-id="${esc(a.id)}" data-cod="${esc(x.cod)}">Ver análisis</button>`:''}${dis || UI.editando || (nuevo&&corregir) ? '' : `<span style="margin-left:auto" class="fila"><button class="btn chico" data-a="editar" data-id="${esc(x.id)}">Corregir</button><button class="btn chico peligro" data-a="quitar-aporte" data-id="${esc(x.id)}">Quitar</button></span>`}</div><p class="dicho">${esc(x.dicho)}</p><p class="donde">${esc([x.lugar, x.municipio].filter(Boolean).join(', '))}${x.poblacion ? ` · Para: ${esc(x.poblacion)}` : ''}${x.distintas ? `<br>Posiciones distintas: ${esc(x.distintas)}` : ''}</p></div>`).join('') || `<p class="nota" style="margin-top:8px">Aún no hay aportes en esta pregunta.</p>`}
   </section>
   <details class="hoja datos-mesa"><summary>Vocería y participación del eje ${e.n}</summary>
     <div class="dos">${campo('Vocero de la mesa', `mesas.${e.n}.vocero`, m.vocero, { dis })}${campo('Participantes en la mesa', `mesas.${e.n}.participantes`, m.participantes, {dis,tipo:'number'})}${campo('Posiciones distintas en la mesa', `mesas.${e.n}.distintas`, m.distintas, {dis,area:1,cl:'todo',ph:'Número de la pregunta y lo que opinó cada parte'})}</div>
@@ -902,7 +910,9 @@ const ACC = {
       return false;
     }
     if(UI.editando){const x=a.aportes.find(y=>y.id===UI.editando);const {edicion,...cambios}=b;
-      Object.assign(x,cambios,{revisado:false});delete S.borradores[claveEdicion(a,b.preg)];UI.editando=null;}
+      if(!x||x.preg!==b.preg){avisar('No se encontró el aporte original. Conserve una copia antes de continuar.');return false}
+      if(camposPendientes(a,b).length)Object.assign(x,cambios,{revisado:false});
+      delete S.borradores[claveEdicion(a,b.preg)];UI.editando=null;}
     else {
       a.aportes.push(Object.assign({ id: uid(), cod: codigoAporte(a, b.preg) }, b, { municipio: b.municipio || a.datos.municipio }));
       delete S.borradores[a.id + '|' + b.preg];
@@ -910,10 +920,10 @@ const ACC = {
     UI.borrador = null; tocar(a); avisar('Aporte guardado.', 1600);
     setTimeout(() => { const t = $('#form-aporte textarea'); if (t) t.focus(); }, 0);
   },
-  editar: d => { const x = A().aportes.find(y => y.id === d.id); UI.editando = x.id; UI.borrador = { edicion:x.id, preg: x.preg, momento: x.momento, tipo: x.tipo, dicho: x.dicho, municipio: x.municipio, lugar: x.lugar, poblacion: x.poblacion, distintas: x.distintas, datos: x.datos, instrumento: x.instrumento, deptoOrigen: x.deptoOrigen, alcance: x.alcance }; S.borradores[claveEdicion(A(),x.preg)]=UI.borrador;guardar(); },
+  editar: d => { UI.nuevoPendiente=null; const x = A().aportes.find(y => y.id === d.id); UI.editando = x.id; UI.borrador = { edicion:x.id, preg: x.preg, momento: x.momento, tipo: x.tipo, dicho: x.dicho, municipio: x.municipio, lugar: x.lugar, poblacion: x.poblacion, distintas: x.distintas, datos: x.datos, instrumento: x.instrumento, deptoOrigen: x.deptoOrigen, alcance: x.alcance }; S.borradores[claveEdicion(A(),x.preg)]=UI.borrador;guardar(); },
   'cancelar-edicion':()=>{delete S.borradores[claveEdicion(A(),UI.preg)];UI.editando=UI.borrador=null;guardar()},
   'quitar-aporte': d => { const a = A(), x = a.aportes.find(y => y.id === d.id); dialogo(`<h2>Quitar el aporte ${esc(x.cod)}</h2><p>${esc(x.dicho.slice(0, 220))}</p><div class="fila"><button class="btn" data-a="cerrar-dlg">Conservar</button><button class="btn peligro" data-a="quitar-aporte-si" data-id="${esc(x.id)}">Quitar el aporte</button></div>`); return false; },
-  'quitar-aporte-si': d => { const a = A(); a.aportes = a.aportes.filter(y => y.id !== d.id); $('#dlg').close(); tocar(a); },
+  'quitar-aporte-si': d => { const a = A(); const k=claveEdicion(a,UI.preg); if(S.borradores[k]?.edicion===d.id&&!camposPendientes(a,S.borradores[k]).length)delete S.borradores[k]; a.aportes = a.aportes.filter(y => y.id !== d.id); $('#dlg').close(); tocar(a); },
   'original-03':()=>{descargar('Cuaderno_0.3_antes_de_actualizar.json',localStorage.getItem(CLAVE+'-original-03'),'application/json');return false},
   recargar:()=>location.reload(),
   'ir-cierre':()=>{UI.asesorPaso=3},
@@ -937,6 +947,7 @@ document.addEventListener('click', ev => {
   if (['ir', 'paso', 'abrir', 'recibir'].includes(b.dataset.a) && $('#aviso-flotante')) $('#aviso-flotante').hidden = true;
   if (['tipo', 'momento'].includes(b.dataset.a)) {
     f(b.dataset);
+    $('#estado-aporte').textContent=estadoBorrador(A(),UI.borrador);
     b.parentElement.querySelectorAll('button').forEach(el => el.setAttribute('aria-pressed', String(el === b)));
     guardar();
     return;
@@ -954,7 +965,7 @@ document.addEventListener('click', ev => {
     const caja = $('.pregunta').getBoundingClientRect();
     if (caja.top < 0 || caja.top > innerHeight * .4) $('.pregunta').scrollIntoView({block:'start'});
   }
-  if (b.dataset.a === 'editar') $('#form-aporte textarea')?.focus();
+  if (['editar','retomar'].includes(b.dataset.a)) $('#form-aporte textarea')?.focus();
   if (['rev-abrir','rev-listo','rev-posponer','rev-pendiente','as-relacionado','as-quitar-filtro'].includes(b.dataset.a)) {
     if(!$('.as-editor'))window.scrollTo(0,0);
     else if(innerWidth<860||$('.as-editor').getBoundingClientRect().top<0)$('.as-editor').scrollIntoView({block:'start'});
@@ -977,7 +988,7 @@ function alCambiar(ev) {
   if(r.startsWith('S.')){if(r==='S.rol' && S.rol!==v){acceso=destino='';UI.editando=UI.revSel=null;S.rol=v;if(v===EXP)prepararAsesor(A());guardar();pintar();return}ponerRuta(S,r.slice(2),v);guardar()}
   else if (r.startsWith('B.')) {
     UI.borrador[r.slice(2)] = v;
-    if(!UI.editando)$('#estado-aporte').textContent=UI.borrador.dicho.trim()?'Borrador sin registrar':'';
+    $('#estado-aporte').textContent=estadoBorrador(A(),UI.borrador);
     guardar();
 
   }

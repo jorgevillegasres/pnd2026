@@ -16,8 +16,24 @@ const estadoJornada = a => ({
  devuelta:'Aclaración solicitada', cerrada:'Cierre local · C'+(a.f+1),
  final:(confirmado(a)?'Confirmada':'Por verificar')+' · F'+a.f
 }[a.fase]||'En registro');
-const borradoresDe = a => Object.entries(S.borradores).filter(([k,b])=>k.startsWith(a.id+'|') &&
- (b.edicion || ['dicho','municipio','lugar','distintas','datos','instrumento','deptoOrigen','alcance'].some(c=>b[c]?.trim())));
+const camposAporte = {
+ dicho:'Lo que dijo la comunidad', municipio:'Municipio', lugar:'Lugar', distintas:'Posiciones distintas',
+ datos:'Datos concretos', instrumento:'Instrumento propio', deptoOrigen:'Departamento de origen', alcance:'Alcance'
+};
+function camposPendientes(a,b){
+ if(!b)return [];
+ if(!b.edicion)return Object.keys(camposAporte).filter(k=>b[k]?.trim());
+ const original=a.aportes.find(x=>x.id===b.edicion&&x.preg===b.preg);
+ if(!original)return ['edicion'];
+ return [...Object.keys(camposAporte),'tipo','momento','poblacion'].filter(k=>(b[k]??'')!==(original[k]??''));
+}
+function estadoBorrador(a,b){
+ const campos=camposPendientes(a,b);
+ if(b.edicion)return campos.length?'Corrección sin confirmar':'Sin cambios en el aporte';
+ return !campos.length?'':b.dicho.trim()?'Borrador sin registrar':'Borrador sin registrar · Falta lo que dijo la comunidad';
+}
+const borradoresDe = a => Object.entries(S.borradores).filter(([k,b])=>
+ k.startsWith(a.id+'|') && camposPendientes(a,b).length);
 const claveEdicion = (a,preg) => a.id+'|'+preg+'|edicion';
 const archivoValido = o => o && o.asambleas && typeof o.asambleas==='object' && !Array.isArray(o.asambleas);
 function campoSeguro(o,k){return Object.hasOwn(o,k) && !['__proto__','constructor','prototype'].includes(k)}
@@ -135,7 +151,7 @@ function restaurar(o){
   const [id,preg]=k.split('|');if(!ids.has(id)||!PREG(preg))continue;
   const b=borradorNuevo();for(const c of Object.keys(b))b[c]=String(x[c]??b[c]);
   b.preg=preg;if(x.edicion)b.edicion=limpio(x.edicion);
-  if(S.borradores[k] && !misma(S.borradores[k],b) && (S.borradores[k].dicho || S.borradores[k].edicion))
+  if(S.borradores[k] && !misma(S.borradores[k],b) && camposPendientes(S.asambleas[id]||lista.find(a=>a.id===id),S.borradores[k]).length)
    throw Error('Ya hay otro borrador para '+preg+'. Restaure en un perfil vacío.');
   borradores[k]=b;
  }
@@ -174,12 +190,34 @@ async function abrirArchivos(files,restaura=false){
  }catch(e){aviso.push('No se pudo abrir '+f.name+'. '+e.message)}
  pintar();avisar(aviso.join(' '),7500);
 }
+function orientacionBorrador(a,b){
+ if(b.edicion)return 'Revise los cambios y pulse «Guardar la corrección» o «Cancelar corrección».';
+ const texto=b.dicho.trim();
+ const mismaVoz=texto&&a.aportes.find(x=>x.preg===b.preg&&x.dicho.trim()===texto);
+ if(mismaVoz)return 'El texto coincide con '+mismaVoz.cod+'. Compare los demás datos antes de guardar otro aporte o limpiar el borrador.';
+ if(texto)return 'Si es una intervención nueva, pulse «Guardar el aporte». Si ya se registró, compruebe los datos antes de limpiar el borrador.';
+ return 'Complete «Lo que dijo la comunidad» si hay otro aporte. Si solo quedaron datos sueltos, revíselos antes de pulsar «Limpiar borrador».';
+}
 function archivosPendientes(a){
- return borradoresDe(a).map(([k,b])=>`<button class="btn chico" data-a="retomar" data-c="${esc(b.preg)}">${b.edicion?'Corregir':'Retomar'} ${esc(b.preg)}</button>`).join('');
+ if(!puedeRegistrar(a))return '';
+ return borradoresDe(a).map(([,b])=>{
+  const x=b.edicion&&a.aportes.find(x=>x.id===b.edicion);
+  const campos=camposPendientes(a,b).map(k=>camposAporte[k]||({tipo:'Tipo',poblacion:'Población',momento:'Momento',edicion:'Aporte de origen'})[k]);
+  const detalle=b.edicion?'Cambios en '+campos.join(', '):b.dicho.trim()?
+    'Texto sin registrar · '+b.dicho.slice(0,95)+(b.dicho.length>95?'…':''):
+    camposPendientes(a,b).map(k=>camposAporte[k]+' · '+b[k].slice(0,80)+(b[k].length>80?'…':'')).join(' / ');
+  return `<div class="fila pendiente-registro">
+   <div><strong>${esc(x?x.cod:b.preg)} · ${esc(PREG(b.preg).t)}</strong>
+   <p class="nota">${esc(detalle)}</p><p>${esc(orientacionBorrador(a,b))}</p></div>
+   <button class="btn chico" data-a="retomar" data-c="${esc(b.preg)}" data-modo="${b.edicion?'edicion':'nuevo'}">${b.edicion?'Revisar corrección':'Retomar'} ${esc(b.preg)}</button>
+  </div>`;
+ }).join('');
 }
 function problemas(a){
  const errores=pendientes(a).filter(x=>x.g===1).map(x=>x.t);
- if(borradoresDe(a).length)errores.push('Complete o descarte los borradores pendientes.');
+ const n=borradoresDe(a).length;
+ if(n)errores.push((n===1?'Queda 1 borrador pendiente.':'Quedan '+n+' borradores pendientes.')+
+  ' Revise lo pendiente antes de entregar. Los aportes ya guardados se conservan.');
  if(S.diferencias.some(x=>x.espacio===a.espacio))errores.push('Compare las versiones pendientes en la pantalla inicial.');
  if(a.aportes.some(x=>!x.dicho.trim()))errores.push('Hay aportes sin texto.');
  if(new Set(a.aportes.map(x=>x.cod)).size!==a.aportes.length)errores.push('Hay códigos repetidos.');
@@ -428,7 +466,7 @@ function etapa(a){
  ${a.legado?'<p class="aviso">Registro anterior a este flujo. Compruebe sus datos y prepare una entrega para la revisión.</p>':''}
  ${a.sincronizado?`<p class="nota">Recepción confirmada el ${fechaCorta(a.sincronizado)}.</p>`:''}
  ${faltan.map(t=>`<p class="aviso">${esc(t)}</p>`).join('')}
- <div class="fila">${archivosPendientes(a)}${acciones}</div>
+ ${archivosPendientes(a)}<div class="fila">${acciones}</div>
  <details><summary>Comprobar cobertura y evidencias · ${v.ejesCon} de 7 ejes</summary>
  <ul class="lista-check">${pendientes(a).filter(x=>x.g!==1).map(x=>`<li>${esc(x.t)}</li>`).join('')||'<li>Sin pendientes de cobertura.</li>'}</ul></details></section>`;
 }
@@ -483,10 +521,18 @@ Object.assign(ACC,{
   dialogo(`<h2>${esc(a.espacio)} · ${estadoJornada(a)}</h2><p>${esc(a.conclusiones)}</p>
   ${a.aportes.map(x=>`<p><b>${esc(x.cod)}</b> ${esc(x.dicho)}<br>${esc(x.propuesta||relacionAporte(a,x))}</p>`).join('')}
   <button class="btn" data-a="cerrar-dlg">Cerrar</button>`);return false},
- retomar:d=>{UI.vista='registrar';UI.paso='mesas';UI.eje=PREG(d.c).e;UI.preg=d.c;UI.editando=null},
+ retomar:d=>{
+  if(!puedeRegistrar(A())||!PREG(d.c))return false;
+  UI.vista='registrar';UI.paso='mesas';UI.eje=PREG(d.c).e;UI.preg=d.c;
+  UI.editando=UI.borrador=null;
+  UI.nuevoPendiente=d.modo==='nuevo'?A().id+'|'+d.c:null;
+ },
  'otra-copia':d=>{descargarAsamblea(S.diferencias[d.i]);return false},
  descartar:()=>{
-  dialogo('<h2>¿Descartar este borrador?</h2><p>Los aportes registrados se conservan.</p><div class="fila"><button class="btn" data-a="cerrar-dlg">Volver</button><button class="btn peligro" data-a="descartar-si">Descartar borrador</button></div>');return false},
+  const b=UI.borrador;
+  if(!b||b.edicion||!puedeRegistrar(A()))return false;
+  const resumen=camposPendientes(A(),b).map(k=>`<p><b>${esc(camposAporte[k])}</b> · ${esc(b[k])}</p>`).join('');
+  dialogo(`<h2>¿Descartar el borrador de ${esc(b.preg)}?</h2>${resumen}<p>Solo se eliminará este borrador. Se conservan los ${A().aportes.length} aportes registrados de la jornada.</p>`+'<div class="fila"><button class="btn" data-a="cerrar-dlg">Volver</button><button class="btn peligro" data-a="descartar-si">Descartar borrador</button></div>');return false},
  'descartar-si':()=>{delete S.borradores[A().id+'|'+UI.preg];UI.borrador=null;$('#dlg').close();guardar()},
  'elegir-recibida':d=>{
   const x=S.diferencias[d.i],m=Object.values(S.asambleas).find(a=>a.espacio===x.espacio);
