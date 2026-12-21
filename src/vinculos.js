@@ -5,10 +5,10 @@ const independiente=x=>!!x&&!soloVoz(x)&&!esComplemento(x);
 const hijosAporte=(a,x)=>a.aportes.filter(y=>esComplemento(y)&&y.principalId===x.id);
 const principalDe=(a,x)=>a?.aportes.find(y=>y.id===x.principalId);
 const camposClasificacion=['estrategia','sector','comision'];
-function faltasVinculo(x,a){
+function faltasVinculo(x,a,borrador=false){
  const y=principalDe(a,x);
  if(!x.principalId)return ['Seleccione la propuesta principal'];
- if(!independiente(y)||PREG(y.preg).e!==PREG(x.preg).e||y===x||!y.revisado||!y.cod||y.cod!==x.principalCod||faltasAnalisis(y,a).length)return ['Revise la propuesta principal o elija otra'];
+ if(!independiente(y)||PREG(y.preg).e!==PREG(x.preg).e||y===x||(!borrador&&!y.revisado)||!y.cod||y.cod!==x.principalCod||faltasAnalisis(y,a).length)return ['Revise la propuesta principal o elija otra'];
  if(!noVacio(x.complemento))return ['Explique qué agrega este aporte'];
  if(Object.keys(basesAnalisis).some(k=>noVacio(x[k])))return ['Revise el tratamiento del aporte'];
  return [];

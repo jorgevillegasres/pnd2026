@@ -4,9 +4,9 @@ const soloVoz=x=>x.tratamiento==='Solo testimonio';
 const tieneDuda=x=>noVacio(x.duda);
 const clasificacionPendiente=x=>!independiente(x)?[]:['estrategia','sector','comision'].filter(k=>!noVacio(x[k])).map(k=>k==='comision'?'comisión':k);
 const sinClasificar=x=>clasificacionPendiente(x).length>0;
-function faltasAnalisis(x,a=A()){
+function faltasAnalisis(x,a=A(),borrador=false){
  if(tieneDuda(x))return ['aclaración pendiente'];
- if(esComplemento(x))return faltasVinculo(x,a);
+ if(esComplemento(x))return faltasVinculo(x,a,borrador);
  if(x.principalId||x.principalCod||x.complemento)return ['Revise el tratamiento del aporte'];
  if(!soloVoz(x)&&x.origenMeta==='Por contrastar')return ['confirmar el origen de la meta'];
  if(soloVoz(x)){

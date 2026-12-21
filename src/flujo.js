@@ -237,7 +237,7 @@ function wordNativo(a){
   }).join('')+'</w:tr>').join('')+'</w:tbl><w:p/>';
  caja.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
  const cuerpo=parte(encabezado(a),true)+[...caja.children].map(n=>n.tagName==='TABLE'?tabla(n):parte(n.textContent,true,n.tagName==='H1'?28:24)).join('')+
-  parte('Análisis del experto',true,24)+aportesOrdenados(a).map(x=>parte(x.cod,true)+parte(!independiente(x)?detalleAnalisis(x,a):x.propuesta||x.obs||'Sin propuesta adicional')+(independiente(x)&&relacionAporte(a,x)?parte(relacionAporte(a,x),false,20)+hijosAporte(a,x).map(y=>parte(y.cod+' · '+y.complemento,false,20)).join(''):'')+(camposInforme(x).length||diferida(x)?parte('Indicador · '+(x.indicador||'')):'')+(diferida(x)?parte('Meta · Por concertar'):x.meta&&x.origenMeta?parte('Meta · '+x.origenMeta+' · '+x.meta):'')+camposInforme(x).filter(([k])=>['Regla','Fuente','Sustento','Acuerdo'].includes(k)).map(([k,v])=>parte(k+' · '+v,false,20)).join('')).join('');
+  parte('Análisis del experto',true,24)+aportesOrdenados(a).map(x=>parte(x.cod,true)+parte(!independiente(x)?detalleAnalisis(x,a):x.propuesta||x.obs||'Sin propuesta adicional')+(independiente(x)&&relacionAporte(a,x)?parte(relacionAporte(a,x),false,20)+hijosAporte(a,x).map(y=>parte(y.cod+' · '+y.complemento,false,20)).join(''):'')+(camposInforme(x).length||diferida(x)?parte('Indicador · '+(x.indicador||'')):'')+(diferida(x)?parte('Meta · Por concertar'):x.meta&&x.origenMeta?parte('Meta · '+x.origenMeta+' · '+x.meta):'')+camposInforme(x).filter(([k])=>['Regla','Fuente','Sustento','Acuerdo','Necesidad','Evidencia','Razón de prioridad'].includes(k)).map(([k,v])=>parte(k+' · '+v,false,20)).join('')).join('');
  return docxDesdeCuerpo(cuerpo);
 }
 function docxDesdeCuerpo(cuerpo){

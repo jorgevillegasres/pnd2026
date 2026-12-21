@@ -32,7 +32,7 @@ def iniciar(directorio, port):
             raise RuntimeError("El servidor de prueba se detuvo.")
         try:
             with urlopen(p.direccion + '/salud', timeout=1) as r:
-                if json.load(r)['version'] == '0.14':
+                if json.load(r)['version'] == '0.15':
                     return proceso
         except OSError:
             time.sleep(.1)

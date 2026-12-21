@@ -190,6 +190,8 @@ function despuesFT(a,f){
  return `<section class="hoja ft-seccion">
  <div class="fila"><h2>Hallazgos y apuestas estratégicas</h2><button class="btn" data-a="f-agregar">+ Nueva apuesta</button></div>
  <div class="ft-ejes">${f.apuestas.map((p,i)=>`<button data-a="f-apuesta" data-i="${i}" aria-pressed="${i===FT.apuesta}">${esc(nombreApuesta(a,p))}</button>`).join('')}</div>
+ ${alertaFuente(o)}
+ ${o.revisarFuentes?.length?`<button class="btn chico" data-a="f-fuentes">${usarRuta(a)?'Contrastar y confirmar en el eje':'Confirmar fuentes y texto revisados'}</button>`:''}
  ${o.origen?`<p class="aviso">Prioridad del eje · ${o.editados?.length?'Esta apuesta conserva sus cambios manuales.':'Revise el borrador y confirme quién formuló la solicitud.'}</p>`:''}
  <div class="ft-cruce"><div class="ft-columna"><h3>Origen y formulación</h3>
  <p class="nota">Vincule uno o varios ejes y las intervenciones que convergen. Para priorizar, valore la urgencia, los derechos en juego y la prioridad expresada por la comunidad.</p>
@@ -223,6 +225,7 @@ function revisarFT(a,f){
   const faltantes=propuestaFT.filter(([k])=>(!breve||!p.origen||D.reglas.camposNucleoFicha.includes(k))&&!noVacio(p[k])&&(k!=='disenso'||p.acuerdo==='Con disenso')).map(c=>c[1]);
   if(!p.analisis?.length)faltantes.unshift('Ejes de origen');
   if(a.aportes.length&&!p.ids?.length)faltantes.unshift('Intervenciones de origen');
+  if(p.revisarFuentes?.length)faltantes.push('Confirme el cambio de fuentes');
   if(p.origen){
    const x=a.aportes.find(v=>v.id===p.origen);
    if(!x||!independiente(x)||sinDestino(x)||origenes.has(p.origen)
@@ -306,6 +309,7 @@ function actualizarFT(el){
    const principal=a.aportes.find(x=>x.id===o.origen);
    const incluidos=principal?[principal,...hijosAporte(a,principal)].map(x=>x.id):[];
    if(!el.checked&&incluidos.includes(el.value)){el.checked=true;avisar('Revise el grupo en el eje antes de retirar esta fuente.');return}
+   if(!el.checked)anotarFuente(o,'Fuente retirada · '+textoFuente(a,[el.value]));
    o.adicionales=el.checked?[...new Set([...(o.adicionales||[]),el.value])]:(o.adicionales||[]).filter(v=>v!==el.value);
   }
  }
@@ -334,6 +338,7 @@ function actualizarFT(el){
   if(g==='e'&&el.nextElementSibling)el.nextElementSibling.textContent=el.value.length+' / 1000';
  }
  guardarFT(a,f);
+ if(g==='p'&&k==='ids'&&!el.checked&&o.origen){pintar();return}
  const ejemplo=$('[data-a="f-ejemplo"]');
  if(ejemplo)ejemplo.textContent='Crear copia para el encuentro';
  if(g==='e'){
@@ -400,7 +405,7 @@ function wordFT(a,f){
  const ns='http://schemas.openxmlformats.org/',w=ns+'wordprocessingml/2006/main',r=ns+'officeDocument/2006/relationships';
  const tinta='123847',verde='00695F',texto='1C3640',gris='405F6D',ambar='814909';
  const valor=v=>Array.isArray(v)?v.join(', '):String(v??'');
- const juntar=(...v)=>v.filter(noVacio).map(valor).join(' / ');
+ const juntar=(...v)=>[...new Set(v.filter(noVacio).map(valor))].join(' / ');
  const run=(t,tam=22,b=false,col=texto,linea=false)=>`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>${b?'<w:b/>':''}<w:color w:val="${col}"/><w:sz w:val="${tam}"/>${linea?'<w:u w:val="single"/>':''}<w:lang w:val="es-CO"/></w:rPr>${valor(t).split('\n').map(s=>`<w:t xml:space="preserve">${xmlTexto(s)}</w:t>`).join('<w:br/>')}</w:r>`;
  const par=(contenido,antes=0,despues=65,opts='',fin='')=>`<w:p><w:pPr>${opts}<w:spacing w:before="${antes}" w:after="${despues}" w:line="240" w:lineRule="auto"/>${fin}</w:pPr>${contenido}</w:p>`;
  const link=(dest,t)=>`<w:hyperlink w:anchor="ft${dest}">${run(t,20,true,verde,true)}</w:hyperlink>`;
@@ -435,7 +440,10 @@ function wordFT(a,f){
  const nombre=a.espacio.split(' · ')[0],region=(a.region||'').replace(/^Encuentro macrorregional /i,'');
  const cod=p=>codApuesta(a,p.n);
  const eje=p=>p.analisis?.length===1?EJE(+p.analisis[0]):null;
- const nombreP=p=>p.titulo?.trim()||eje(p)?.nombre||'Apuesta '+cod(p);
+ const nombreP=p=>{
+  const t=p.titulo?.trim(),original=a.aportes.find(x=>x.id===p.origen);
+  return original&&t?.endsWith('…')&&!p.editados?.includes('titulo')?tituloGrupo(original):t||eje(p)?.nombre||'Apuesta '+cod(p);
+ };
  const breve=(t,n)=>{const s=valor(t).trim();return s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s};
  const nav=()=>par(link(0,'Cuadro comparativo')+run('        ')+link(3,'Registro de la mesa'),90,0);
  const n=f.apuestas.length;
@@ -445,10 +453,11 @@ function wordFT(a,f){
  c+=titulo('Apuestas de '+nombre+(region==='Pacífico'?' para el Pacífico':''),0);
  c+=par(run('Análisis estratégico territorial con enfoque étnico-racial',24,true,verde),0,48);
  c+=nota([a.datos.municipio,fecha,a.datos.asistentes?a.datos.asistentes+' asistentes':'',a.aportes.length+' aportes',n+(n===1?' apuesta':' apuestas')].filter(Boolean).join('     /     '));
+ if(!f.evento&&f.ejes.some(e=>!ejeListo(e)))c+=nota('Borrador parcial · '+f.ejes.filter(ejeListo).length+' de 7 ejes diligenciados.');
  c+=sub('¿Qué debe resolver la mesa?');
  c+=par(run('Compare cada medida con las de otros territorios. Identifique qué puede acordarse en común y qué condiciones deben conservarse en cada lugar.',22),0,120);
  const indice=f.apuestas.map((p,i)=>[
-  Bloque(par(link(i+4,cod(p)),0,42)+par(run(breve(nombreP(p),76),22,true,tinta),0,0),'E1F0EC'),
+  Bloque(par(link(i+4,cod(p)),0,42)+par(run(nombreP(p),22,true,tinta),0,0),'E1F0EC'),
   breve(p.meta||p.solicitud,140)||'Por formular',
   breve(p.regional,145)||'Por precisar'
  ]);
@@ -459,7 +468,7 @@ function wordFT(a,f){
  c+=nota('En Word, siga el enlace de cada código para abrir su ficha. La numeración identifica cada propuesta y no indica su prioridad.');
  c+=banda('01     /     Antes de la asamblea',principal)+titulo('Territorio y fuentes',1);
  c+=datos([...id.slice(0,4),['Equipo',id.slice(4,6).filter(x=>x[1]).map(x=>x.join(' — ')).join('\n')],...id.slice(6),['Recibo de ficha',f.reciboFicha]],2170,40);
- c+=sub('Qué sabemos del territorio');
+ if(Object.values(o).some(noVacio))c+=sub('Qué sabemos del territorio');
  c+=datos([['Cobertura',o.representados],...dimensiones.map(([k,t])=>[t,[o[k],o[k+'Fuente']].filter(noVacio).join('\n')]),['Sectores',o.sectores],['Fuentes posibles',o.financia],['Compromisos pendientes',o.pendientes],['Instrumentos propios',o.instrumentos]],2200,39);
  c+=sub('Cómo interpretar la evidencia');
  if(piloto)c+=nota('La matriz del ensayo aporta las metas de producto. Las metas de resultado, los costos, la programación y los responsables son propuestas del experto. Faltan las tasas iniciales y la validación presupuestal. Las páginas del PND remiten a las Bases preliminares del 13 de noviembre de 2026.');
@@ -470,11 +479,23 @@ function wordFT(a,f){
  c+=tabla([1930,4000,4070],[['Eje y referencias','Lectura del experto','Demanda de la comunidad'],...f.ejes.map((e,i)=>{
   const refs=e.referencias||origenesFT(a,e).map(x=>refFT(a,x));
   const ejeCitado=e.fuente==='R, eje '+(i+1)+'.';
+  const otros=e.demanda?.includes('Disensos y condiciones ·')&&(!f.cierre||a.recibo===f.cierre)?
+   vocesEje(a,i+1).filter(x=>e.ids?.includes(x.id)&&noVacio(x.distintas)&&!e.demanda.includes(x.distintas.trim())):[];
+  const posiciones=otros.length?'Otras posiciones registradas\n'+otros.map(x=>x.cod+' · '+x.distintas).join('\n'):'';
   return [Bloque(par(run((ejeCitado?'R, eje ':'Eje ')+(i+1)+' / '+codAnalisis(a,i+1),19,true,tinta),0,20)+par(run(refs.map(x=>x.split(' · ')[0]).join('\n'),19,false,gris),0,0)+(e.fuente&&!ejeCitado?par(run(e.fuente,18,false,gris),20,0):''),'E1F0EC'),
-  cel([e.estado!=='Analizado'?e.estado:'',e.problema].filter(noVacio).join('\n')||'Pendiente',20),
+  cel([e.estado!=='Analizado'?e.estado:'',e.problema,posiciones].filter(noVacio).join('\n')||'Pendiente',20),
   cel(e.demanda||'Sin demanda registrada',20)];
  })],{cab:true,pad:44});
- c+=sub('Derechos, brechas y voces por recuperar');
+ const extensas=f.ejes.flatMap((e,i)=>{
+  if(!e.demanda?.includes('…')||!e.ids?.length||f.cierre&&a.recibo!==f.cierre)return [];
+  return principales(vocesEje(a,i+1)).filter(x=>e.ids.includes(x.id)&&!e.demanda.includes(x.propuesta.trim())).map(x=>[
+   grupoAnalisis(a,x).map(v=>v.cod).join(' · '),x.propuesta]);
+ });
+ if(extensas.length){
+  c+=sub('Demandas abreviadas en la lectura');
+  c+=tabla([2250,7750],[['Aportes de origen','Formulación completa'],...extensas],{cab:true,pad:45});
+ }
+ if(transversalFT.some(([k])=>noVacio(o[k])))c+=sub('Derechos, brechas y voces por recuperar');
  c+=datos([['Derechos',o.derechos],['Barreras',o.brechas],['Demandas propias',o.demandaPropia],['Bases del PND',o.bases],['Sustento',o.soporte],['Referencias',o.origen],['Voces por recuperar',o.voces],['Acciones',o.recuperar]],1870,29,20);
  c+=nav();
  for(const [i,p] of f.apuestas.entries()){
@@ -483,6 +504,7 @@ function wordFT(a,f){
   if(p.titulo&&eje(p))c+=par(run(eje(p).nombre,20,true,verde),0,66);
   c+=par(run(p.solicitud||'Solicitud por formular',24,true,tinta),0,65);
   c+=nota('Origen     '+(p.referencias||referenciaFT(a,p)||'Por vincular'));
+  if(p.revisarFuentes?.length)c+=nota('Fuentes por confirmar · '+p.revisarFuentes.join(' · '));
   c+=pregunta('Para decidir',p.regional||'Pregunta pendiente de formular.');
   c+=sub('Fundamento y condiciones');
   c+=datos([['Hallazgo',p.hallazgo],['Matices y disensos',p.disenso],['Ubicación en el PND',p.ubicacion],['Mecanismo',juntar(p.mecanismo,p.destinos)]]);
@@ -497,7 +519,7 @@ function wordFT(a,f){
  c+=tabla([1600,3400,1780,3220],[[cel('Fecha y lugar',20,true,tinta,'E1F0EC'),' ',cel('Relator o relatora',20,true,tinta,'E1F0EC'),' '],[cel('Mesa',20,true,tinta,'E1F0EC'),' ',cel('Territorios',20,true,tinta,'E1F0EC'),' ']],{min:425,borde:true});
  c+=sub('Decisiones por apuesta');
  c+=nota('Registre la decisión como común, territorial, por ajustar o pendiente. Asigne una tarea y una fecha de revisión.');
- c+=tabla([2100,3150,2480,2270],[['Código y tema','Decisión y texto acordado','Disenso o condición local','Responsable, tarea y plazo'],...f.apuestas.map((p,i)=>[Bloque(par(link(i+4,cod(p)),0,35)+par(run(breve(nombreP(p),60),20,true,tinta),0,0),'E1F0EC'),' ',' ',' '])],{cab:true,pad:65,min:841,borde:true});
+ c+=tabla([2100,3150,2480,2270],[['Código y tema','Decisión y texto acordado','Disenso o condición local','Responsable, tarea y plazo'],...f.apuestas.map((p,i)=>[Bloque(par(link(i+4,cod(p)),0,35)+par(run(nombreP(p),20,true,tinta),0,0),'E1F0EC'),' ',' ',' '])],{cab:true,pad:65,min:841,borde:true});
  c+=sub('Devolución a las comunidades');
  c+=tabla([2550,7450],[[cel('Canal, fecha y vocería',20,true,tinta,'E1F0EC'),' '],[cel('Asuntos por validar',20,true,tinta,'E1F0EC'),' ']],{borde:true,min:440});
  c+=nota('Guarde la copia con la fecha y la mesa. Los cambios en Word no se transfieren automáticamente al aplicativo.');
@@ -549,7 +571,7 @@ function estructurarFT(f){
  b.ejes=f.ejes.map(o=>objeto(o,[...lecturaFT,multi('ids'),multi('referencias')]));
  b.apuestas=f.apuestas.map(p=>{
   if(!Number.isSafeInteger(p.n)||p.n<1)throw Error('Código de apuesta inválido.');
-  const auto=p.origen?{origen:limpio(p.origen),editados:(p.editados||[]).filter(k=>typeof k==='string'),adicionales:(p.adicionales||[]).map(limpio)}:{};
+  const auto=p.origen?{origen:limpio(p.origen),...(p.revisarFuentes?.length?{revisarFuentes:p.revisarFuentes.map(limpio)}:{}),editados:(p.editados||[]).filter(k=>typeof k==='string'),adicionales:(p.adicionales||[]).map(limpio)}:{};
   return {n:p.n,...auto,...objeto(p,[tituloApuestaFT,...propuestaFT,multi('ids'),['referencias'],['analisis','',D.ejes.map(e=>String(e.n)),'multi']])};
  });
  b.contador=Math.max(Number.isSafeInteger(f.contador)?f.contador:0,...b.apuestas.map(p=>p.n));
@@ -638,6 +660,17 @@ Object.assign(ACC,{
   if(f.apuestas.length>1&&confirm('¿Retirar esta apuesta? Se conservan los aportes de origen.')){
     f.apuestas.splice(FT.apuesta,1);FT.apuesta=0;guardarFT(a,f);
   }
+ },
+ 'f-fuentes':()=>{
+  const a=jornadaFT(),f=fichaDe(a),p=f.apuestas[FT.apuesta];
+  if(protegidaFT(a,f)||!p?.revisarFuentes?.length)return false;
+  if(usarRuta(a)){
+   const x=a.aportes.find(v=>v.id===p.origen);
+   if(!x)return false;
+   abrirEje(a,PREG(x.preg).e,3);return;
+  }
+  if(!confirm('¿Confirma que las fuentes vigentes respaldan la solicitud y el hallazgo?'))return false;
+  delete p.revisarFuentes;guardarFT(a,f);
  },
  'f-traer':()=>{
   const a=jornadaFT(),f=fichaDe(a),p=f.apuestas[FT.apuesta],x=origenesFT(a,p)[0];

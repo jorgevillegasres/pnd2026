@@ -1,7 +1,7 @@
 'use strict';
 /* Asambleas PND 2026-2030. Aplicación local: todo se guarda en este equipo y, si se elige, en un archivo de trabajo. */
 const D = JSON.parse(document.getElementById('datos').textContent);
-const VERSION = '0.14';
+const VERSION = '0.15';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
 const EQUIPO=document.body.dataset.equipo||'';
 const PERFIL=({Tecnico:'Técnico',Asesor:'Experto asesor',Comision:'Comisión Segunda'})[EQUIPO]||'';

@@ -84,3 +84,33 @@ body[data-ruta=si] .main{padding-top:18px}
  .eje-columnas>.hoja{padding:14px}
  .ruta-menu>div{right:auto;left:0}
 }
+
+/* Análisis territorial · el verde identifica las fuentes y el oro, decisiones pendientes */
+.voz-elegible{border-bottom:1px solid var(--regla)}
+.voz-elegible details{margin:-4px 8px 8px 35px;font-size:.9rem}
+.voz-elegible summary,.preguntas-analisis summary{font-size:.9rem}
+.preguntas-analisis{margin:12px 0;border-left:3px solid var(--oro);padding-left:14px}
+.preguntas-analisis details{border-top:1px solid var(--regla);padding:3px 0}
+.preguntas-analisis details:first-child{border:0}
+.preguntas-analisis [data-ej=propuesta]{min-height:118px;line-height:1.5}
+.preguntas-analisis .nota{margin-top:-5px}
+.eje-datos,.avance-apuesta p{white-space:pre-line}
+.eje-datos{font-size:.93rem;padding:9px;background:var(--suave)}
+.avance-apuesta,.cambio-fuentes{border:1px solid var(--regla);padding:16px;border-radius:8px;margin-top:15px;background:#f5f8ef}
+.avance-apuesta .fila{color:var(--marca);font-size:.9rem;font-weight:620}
+.avance-apuesta h3{font:600 1.2rem/1.3 Georgia,serif}
+.avance-apuesta p{margin:8px 0}
+.avance-apuesta small{overflow-wrap:anywhere}
+.eje-contraste section{padding:12px;border-top:1px solid var(--regla)}
+.eje-contraste section p{margin:5px 0}
+.fuente-alerta p{margin:6px 0}
+#eje-marca .campo{margin:5px 0}
+.eje-lectura [data-lectura=texto]{min-height:240px;line-height:1.48}
+.eje-lectura [data-lectura=problema]{min-height:80px}
+.eje-lectura .aviso,.eje-contraste{overflow-wrap:anywhere}
+#eje-estado{background:#fff0c9;color:#744300}
+
+@media(min-width:1000px) and (min-height:670px){
+ .eje-sin{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+ .eje-sin .eje-seleccion{max-height:32vh}
+}

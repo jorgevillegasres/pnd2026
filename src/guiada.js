@@ -3,7 +3,7 @@ const pasosGuia=['Propuesta','Indicador','Meta','Comprobar'];
 const formasGuia=['Conteo','Porcentaje','Cualitativo'];
 const nivelesGuia=['Actividad','Producto','Resultado'];
 const origenesGuia=['Propuesta del asesor','Acuerdo de la comunidad','Por contrastar'];
-const camposGuia=['necesidad','resultado','responsable','aliados','nivel','forma','unidad','reglaConteo','numerador','denominador','criterio','fuenteIndicador','frecuencia','verificador','valorMeta','valorPorcentaje','logro','plazo','fundamento','refAcuerdo','lineaBase','fechaBase','fuenteBase','universo','viabilidad','metaPrevia'];
+const camposGuia=['evidenciaAnalisis','razonPrioridad','necesidad','resultado','responsable','aliados','nivel','forma','unidad','reglaConteo','numerador','denominador','criterio','fuenteIndicador','frecuencia','verificador','valorMeta','valorPorcentaje','logro','plazo','fundamento','refAcuerdo','lineaBase','fechaBase','fuenteBase','universo','viabilidad','metaPrevia'];
 const formaGuia=x=>x.forma||'Conteo';
 const tipoObjetivo=x=>({'Conteo':'valorMeta','Porcentaje':'valorPorcentaje','Cualitativo':'logro'})[formaGuia(x)];
 const criterioGuia=x=>({'Conteo':x.reglaConteo,'Porcentaje':x.numerador,'Cualitativo':x.criterio})[formaGuia(x)]||'';
@@ -214,8 +214,9 @@ Object.assign(ACC,{
  }
 });
 function camposInforme(x){
- if(!independiente(x)||!(x.forma||x.nivel||x.fuenteIndicador))return [];
- const pares=[['Necesidad',x.necesidad],['Resultado',x.resultado],['Entidad propuesta',x.responsable],['Aliados',x.aliados],
+ if(!independiente(x))return [];
+ if(!(x.forma||x.nivel||x.fuenteIndicador))return [['Necesidad',x.necesidad],['Evidencia',x.evidenciaAnalisis],['Razón de prioridad',x.razonPrioridad]].filter(([,v])=>noVacio(v));
+ const pares=[['Evidencia',x.evidenciaAnalisis],['Razón de prioridad',x.razonPrioridad],['Necesidad',x.necesidad],['Resultado',x.resultado],['Entidad propuesta',x.responsable],['Aliados',x.aliados],
  ['Tipo',x.nivel],['Medición',formaGuia(x)],['Unidad',unidadGuia(x)],['Regla',textoRegla(x)],['Fuente',x.fuenteIndicador],
  ['Frecuencia',x.frecuencia],['Verifica',x.verificador],['Universo',x.universo],['Línea base',x.lineaBase],['Fecha base',x.fechaBase],['Fuente base',x.fuenteBase],
  ['Sustento',x.fundamento],['Acuerdo',x.origenMeta==='Acuerdo de la comunidad'?x.refAcuerdo:''],['Viabilidad',x.viabilidad]];
@@ -224,7 +225,7 @@ function camposInforme(x){
 function hojaGuia(a){
  const xs=aportesOrdenados(a);
  if(!xs.some(x=>camposInforme(x).length||diferida(x)||esComplemento(x)))return [];
- const titulos=['Necesidad','Resultado','Entidad propuesta','Aliados','Tipo','Medición','Unidad','Regla','Fuente','Frecuencia','Verifica','Universo','Línea base','Fecha base','Fuente base','Sustento','Acuerdo','Viabilidad'];
+ const titulos=['Necesidad','Resultado','Entidad propuesta','Aliados','Tipo','Medición','Unidad','Regla','Fuente','Frecuencia','Verifica','Universo','Línea base','Fecha base','Fuente base','Sustento','Acuerdo','Viabilidad','Evidencia','Razón de prioridad'];
  const filas=xs.map(x=>{
   const campos=Object.fromEntries(camposInforme(x));
   return [x.cod,soloVoz(x)?'Solo testimonio':esComplemento(x)?COMPLEMENTO:'Propuesta',x.indicador||'',x.meta||'',x.origenMeta||'',...titulos.map(k=>campos[k]||''),soloVoz(x)?x.justificacion||'':'',x.principalCod||'',x.complemento||'',hijosAporte(a,x).map(y=>y.cod).join(', ')];

@@ -9,7 +9,7 @@ function textoCierre(a,k){
  return resumenEjes(a).map(({n,ps})=>{
   const elegidas=ps.filter(x=>prioridadDe(a,x));
   const lineas=k==='desacuerdos'?vocesEje(a,n).filter(x=>x.distintas).map(x=>x.cod+' · '+x.distintas):
-   (elegidas.length?elegidas:ps).map(x=>[x.propuesta,...hijosAporte(a,x).map(v=>v.complemento)].join(' '));
+   [...elegidas,...ps.filter(x=>!elegidas.includes(x))].map(x=>x.cod+' · '+x.propuesta);
   return lineas.length?'Eje '+n+' · '+lineas.join(' '):'';
  }).filter(Boolean).join('\n\n');
 }

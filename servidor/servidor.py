@@ -237,6 +237,7 @@ def guardar_ficha(db, q, perfil):
     principales = {x["id"] for x in a["aportes"] if x.get("tratamiento") not in
                    ("Solo testimonio", "Aporte complementario") and texto(x.get("propuesta"))}
     for p in f["apuestas"]:
+        exigir(not p.get("revisarFuentes"), "Confirme los cambios de fuentes de la apuesta.", 400)
         pid = p.get("origen")
         if not pid:
             continue

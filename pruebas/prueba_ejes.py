@@ -65,7 +65,7 @@ def piloto_local():
         voces={v['cod']:v for v in p.actual(pg)['aportes']}
         assert voces['CHO-'+y]['principalCod']=='CHO-'+x
         assert voces['CHO-'+y]['principalId']==voces['CHO-'+x]['id']
-        assert voces['CHO-'+y]['revisado']
+        assert not voces['CHO-'+y]['revisado'] and 'Borrador' in pg.inner_text('#eje-estado')
         if not i:foto(pg,'02-Agrupar')
     p.accion(pg,'eje-medir')
     pg.select_option('[data-ej=nivel]',label='Producto')
@@ -76,7 +76,7 @@ def piloto_local():
     pg.select_option('[data-ej=origenMeta]',label='Acuerdo de la comunidad')
     assert 'referencia del acuerdo' in pg.inner_text('#eje-estado')
     pg.fill('[data-ej=refAcuerdo]','Acta de prueba, punto 3')
-    assert 'Completa' in pg.inner_text('#eje-estado')
+    assert 'Borrador' in pg.inner_text('#eje-estado')
     assert pg.locator('#eje-siguiente').is_disabled()
     pg.reload()
     p.accion(pg,'abrir')
@@ -210,6 +210,11 @@ def prueba_integral():
         with zipfile.ZipFile(io.BytesIO(p.bajar(com,accion)[1])) as z:
             txt=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
         assert 'CHO-P4.2-02' in txt and 'Por concertar' in txt
+        if accion=='word-vigente':
+            assert 'Demandas abreviadas en la lectura' in txt
+            assert matriz['CHO-P4.1-01']['propuesta'] in txt
+            assert 'Por concertar / Por concertar' not in txt
+            (salida/'Ficha siete ejes.docx').write_bytes(p.bajar(com,accion)[1])
     assert not p.errores,p.errores
     print('Originales, modo estricto, cola, ficha recibida, Comisión, Word y matriz OK')
 

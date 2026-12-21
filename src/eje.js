@@ -4,7 +4,7 @@ const principales=xs=>xs.filter(x=>independiente(x)&&!sinDestino(x));
 const botonesPasos=['Leer','Agrupar','Revisar la lectura'];
 function pantallaEje(a,n){
  const xs=vocesEje(a,n),m=estadoEje(a,n),p=m.paso;
- const pendientes=xs.filter(x=>!conforme(x,a)).length;
+ const pendientes=xs.filter(x=>!preparado(x,a)).length;
  return `<section class="eje-pagina">
  <div class="eje-titulo"><div><span class="rotulo">Eje ${n} de 7 · ${xs.length} aportes de la comunidad</span><h1>${esc(EJE(n).nombre)}</h1></div>
  <button class="btn chico" data-a="ir" data-v="inicio">Guardar y pausar</button></div>
@@ -29,9 +29,9 @@ function agruparVoces(a,n,xs){
  const sin=xs.filter(sinDestino),ps=principales(xs),m=estadoEje(a,n);
  const actual=ps.find(x=>x.id===m.actual)||ps.at(-1);
  return `<div class="eje-columnas"><section class="hoja eje-sin"><h2>Aportes sin propuesta <span class="cantidad">${sin.length}</span></h2>
- <p class="nota">Marque las voces que piden la misma medida. La primera será la principal.</p>
+ <p class="nota">Marque las voces que piden la misma medida y elija el aporte principal.</p>
  ${rutaLocal(a).deshacer?.n===n?'<button class="btn chico" data-a="eje-deshacer">Restaurar último grupo retirado</button>':''}
- <div class="eje-seleccion">${sin.map(x=>`<label><input type="checkbox" data-marcar="${esc(x.id)}" ${UI.marcados?.includes(x.id)?'checked':''}><span><b>${esc(x.cod)}</b> · ${esc(x.momento)}<br>${esc(x.dicho)}</span></label>`).join('')||'<p>Todos tienen destino.</p>'}</div>
+ <div class="eje-seleccion">${sin.map(detalleSeleccion).join('')||'<p>Todos tienen destino.</p>'}</div>
  ${sin.length?`<p id="eje-marca" role="status" class="nota"></p>
  <button class="btn ${sin.length?'principal':''}" data-a="eje-crear">Crear propuesta con los marcados</button>
  ${ps.length?`<label class="campo"><span>Sumar a una propuesta</span><select id="eje-sumar">${ps.map(x=>`<option value="${esc(x.id)}" ${actual===x?'selected':''}>${esc(x.cod+' · '+x.propuesta.slice(0,60))}</option>`).join('')}</select></label>
@@ -40,7 +40,7 @@ function agruparVoces(a,n,xs){
  ${xs.filter(soloVoz).map(x=>`<p>${esc(x.cod)} · ${esc(x.justificacion)} ${botonQuitar(x)}</p>`).join('')}
  <p class="nota">${xs.length-sin.length-xs.filter(soloVoz).length} aportes en ${ps.length===1?'1 propuesta':ps.length+' propuestas'} · ${xs.filter(soloVoz).length} testimonios</p></section>
  <section class="hoja eje-propuestas"><h2>Propuestas del eje <span class="cantidad">${ps.length}</span></h2>
- <div class="fila eje-tarjetas">${ps.map(x=>`<button class="btn chico" data-a="eje-ver" data-id="${esc(x.id)}" aria-pressed="${x===actual}">${esc(x.cod)} <span data-tick="${esc(x.id)}">${x.revisado?'✓':'…'}</span></button>`).join('')}</div>
+ <div class="fila eje-tarjetas">${ps.map(x=>`<button class="btn chico" data-a="eje-ver" data-id="${esc(x.id)}" aria-pressed="${x===actual}">${esc(x.cod)} <span data-tick="${esc(x.id)}">${x.revisado?'✓':preparado(x,a)?'○':'…'}</span></button>`).join('')}</div>
  ${actual?tarjetaPropuesta(a,actual):`<div class="eje-vacio"><div role="presentation"></div><h3>${sin.length?'Elija una o varias intervenciones':'Sin propuestas en este eje'}</h3><p>${sin.length?'Aquí podrá formular la petición y decidir si es una prioridad para la ficha.':'Las voces se conservarán en la relatoría.'}</p></div>`}
  </section></div>
  <div class="eje-pie"><span role="status" id="eje-pendientes"></span><button data-a="ruta-paso" data-paso="3" id="eje-siguiente" class="btn">Revisar la lectura del eje ${icono('seguir')}</button></div>`;
@@ -55,35 +55,42 @@ function estrategiasEje(x){
 function tarjetaPropuesta(a,x){
  const {sugeridas,opciones}=estrategiasEje(x),p=prioridadDe(a,x);
  return `<div class="eje-form"><div class="fila"><strong>${esc(x.cod)}</strong><span id="eje-estado" class="tag-eje"></span></div>
- ${controlEje(x,'propuesta','1. ¿Qué se pide?','area')}
- <h3>2. Aportes que recoge</h3>
+ ${formularioAnalisis(a,x)}
+ <h3>Intervenciones de origen</h3>
  ${[x,...hijosAporte(a,x)].map(y=>`<details class="eje-origen"><summary>${esc(y.cod)} · ${y===x?'Principal':esc(y.momento)}</summary><p>${esc(y.dicho)}</p>
- ${datoLectura('Posición distinta',y.distintas)}${y===x?'':controlEje(y,'complemento','Qué agrega esta intervención','area')}${botonQuitar(y)}</details>`).join('')}
- ${controlEje(x,'estrategia','3. Estrategia de las Bases','lista',opciones,x.estrategia,'Elija una estrategia del eje')}
+ ${datoLectura('Datos',y.datos)}${datoLectura('Posición distinta',y.distintas)}
+ ${y===x?'':`<button class="eje-link" data-a="eje-principal" data-id="${esc(y.id)}">Usar como principal</button>`}${y===x?'':controlEje(y,'complemento','Qué agrega esta intervención','area')}${botonQuitar(y)}</details>`).join('')}
+ ${controlEje(x,'estrategia','Estrategia de las Bases','lista',opciones,x.estrategia,'Elija una estrategia del eje')}
  ${sugeridas.length?`<div class="eje-opciones">Sugerencias · ${sugeridas.map((s,i)=>`<button class="eje-link" title="${esc(s)}" data-a="eje-sugerir" data-id="${esc(x.id)}" data-i="${i}">${esc(s.split(' ')[0])}</button>`).join('')}</div>`:''}
  <p class="nota" id="eje-estrategia">${esc(x.estrategia||sugeridas[0]||'')}</p>
- <div class="dos">${controlEje(x,'sector','4. Sector','lista',D.sectores,x.sector,'Por confirmar')}${controlEje(x,'comision','5. Comisión','lista',D.comisiones,x.comision,'Por confirmar')}</div>
- <div class="fila eje-prioridad"><b>6. ¿Va a la ficha técnica?</b>
+ <div class="dos">${controlEje(x,'sector','Sector','lista',D.sectores,x.sector,'Por confirmar')}${controlEje(x,'comision','Comisión','lista',D.comisiones,x.comision,'Por confirmar')}</div>
+ <div id="eje-previa">${vistaPreviaGrupo(a,x)}</div>
+ <div class="fila eje-prioridad"><b>¿Va a la ficha técnica?</b>
  ${['Sí, es prioridad','No'].map((t,i)=>`<button class="btn chico" data-a="eje-prioridad" data-id="${esc(x.id)}" data-si="${1-i}" aria-pressed="${!!p===!i}">${t}</button>`).join('')}</div>
  ${p?'<p class="nota">Prioridad en la ficha. Verifique su formulación y las fuentes antes de enviarla.</p>':''}
  ${medicionEje(x)}</div>`;
 }
 function refrescarAgrupacion(){
  if(!$('#eje-siguiente'))return;
- const a=A(),r=rutaLocal(a),xs=vocesEje(a,r.n),faltan=xs.filter(x=>!conforme(x,a));
+ const a=A(),r=rutaLocal(a),xs=vocesEje(a,r.n),faltan=xs.filter(x=>!preparado(x,a));
  const x=xs.find(v=>v.id===$('[data-ej=propuesta]')?.dataset.id);
  if(x){
-  $('#eje-estado').textContent=x.revisado?'Completa ✓':(faltasAnalisis(x,a)[0]||'Pendiente');
+  $('#eje-estado').textContent=conforme(x,a)?'Confirmada ✓':preparado(x,a)?'Borrador · por confirmar':(faltasAnalisis(x,a,true)[0]||'Pendiente');
+  const previa=$('#eje-previa'),abierta=previa.querySelector('details')?.open;
+  previa.innerHTML=vistaPreviaGrupo(a,x);
+  if(abierta)previa.querySelector('details').open=true;
+  const opcion=Array.from($('#eje-sumar')?.options||[]).find(v=>v.value===x.id);
+  if(opcion)opcion.textContent=x.cod+' · '+x.propuesta.slice(0,60);
   $('#eje-estrategia').textContent=x.estrategia||estrategiasEje(x).sugeridas[0]||'';
  }
- for(const el of document.querySelectorAll('[data-tick]'))el.textContent=xs.find(v=>v.id===el.dataset.tick)?.revisado?'✓':'…';
+ for(const el of document.querySelectorAll('[data-tick]')){const v=xs.find(y=>y.id===el.dataset.tick);el.textContent=v.revisado?'✓':preparado(v,a)?'○':'…'}
  $('#eje-pendientes').textContent=faltan.length?faltan.length+' por revisar · '+faltan.map(x=>x.cod).join(', '):'Todas las intervenciones tienen destino.';
  $('.eje-pasos [data-paso="3"]').disabled=!!faltan.length;
  $('#eje-siguiente').disabled=!!faltan.length;
  $('#eje-siguiente').classList.toggle('principal',!faltan.length);
  if($('#eje-marca')){
   const marcados=(UI.marcados||[]).map(id=>xs.find(x=>x.id===id&&sinDestino(x))).filter(Boolean);
-  $('#eje-marca').textContent=marcados.length?marcados.length+' marcados · Principal '+marcados[0].cod:'';
+  selectorPrincipal(marcados);
   for(const b of document.querySelectorAll('[data-a=eje-crear],[data-a=eje-sumar],[data-a=eje-voz]'))b.disabled=!marcados.length;
  }
 }
@@ -95,8 +102,8 @@ function propuestaEje(a,id){
 function recalcularGrupo(a,x){
  const principal=esComplemento(x)?principalDe(a,x):x;
  if(!principal)return;
- principal.revisado=!sinDestino(principal)&&!faltasAnalisis(principal,a).length;
- for(const y of hijosAporte(a,principal))y.revisado=!faltasAnalisis(y,a).length;
+ principal.revisado=false;
+ for(const y of hijosAporte(a,principal))y.revisado=false;
  const n=PREG(principal.preg).e,m=estadoEje(a,n);
  delete m.firma;
  if(independiente(principal)&&prioridadDe(a,principal))actualizarPrioridad(a,principal);
@@ -109,6 +116,8 @@ function agruparSeleccion(tipo){
  const a=A(),r=rutaLocal(a),m=estadoEje(a,r.n);
  const elegidos=(UI.marcados||[]).map(id=>propuestaEje(a,id)).filter(x=>x&&sinDestino(x));
  if(!elegidos.length)return false;
+ const principal=$('#eje-principal')?.value;
+ if(tipo==='crear'&&principal)elegidos.sort((u,v)=>Number(v.id===principal)-Number(u.id===principal));
  if(tipo==='voz'){
   const motivo=$('#eje-motivo').value.trim();if(!motivo){avisar('Indique por qué se conserva como testimonio.');return false}
   for(const x of elegidos){
@@ -122,7 +131,9 @@ function agruparSeleccion(tipo){
    Object.assign(x,{tratamiento:INDEPENDIENTE,propuesta:x.dicho});
    if(!D.reglas.metaEnTerritorio&&!x.indicador&&!x.meta&&!x.fundamento)Object.assign(x,{indicador:concertar,meta:concertar,origenMeta:concertar});
   }
+  const autocompletar=tipo==='crear'||x.propuesta===grupoAnalisis(a,x).map(v=>v.dicho).join(' ');
   for(const y of elegidos)Object.assign(y,{tratamiento:COMPLEMENTO,principalId:x.id,principalCod:x.cod,complemento:y.dicho,indicador:'',meta:'',propuesta:''});
+  if(autocompletar)x.propuesta=grupoAnalisis(a,x).map(v=>v.dicho).join(' ');
   m.actual=x.id;
   recalcularGrupo(a,x);
  }
@@ -133,16 +144,22 @@ function quitarDelGrupo(id){
  const a=A(),x=propuestaEje(a,id);
  if(!x)return false;
  const principal=principalDe(a,x),grupo=[x,...hijosAporte(a,x)];
- if(independiente(x)&&!confirm('¿Deshacer esta propuesta y devolver sus aportes a la lista? El análisis quedará en el respaldo local del grupo.'))return false;
+ if(independiente(x)&&!confirm('¿Deshacer la propuesta y devolver sus aportes a la lista? Podrá restaurarla hasta la próxima agrupación o retirada.'))return false;
  const r=rutaLocal(a);
- if(prioridadDe(a,x)&&!retirarPrioridad(a,x))return false;
- r.deshacer={n:r.n,grupo:clonar(grupo),principal:principal?.id};
+ const eraPrioridad=!!prioridadDe(a,x),previa=principal&&prioridadDe(a,principal);
+ const automatico=principal&&principal.propuesta===grupoAnalisis(a,principal).map(v=>v.dicho).join(' ');
+ if(eraPrioridad&&!retirarPrioridad(a,x))return false;
+ UI.marcados=[];
+ r.deshacer={n:r.n,grupo:clonar(grupo),principal:principal?.id,eraPrioridad,automatico,alertas:previa?.revisarFuentes?.slice()};
  for(const v of grupo){
   for(const k of ['tratamiento','principalId','principalCod','complemento','justificacion','origenMeta',...camposGuia])delete v[k];
   for(const k of ['propuesta','estrategia','sector','comision','indicador','meta'])v[k]='';
   v.revisado=false;
  }
- if(principal)recalcularGrupo(a,principal);
+ if(principal){
+  if(automatico)principal.propuesta=grupoAnalisis(a,principal).map(v=>v.dicho).join(' ');
+  recalcularGrupo(a,principal);
+ }
  delete estadoEje(a,r.n).firma;tocar(a);
 }
 function deshacerGrupo(){
@@ -154,7 +171,17 @@ function deshacerGrupo(){
   const y=propuestaEje(a,v.id);
   for(const k of camposRevision)if(Object.hasOwn(v,k))y[k]=v[k];
  }
- delete r.deshacer;recalcularGrupo(a,x);tocar(a);
+ if(d.automatico&&x.propuesta===grupoAnalisis(a,x).filter(v=>v.id!==d.grupo[0].id).map(v=>v.dicho).join(' '))x.propuesta=grupoAnalisis(a,x).map(v=>v.dicho).join(' ');
+ UI.marcados=[];
+ if(d.eraPrioridad)actualizarPrioridad(a,x,true);
+ if(independiente(x))estadoEje(a,r.n).actual=x.id;
+ delete r.deshacer;recalcularGrupo(a,x);
+ const p=prioridadDe(a,x);
+ if(d.principal&&p){
+  const c=d.grupo[0].cod;
+  p.revisarFuentes=[...new Set([...(d.alertas||[]),...(p.revisarFuentes||[]).filter(t=>t!=='Fuente retirada · '+c&&t!=='Fuente añadida · '+c)])];
+ }
+ tocar(a);
 }
 const camposRevision=['tratamiento','principalId','principalCod','complemento','justificacion','origenMeta','propuesta','estrategia','sector','comision','indicador','meta',...camposGuia];
 document.addEventListener('change',ev=>{
@@ -177,6 +204,10 @@ document.addEventListener('input',ev=>{
  }
  if(k==='origenMeta')$('#eje-acuerdo').hidden=x.origenMeta!=='Acuerdo de la comunidad';
  guardarGrupo(a,x);
+});
+document.addEventListener('change',ev=>{
+ if(ev.target.id!=='eje-principal')return;
+ const id=ev.target.value;UI.marcados=[id,...UI.marcados.filter(v=>v!==id)];
 });
 Object.assign(ACC,{
  'eje-crear':()=>agruparSeleccion('crear'),
@@ -251,17 +282,20 @@ function actualizarPrioridad(a,x,explicita=false){
   if(inicial&&p.n!==inicial.n&&inicial.n===f.contador)f.contador--;
   f.apuestas.push(p);delete r.retiradas[k];
  }
- const campos={titulo:recortar(x.propuesta,92),solicitud:[x.propuesta,...grupo.slice(1).map(y=>y.complemento)].filter(Boolean).join(' '),
-  hallazgo:x.dicho,ubicacion:x.estrategia,sector:x.sector||concertar,
+ const campos={...sintesisGrupo(a,x),ubicacion:x.estrategia,sector:x.sector||concertar,
   comisiones:[x.comision||'Por confirmar'],mecanismo:concertar,destinos:[concertar],
   alcance:'Territorial',lider:x.responsable||concertar,legitimidad:'Por confirmar',acuerdo:'Pendiente',
-  disenso:grupo.filter(y=>y.distintas).map(y=>y.cod+' · '+y.distintas).join('\n')||'Sin posiciones distintas registradas',
   producto:x.indicador||concertar,meta:x.meta||concertar,costo:concertar,anual:concertar};
  const ediciones=p.editados||[];
  for(const [k,v] of Object.entries(campos)){
   if(!ediciones.includes(k))p[k]=v;
  }
- p.ids=[...new Set([...grupo.map(y=>y.id),...(p.adicionales||[])])];
+ const ids=[...new Set([...grupo.map(y=>y.id),...(p.adicionales||[])])];
+ if(p.ids){
+  for(const id of p.ids)if(!ids.includes(id))anotarFuente(p,'Fuente retirada · '+textoFuente(a,[id]));
+  for(const id of ids)if(!p.ids.includes(id))anotarFuente(p,'Fuente añadida · '+textoFuente(a,[id]));
+ }
+ p.ids=ids;
  p.analisis=[...new Set([String(n),...p.ids.map(id=>a.aportes.find(v=>v.id===id)).filter(Boolean).map(y=>String(PREG(y.preg).e)),...(p.editados?.includes('analisis')?(p.analisis||[]):[])])];
  if(explicita&&ediciones.length)avisar('Esta apuesta conserva los cambios que hizo en la ficha.');
  guardarFT(a,f);
@@ -279,46 +313,31 @@ function recortar(v,max){
  const s=String(v||'').trim();
  return s.length<=max?s:s.slice(0,max-1).trimEnd()+'…';
 }
-function lecturaEje(a,n){
- const xs=vocesEje(a,n),ps=principales(xs);
- if(!xs.length)return 'Eje sin intervenciones registradas.';
- const plenaria=xs.filter(x=>x.momento==='Plenaria').length;
- const cuenta=[...new Set(xs.map(x=>x.tipo))].map(k=>k+' ('+xs.filter(x=>x.tipo===k).length+')');
- const voces=[...new Set(xs.map(x=>x.poblacion).filter(Boolean))];
- const prioridades=ps.filter(x=>prioridadDe(a,x)),lista=prioridades.length?prioridades:ps;
- const lineas=[xs.length+' intervenciones, '+(xs.length-plenaria)+' de mesa y '+plenaria+' de plenaria. '+cuenta.join(' · ')+'.',
-  'Participación registrada · '+(voces.join(', ')||'Sin detalle de población')+'.'];
- if(lista.length)lineas.push((prioridades.length?'Prioridades seleccionadas':'Peticiones')+' · '+lista.map(x=>x.cod+' '+recortar([x.propuesta,...hijosAporte(a,x).map(y=>y.complemento)].join(' '),Math.max(22,Math.floor(410/lista.length)))).join(' / '));
- const dist=xs.filter(x=>x.distintas).sort((u,v)=>Number(lista.some(x=>x.id===v.id||x.id===v.principalId))-Number(lista.some(x=>x.id===u.id||x.id===u.principalId)));
- if(dist.length){
-  lineas.push('Posiciones distintas · '+dist.length+' registradas. Consulte las fuentes para leerlas completas.');
-  for(const x of dist){
-   const frase=x.cod+' · '+x.distintas;
-   if(lineas.join('\n').length+frase.length>915)break;
-   lineas.push(frase);
-  }
- }
- return recortar(lineas.join('\n'),980);
-}
 function revisarLectura(a,n,xs){
  const m=estadoEje(a,n),o=fichaDe(a).ejes[n-1],ps=principales(xs);
  const borrador=lecturaEje(a,n),texto=m.texto??(m.ultimo===o.demanda&&m.generado===o.demanda?borrador:o.demanda??borrador);
- const problema=m.problema??o.problema??(xs.length?recortar((ps.find(x=>prioridadDe(a,x))||ps[0]||xs[0]).dicho,1000):'');
+ const base=ps.find(x=>prioridadDe(a,x))||ps[0]||xs[0];
+ const sugerido=base?recortar(base.necesidad||base.evidenciaAnalisis||base.datos||base.dicho,1000):'';
+ const problema=m.problema??(!o.problema||o.problema===m.problemaAutomatico?sugerido:o.problema??sugerido);
  return `<section class="hoja eje-lectura"><div class="fila"><h2>Lectura del eje</h2><span class="tag-eje">Borrador para la ficha</span></div>
  ${m.generado&&m.generado!==borrador&&texto!==borrador?'<p class="aviso">Las intervenciones o prioridades cambiaron. Conserve sus ajustes o regenere el borrador antes de confirmar.</p>':''}
  <p>Contraste la interpretación con las fuentes antes de confirmar. Las palabras de la comunidad se conservan completas.</p>
- ${xs.length?`<label class="campo"><span>Problema identificado · revise el testimonio de referencia</span><textarea maxlength="1000" data-lectura="problema">${esc(problema)}</textarea></label>`:''}
+ ${xs.length?`<label class="campo"><span>Problema identificado · contraste los datos con las voces</span><textarea maxlength="1000" data-lectura="problema">${esc(problema)}</textarea></label>`:''}
  <label class="campo"><span>Lectura y prioridades</span><textarea data-lectura="texto" maxlength="1000">${esc(texto)}</textarea></label>
  <div class="fila"><span id="eje-largo" class="nota">${texto.length} / 1000</span><button data-a="eje-generar" class="eje-link">Volver a generar el borrador</button></div>
- ${borrador.includes('…')||xs.some(x=>x.distintas&&!borrador.includes(x.distintas))?'<p class="aviso">El borrador abrevia algunas intervenciones. Contraste las posiciones completas que figuran debajo.</p>':''}
- <details><summary>Fuentes y posiciones distintas · ${xs.length} intervenciones</summary>${xs.map(x=>datoLectura(x.cod,x.dicho)+datoLectura('Posición distinta',x.distintas)).join('')}</details>
- <ul><li>${xs.length} aportes con destino</li><li>${ps.length} propuestas con estrategia</li><li>${ps.filter(x=>prioridadDe(a,x)).length} prioridades para la ficha</li></ul>
- <div class="eje-pie"><button class="btn principal" data-a="eje-listo">Eje ${n} listo · ${n<7?'Seguir al eje '+(n+1):'Revisar el cierre'} ${icono('seguir')}</button></div></section>`;
+ <div id="eje-cobertura">${avisosLectura(xs,ps,texto)}</div>
+ ${contrasteEje(a,xs,ps)}
+ ${cambiosEje(a,ps)}
+ <p class="nota">Aportes con destino · ${xs.length} &nbsp; / &nbsp; Propuestas con estrategia · ${ps.length} &nbsp; / &nbsp; Prioridades para la ficha · ${ps.filter(x=>prioridadDe(a,x)).length}</p>
+ <div class="eje-pie"><button class="btn principal" data-a="eje-listo">Confirmar eje ${n} · ${n<7?'Seguir al eje '+(n+1):'Revisar el cierre'} ${icono('seguir')}</button></div></section>`;
 }
 document.addEventListener('input',ev=>{
  const k=ev.target.dataset.lectura;if(!['problema','texto'].includes(k))return;
  const a=A(),m=estadoEje(a,rutaLocal(a).n);m[k]=ev.target.value;delete m.firma;
- $('#eje-largo').textContent=$('[data-lectura=texto]').value.length+' / 1000';
+ if(k==='problema')delete m.problemaAutomatico;
+ const xs=vocesEje(a,rutaLocal(a).n),texto=$('[data-lectura=texto]').value;
+ $('#eje-cobertura').innerHTML=avisosLectura(xs,principales(xs),texto);
+ $('#eje-largo').textContent=texto.length+' / 1000';
  guardar();refrescarRuta();
 });
 ACC['eje-generar']=()=>{
@@ -329,10 +348,17 @@ ACC['eje-generar']=()=>{
 ACC['eje-listo']=()=>{
  const a=A(),n=rutaLocal(a).n,m=estadoEje(a,n),xs=vocesEje(a,n);
  const texto=$('[data-lectura=texto]').value.trim(),problema=$('[data-lectura=problema]')?.value.trim()||'';
- if(!texto||texto.length>1000||xs.length&&!problema||problema.length>1000||xs.some(x=>!conforme(x,a))){avisar('Revise las propuestas y complete la lectura del eje.');return false}
+ if(!texto||texto.length>1000||xs.length&&!problema||problema.length>1000||xs.some(x=>!preparado(x,a))){avisar('Revise las propuestas y complete la lectura del eje.');return false}
  const f=fichaTrabajo(a);if(!f)return false;
  const o=f.ejes[n-1];
+ if(m.problema===undefined&&(!o.problema||o.problema===m.problemaAutomatico))m.problemaAutomatico=problema;
  Object.assign(o,{estado:xs.length?'Analizado':'No abordado',demanda:texto,problema,fuente:o.fuente||'Relatoría, eje '+n,ids:xs.map(x=>x.id)});
+ for(const x of xs){
+  x.revisado=true;
+  const p=f.apuestas.find(v=>v.origen===x.id);
+  if(p)delete p.revisarFuentes;
+ }
+ tocar(a);
  m.firma=firmaEje(a,n);m.ultimo=texto;m.generado=lecturaEje(a,n);delete m.texto;delete m.problema;
  guardarFT(a,f);abrirEje(a,n+1);
 };

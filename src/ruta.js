@@ -16,11 +16,11 @@ function estadoEje(a,n){
 }
 function firmaEje(a,n){
  // Incluye las revisiones efectuadas desde la interfaz anterior.
- return JSON.stringify(vocesEje(a,n).map(x=>[x.id,x.revisado,x.tratamiento,x.principalId,x.complemento,x.propuesta,x.estrategia,x.sector,x.comision,x.meta,x.indicador,x.duda,x.justificacion]));
+ return JSON.stringify(vocesEje(a,n).map(x=>[x.id,x.revisado,x.tratamiento,x.principalId,x.complemento,x.propuesta,x.estrategia,x.sector,x.comision,x.meta,x.indicador,x.duda,x.justificacion,...camposGuia.map(k=>x[k])]));
 }
 function listoEje(a,n){
  const m=estadoEje(a,n),o=fichaDe(a).ejes[n-1];
- return m.firma===firmaEje(a,n)&&ejeListo(o)&&vocesEje(a,n).every(x=>conforme(x,a));
+ return m.firma===firmaEje(a,n)&&ejeListo(o)&&vocesEje(a,n).every(x=>conforme(x,a)&&!prioridadDe(a,x)?.revisarFuentes?.length);
 }
 function menuRuta(){
  return `<details class="ruta-menu"><summary class="btn chico">Herramientas</summary><div>${[['registrar','Registro original'],['documentos','Documentos'],['ajustes','Ajustes']].map(([k,t])=>`<button data-a="ir" data-v="${k}">${icono(k)}${t}</button>`).join('')}<button data-a="copia">${icono('copia')}Copia del equipo</button></div></details>`;
@@ -34,11 +34,11 @@ function lateralRuta(a){
  <div class="ruta-territorio"><strong>${esc(a.espacio)}</strong><span>${total}/7 ejes</span></div>
  <div class="ruta-lineas">${item(0,'Recibir la entrega',puedeRevisar(a)?'Recibida':'Por comprobar',puedeRevisar(a))}
  ${D.ejes.map(e=>{
-  const xs=vocesEje(a,e.n),listo=listoEje(a,e.n),cuantos=xs.filter(x=>x.revisado).length;
+  const xs=vocesEje(a,e.n),listo=listoEje(a,e.n),cuantos=xs.filter(x=>preparado(x,a)).length;
   return item(e.n,titulosRuta[e.n-1],listo?'Listo · '+xs.filter(independiente).length+' propuestas':cuantos||estadoEje(a,e.n).paso>1?'En curso · '+cuantos+'/'+xs.length:xs.length+' aportes',listo)
  }).join('')}
  ${item(8,'Cerrar la asamblea',total===7?'Revisar resumen':'Faltan '+(7-total)+' ejes')}
- ${item(9,'Ficha técnica',fichaDe(a).apuestas.filter(p=>p.solicitud).length+' prioridades')}</div></div>`;
+ ${item(9,'Ficha técnica',fichaDe(a).apuestas.filter(p=>p.solicitud).length+(fichaDe(a).apuestas.filter(p=>p.solicitud).length===1?' prioridad':' prioridades'))}</div></div>`;
 }
 function refrescarRuta(){
  if($('#ruta-indice'))$('#ruta-indice').outerHTML=lateralRuta(A());
