@@ -230,6 +230,13 @@ def prueba_integral():
     assert consulta.freeze_panes=='B2' and consulta.max_row==53
     assert consulta['J2'].value==consulta['J3'].value=='CHO-P001'
     assert consulta['D3'].value=='Propuesta' and ficha['reciboFicha'] in consulta['K3'].value
+    # El cierre genera el ZIP antes de recibir la ficha. Descargar sin recargar el asesor.
+    p.ir(a,'documentos')
+    with zipfile.ZipFile(io.BytesIO(p.bajar(a,'qc-paquete')[1])) as z:
+        excel=z.read(next(k for k in z.namelist() if k.endswith('.xlsx')))
+    asesor=load_workbook(io.BytesIO(excel))
+    assert list(asesor['Consulta'].values)==list(consulta.values)
+    assert list(asesor['Matriz'].values)==list(ws.values)
     assert ws.max_row==53 and ws.max_column==24
     assert sum(row[19]=='Por concertar' for row in list(ws.values)[1:])==49
     for accion in ['relatoria','word-vigente']:

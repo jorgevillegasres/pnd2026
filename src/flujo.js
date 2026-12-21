@@ -249,12 +249,19 @@ function generar(a,ext){
 }
 const paquetes=new Map();
 function emitir(a){
- if(!paquetes.has(a.recibo)){
-  const formatosGenerados={};
-  for(const ext in formatos)formatosGenerados[ext]=generar(a,ext);
-  paquetes.set(a.recibo,formatosGenerados);
+ // La ficha llega por separado. Solo Consulta en Excel depende de su recibo.
+ const ficha=fichaVigente(a)?.reciboFicha||'';
+ let paquete=paquetes.get(a.recibo);
+ if(!paquete){
+  const archivos={};
+  for(const ext in formatos)archivos[ext]=generar(a,ext);
+  paquete={ficha,archivos};
+  paquetes.set(a.recibo,paquete);
+ }else if(paquete.ficha!==ficha){
+  paquete.archivos.xlsx=generar(a,'xlsx');
+  paquete.ficha=ficha;
  }
- return paquetes.get(a.recibo);
+ return paquete.archivos;
 }
 function nombreProducto(a,ext){
  const tipo=ext!=='json'?formatos[ext].replaceAll(' ','_'):a.fase==='entregada'?'Entrega':a.fase==='devuelta'?'Aclaracion':'Asamblea';
