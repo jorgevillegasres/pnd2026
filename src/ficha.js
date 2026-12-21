@@ -507,7 +507,7 @@ function generarFichaVerificada(a,f,momento=-1){
  exigirIntegridad(expediente.errores);
  const {tinta,verde,texto,gris,ambar,valor,juntar,run,par,link,titulo,banda,sub,nota,Bloque,tabla,cel,datos,pregunta,empaquetar}=plantillaCuaderno();
  const o=f.campos,id=identificacionFT(a,f),piloto=esPilotoChoco(a)&&!f.apuestas.some(p=>p.origen);
- const estado=(PRACTICA_161?'Piloto ficticio · ':'')+(a.ensayo?'Ensayo ficticio sin valor oficial':f.evento?'Ficha recibida v'+f.numero:'Borrador de trabajo');
+ const estado=(PRACTICA?'Piloto ficticio · ':'')+(a.ensayo?'Ensayo ficticio sin valor oficial':f.evento?'Ficha recibida v'+f.numero:'Borrador de trabajo');
  const nombre=a.espacio.split(' · ')[0],region=(a.region||'').replace(/^Encuentro macrorregional /i,'');
  const cod=p=>codApuesta(a,p.n);
  const decision=p=>juntar(p.legitimidad||'Origen por confirmar',p.acuerdo||'Pendiente');

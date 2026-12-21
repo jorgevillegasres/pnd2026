@@ -71,7 +71,7 @@ function balanceVoces(xs){
 }
 function wordNativo(a){
  const {tinta,verde,gris,ambar,run,par,link,titulo,banda,sub,nota,Bloque,tabla,cel,datos,empaquetar}=plantillaCuaderno();
- const xs=aportesOrdenados(a),estado=[PRACTICA_161?'Piloto ficticio':'',a.ensayo?'Ensayo':finalReal(a)?'Final':'Borrador',version(a)].filter(Boolean).join(' · ');
+ const xs=aportesOrdenados(a),estado=[PRACTICA?'Piloto ficticio':'',a.ensayo?'Ensayo':finalReal(a)?'Final':'Borrador',version(a)].filter(Boolean).join(' · ');
  const indices=new Map(xs.map((x,i)=>[x.id,i]));
  const marca=(x,analisis=false)=>20+indices.get(x.id)*2+Number(analisis);
  const ancla=(n,xml)=>`<w:bookmarkStart w:id="${n}" w:name="ft${n}"/>${xml}<w:bookmarkEnd w:id="${n}"/>`;

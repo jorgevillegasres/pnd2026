@@ -217,7 +217,7 @@ function nuevaCorreccion(a){
 const formatos={docx:'Relatoría',xlsx:'Matriz',txt:'Texto plano',json:'Jornada'};
 const finalReal=a=>a.fase==='final' && confirmado(a) && !a.ensayo;
 function encabezado(a){
- return [PRACTICA_161?'PILOTO FICTICIO':'',a.ensayo?'ENSAYO':finalReal(a)?'FINAL':'BORRADOR',a.espacio,a.datos.fecha,version(a),
+ return [PRACTICA?'PILOTO FICTICIO':'',a.ensayo?'ENSAYO':finalReal(a)?'FINAL':'BORRADOR',a.espacio,a.datos.fecha,version(a),
   a.recibo?'Recibo '+a.recibo:'',a.sincronizado||''].filter(Boolean).join(' · ');
 }
 function prefijo(a){
@@ -292,7 +292,7 @@ let acceso='', ocupado=false, ultimoError='', destino='';
 function servidor(){
  const u=new URL(WEB_PILOTO?SERVIDOR_WEB:S.ajustes.servidor);
  if(u.username||u.password||u.search||u.hash||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Use HTTPS o un servidor de prueba en este equipo.');
- if(PRACTICA_161&&u.pathname.replace(/\/$/,'')!=='/piloto-0161')throw Error('La dirección de esta práctica debe terminar en /piloto-0161.');
+ if(PRACTICA&&u.pathname.replace(/\/$/,'')!==RUTA_PRACTICA)throw Error('La dirección de esta práctica debe terminar en '+RUTA_PRACTICA+'.');
  return u.href.replace(/\/$/,'')+'/v1';
 }
 async function consulta(accion,dato){

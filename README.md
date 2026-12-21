@@ -54,6 +54,8 @@ En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CH
 
 ## Ensayo por internet de la versión 1.0.0
 
+Para el piloto integral use `/piloto-100/` en los tres equipos. Su base y sus copias del navegador se mantienen separadas del servicio principal y de `/piloto-0161/`. Las descargas de cada piloto solo admiten la dirección de su propio espacio en Ajustes. Ambos pilotos comparten los permisos configurados en el servicio.
+
 La portada `/piloto-0161/` abre los tres perfiles del ensayo. Su base `piloto-0161.sqlite3` está en el mismo directorio persistente que `cuaderno.sqlite3`. Ambas bases usan los mismos permisos de acceso y requieren copias independientes. Son espacios de trabajo separados dentro del mismo servicio. Para la práctica se envía una jornada de datos ficticios con el flujo ordinario. El ejemplo incorporado al asesor se conserva exclusivamente en el navegador.
 
 Para descargar el HTML de práctica use los enlaces de esa portada. En Ajustes escriba la dirección HTTPS del servicio seguida de `/piloto-0161`. La aplicación descargada conserva información separada de la web. El enlace de la portada principal sigue conectado al historial anterior.

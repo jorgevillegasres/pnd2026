@@ -316,18 +316,29 @@ if __name__=='__main__':
         try:
             piloto_local()
             principal=p.direccion
-            p.direccion=principal+'/piloto-0161'
+            p.direccion=principal+'/piloto-100'
             prueba_integral()
             p.direccion=principal
             control=web.abrir('Comision')
             web.conectar(control,p.COMISION)
             assert not p.estado(control)['asambleas'] and not p.estado(control).get('fichasRecibidas')
             clave=control.evaluate('CLAVE')
-            control.goto(principal+'/piloto-0161/comision')
+            p.direccion=principal+'/piloto-0161'
+            control.goto(p.direccion+'/comision')
             control.wait_for_selector('nav')
             assert control.evaluate('CLAVE')!=clave
             assert control.evaluate('servidor()')==principal+'/piloto-0161/v1'
-            print('Base y almacenamiento del ensayo separados del servicio principal OK')
+            historico=control.evaluate('CLAVE')
+            web.conectar(control,p.COMISION)
+            assert not p.estado(control)['asambleas']
+            p.direccion=principal+'/piloto-100'
+            control.goto(p.direccion+'/comision')
+            control.wait_for_selector('nav')
+            assert control.evaluate('CLAVE') not in [clave,historico]
+            assert control.evaluate('servidor()')==principal+'/piloto-100/v1'
+            web.conectar(control,p.COMISION)
+            assert p.actual(control)['f']==2
+            print('Base y almacenamiento del ensayo separados del servicio principal y de 0.16.1 OK')
         finally:
             server.terminate()
             server.wait()

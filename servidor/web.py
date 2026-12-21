@@ -40,18 +40,19 @@ def comprobar_base(ruta):
         db.execute("SELECT numero FROM fichas LIMIT 1")
 
 
-# Un único ensayo de integración, separado de la secuencia CHO ya cerrada.
-PILOTO = "/piloto-0161"
+# Solo las rutas declaradas abren bases de práctica. Se conserva el histórico.
+PILOTOS = ("/piloto-0161", "/piloto-100")
 
 
 def aplicacion(directorio, perfiles, origen):
     principal = crear_app(directorio, perfiles, origen)
-    practica = crear_app(directorio, perfiles, origen, PILOTO)
+    practicas = {ruta: crear_app(directorio, perfiles, origen, ruta) for ruta in PILOTOS}
 
     def servir(env, inicio):
         camino = env["PATH_INFO"]
-        if camino == PILOTO or camino.startswith(PILOTO + "/"):
-            return practica(dict(env, PATH_INFO=camino[len(PILOTO):] or "/"), inicio)
+        for ruta, practica in practicas.items():
+            if camino == ruta or camino.startswith(ruta + "/"):
+                return practica(dict(env, PATH_INFO=camino[len(ruta):] or "/"), inicio)
         return principal(env, inicio)
 
     return servir
@@ -66,22 +67,25 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
         raise ValueError("Revise la dirección pública del servicio.")
     if not directorio.is_dir():
         raise RuntimeError("Falta el directorio del disco persistente.")
-    ruta = directorio.resolve() / ("piloto-0161.sqlite3" if prefijo else "cuaderno.sqlite3")
+    if prefijo and prefijo not in PILOTOS:
+        raise ValueError("Ruta de ensayo desconocida.")
+    practica = prefijo.removeprefix("/piloto-")
+    ruta = directorio.resolve() / (f"piloto-{practica}.sqlite3" if prefijo else "cuaderno.sqlite3")
     inicializar(ruta, perfiles)
     comprobar_base(ruta)
     paginas = {"/": (BASE / "servidor/inicio.html").read_bytes()}
     if prefijo:
         paginas["/"] = (paginas["/"].replace(b'href="/', b'href="' + prefijo.encode() + b'/')
                         .replace(b'Piloto de', b'Choc&oacute; &middot; Base separada &middot; Piloto de')
-                        .replace("la dirección de este sitio".encode(), "la dirección de este sitio con /piloto-0161".encode()))
+                        .replace("la dirección de este sitio".encode(), ("la dirección de este sitio con " + prefijo).encode()))
     descargas = {}
     for nombre in EQUIPOS:
         contenido = (BASE / "dist/Equipos" / (nombre + ".html")).read_bytes()
         if prefijo:
-            contenido = contenido.replace(b"<head>", b'<head><meta name="cuaderno-practica" content="0161">', 1)
+            contenido = contenido.replace(b"<head>", f'<head><meta name="cuaderno-practica" content="{practica}">'.encode(), 1)
         paginas["/" + nombre.lower()] = contenido.replace(
             b"<head>", b'<head><meta name="cuaderno-web" content="piloto">', 1)
-        descargas["/descargar/" + nombre.lower()] = (nombre + ("-Piloto-0161" if prefijo else ""), contenido)
+        descargas["/descargar/" + nombre.lower()] = (nombre + (f"-Piloto-{practica}" if prefijo else ""), contenido)
     politicas = {k: politica(p) for k, p in paginas.items()}
     imagen = (BASE / "src/vinetas/ribera.jpg").read_bytes()
 
