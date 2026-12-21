@@ -31,9 +31,9 @@ function inicioAsesor(){
  <div class="fila"><button data-a="elegir-pase" class="btn principal">${icono('importar')}Importar entrega JSON</button>
  <button data-a="solo-recibir" class="btn">${icono('nube')}Recibir del servidor</button></div>
  <input id="entrada-pase" type="file" accept=".json,application/json" hidden></div>
- <div class="eq-practica"><span class="eq-etiqueta">Ensayo local</span><h3>Chocó · 52 aportes</h3>
+ ${PAREJA?`<div class="eq-practica"><span class="eq-etiqueta">Equipo ${esc(PAREJA.toUpperCase())}</span><h3>Práctica del Chocó</h3><p>Reciba la entrega de su pareja. Al confirmar el cierre, envíe también la ficha técnica a la Comisión.</p></div>`:`<div class="eq-practica"><span class="eq-etiqueta">Ensayo local</span><h3>Chocó · 52 aportes</h3>
  <p>Practique con una entrega ficticia sin enviarla a la Comisión.</p>
- <button class="btn chico" data-a="eq-choco">${icono('ensayo')}${lista.some(x=>x.id===idEjemplo())?'Abrir ensayo del Chocó':'Probar con el Chocó'}</button></div></section>`;
+ <button class="btn chico" data-a="eq-choco">${icono('ensayo')}${lista.some(x=>x.id===idEjemplo())?'Abrir ensayo del Chocó':'Probar con el Chocó'}</button></div>`}</section>`;
 }
 function idEjemplo(){return JSON.parse($('#ensayo-choco').textContent).asamblea.id}
 ACC['eq-choco']=()=>{

@@ -6,11 +6,12 @@ import os
 import re
 import sqlite3
 from contextlib import closing
+from html import escape
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .servidor import BASE, Rechazo, exigir, inicializar, procesar, serie
+from .servidor import COMISION, EXPERTO, TECNICO, BASE, Rechazo, exigir, inicializar, procesar, serie
 
 EQUIPOS = ("Tecnico", "Asesor", "Comision")
 SEGURIDAD = [
@@ -44,9 +45,32 @@ def comprobar_base(ruta):
 PILOTOS = ("/piloto-0161", "/piloto-100")
 
 
-def aplicacion(directorio, perfiles, origen):
+RUTA_EQUIPO = re.compile(r"/piloto-equipo-(?:[0-9]{2}|qa)")
+ROLES = {"tecnico": TECNICO, "asesor": EXPERTO, "comision": COMISION}
+
+
+def perfiles_practica(parejas, perfiles):
+    """Cada práctica recibe únicamente las huellas de sus tres claves aleatorias."""
+    usadas = {hashlib.sha256(k.encode()).hexdigest() for k in perfiles}
+    for numero, huellas in parejas.items():
+        ruta = "/piloto-equipo-" + numero
+        if not RUTA_EQUIPO.fullmatch(ruta) or set(huellas) != set(ROLES):
+            raise ValueError("Revise el número y los perfiles de la práctica.")
+        grupo = {}
+        for nombre, huella in huellas.items():
+            if not re.fullmatch("[0-9a-f]{64}", huella) or huella in usadas:
+                raise ValueError("Huella de acceso no válida o repetida.")
+            usadas.add(huella)
+            grupo[huella] = {"rol": ROLES[nombre], "espacios": ["CHO"], "pareja": numero}
+        yield ruta, grupo
+
+
+def aplicacion(directorio, perfiles, origen, parejas=None):
     principal = crear_app(directorio, perfiles, origen)
     practicas = {ruta: crear_app(directorio, perfiles, origen, ruta) for ruta in PILOTOS}
+
+    for ruta, grupo in perfiles_practica(parejas or {}, perfiles):
+        practicas[ruta] = crear_app(directorio, grupo, origen, ruta)
 
     def servir(env, inicio):
         camino = env["PATH_INFO"]
@@ -67,22 +91,37 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
         raise ValueError("Revise la dirección pública del servicio.")
     if not directorio.is_dir():
         raise RuntimeError("Falta el directorio del disco persistente.")
-    if prefijo and prefijo not in PILOTOS:
+    equipo = RUTA_EQUIPO.fullmatch(prefijo)
+    if prefijo and prefijo not in PILOTOS and not equipo:
         raise ValueError("Ruta de ensayo desconocida.")
     practica = prefijo.removeprefix("/piloto-")
     ruta = directorio.resolve() / (f"piloto-{practica}.sqlite3" if prefijo else "cuaderno.sqlite3")
     inicializar(ruta, perfiles)
     comprobar_base(ruta)
-    paginas = {"/": (BASE / "servidor/inicio.html").read_bytes()}
+    portada = (BASE / "servidor/inicio.html").read_text(encoding="utf8")
+    titulo = "Asambleas territoriales"
+    aviso = "El ensayo integrado del asesor siempre queda en su equipo."
+    direccion = "la dirección de este sitio" + (" con " + prefijo if prefijo else "")
+    conexion = (f"En el archivo descargado, escriba en Ajustes {direccion} sin la ruta del perfil "
+                "y su clave. En la web la dirección ya está configurada.")
     if prefijo:
-        paginas["/"] = (paginas["/"].replace(b'href="/', b'href="' + prefijo.encode() + b'/')
-                        .replace(b'Piloto de', b'Choc&oacute; &middot; Base separada &middot; Piloto de')
-                        .replace("la dirección de este sitio".encode(), ("la dirección de este sitio con " + prefijo).encode()))
+        portada = (portada.replace('href="/', f'href="{prefijo}/').replace('src="/', f'src="{prefijo}/')
+                   .replace("Piloto de", "Chocó · Base separada · Piloto de"))
+    if equipo:
+        titulo = "Equipo " + practica.split("-")[-1].upper() + " · Chocó"
+        aviso = ("Si tiene el JSON inicial de su equipo, abra Técnico y elija Importar archivos "
+                 "antes de crear otra jornada. Compruebe el número de equipo con su pareja.")
+        conexion = "La dirección ya está configurada en la web y en el HTML descargado. En Ajustes ingrese su clave."
+    paginas = {"/": (portada.replace("{{titulo}}", titulo).replace("{{aviso}}", aviso)
+                     .replace("{{conexion}}", conexion)).encode()}
     descargas = {}
     for nombre in EQUIPOS:
         contenido = (BASE / "dist/Equipos" / (nombre + ".html")).read_bytes()
         if prefijo:
             contenido = contenido.replace(b"<head>", f'<head><meta name="cuaderno-practica" content="{practica}">'.encode(), 1)
+        if equipo:
+            meta = f'<meta name="cuaderno-servidor" content="{escape(origen + prefijo)}">'
+            contenido = contenido.replace(b"<head>", b"<head>" + meta.encode(), 1)
         paginas["/" + nombre.lower()] = contenido.replace(
             b"<head>", b'<head><meta name="cuaderno-web" content="piloto">', 1)
         descargas["/descargar/" + nombre.lower()] = (nombre + (f"-Piloto-{practica}" if prefijo else ""), contenido)
@@ -115,7 +154,11 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
                 exigir(env.get("CONTENT_TYPE", "").split(";")[0].strip().lower() == "application/json",
                        "Se requiere JSON.", 415)
                 exigir(ruta.is_file(), "Base no disponible. Reintente.", 503)
-                resultado = procesar(ruta, perfiles, env.get("HTTP_AUTHORIZATION", "").encode(),
+                auth = env.get("HTTP_AUTHORIZATION", "").encode()
+                if equipo:
+                    exigir(auth.startswith(b"Bearer "), "Revise la clave de acceso.", 401)
+                    auth = b"Bearer " + hashlib.sha256(auth[7:]).hexdigest().encode()
+                resultado = procesar(ruta, perfiles, auth,
                                      int(env.get("CONTENT_LENGTH") or 0), env["wsgi.input"])
                 return devolver(200, resultado)
             exigir(metodo in ("GET", "HEAD"), "Método no permitido.", 405)
@@ -154,7 +197,7 @@ def iniciar():
     if en_render and (not origen.startswith("https://") or directorio != Path("/var/data")):
         raise RuntimeError("Compruebe el dominio y el disco de Render.")
     perfiles = json.loads(os.environ["PND_ACCESOS"])
-    app = aplicacion(directorio, perfiles, origen)
+    app = aplicacion(directorio, perfiles, origen, json.loads(os.environ.get("PND_PAREJAS", "{}")))
     serve(app, host="0.0.0.0" if en_render else "127.0.0.1", port=puerto,
           max_request_body_size=8000001, expose_tracebacks=False, threads=4)
 

@@ -5,7 +5,13 @@ const VERSION = '1.0.0';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
 const PRACTICA=document.querySelector('meta[name="cuaderno-practica"]')?.content||'';
 const RUTA_PRACTICA=PRACTICA?'/piloto-'+PRACTICA:'';
+const PAREJA=PRACTICA.startsWith('equipo-')?PRACTICA.slice(7):'';
 const SERVIDOR_WEB=location.origin+RUTA_PRACTICA;
+const SERVIDOR_FIJO=WEB_PILOTO?SERVIDOR_WEB:document.querySelector('meta[name="cuaderno-servidor"]')?.content||'';
+if(PAREJA){
+ D.espacios=D.espacios.filter(e=>e.c==='CHO');
+ document.title='Equipo '+PAREJA.toUpperCase()+' · '+document.title;
+}
 const EQUIPO=document.body.dataset.equipo||'';
 const PERFIL=({Tecnico:'Técnico',Asesor:'Experto asesor',Comision:'Comisión Segunda'})[EQUIPO]||'';
 const CENTRAL=EQUIPO==='Comision';
@@ -24,7 +30,7 @@ const fechaDia = s => { if (!s) return ''; const [y, m, d] = String(s).split('-'
 const nombreArchivo = s => String(s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim();
 
 /* ---------- Estado ---------- */
-let S = { v: 1, dispositivo: uid(), usuario: '', rol: PERFIL||'Técnico', asambleas: {}, borradores: {}, activa: null, ajustes: { tema: 'a', servidor: '' }, guardado: null };
+let S = { ...(PAREJA?{pareja:PAREJA}:{}), v: 1, dispositivo: uid(), usuario: '', rol: PERFIL||'Técnico', asambleas: {}, borradores: {}, activa: null, ajustes: { tema: 'a', servidor: '' }, guardado: null };
 const UI = { vista: CENTRAL?'panel':'inicio', paso: 'datos', eje: 1, preg: 'P1.1', momento: D.momentos[0], borrador: null, editando: null, revEje: 0, revSel: null, lectura: null };
 const ARCH = { handle: null, nombre: '', ultimo: null, error: '', temporizador: null, pendiente: null, tLocal: null };
 const hayFS = 'showSaveFilePicker' in window;
@@ -44,7 +50,7 @@ function conflictoLocal(texto){
 // Las dos últimas escrituras de cada ruta se alternan para conservar la anterior.
 function abrirDeposito(){
  return new Promise((ok,no)=>{
-  const q=indexedDB.open('cuaderno-pnd-v2'+EQUIPO,1);
+  const q=indexedDB.open('cuaderno-pnd-v2'+EQUIPO+(PAREJA?'-'+PRACTICA:''),1);
   q.onupgradeneeded=()=>q.result.createObjectStore('jornadas');
   q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);
  });
@@ -151,7 +157,7 @@ const bloqueada = a => a && !puedeRegistrar(a);
 function nuevaAsamblea(esp, ensayo) {
   const mesas = {}; D.ejes.forEach(e => mesas[e.n] = { vocero: '', participantes: '', distintas: '' });
   return {
-    id: uid(), fase:'registro', r:0, f:0, espacio: esp.n, codigo: esp.c, tipo: esp.t, ensayo: !!ensayo, estado: 'borrador', creado: ahora(), actualizado: ahora(), sincronizado: null,
+    ...(PAREJA?{pareja:PAREJA}:{}), id: uid(), fase:'registro', r:0, f:0, espacio: esp.n, codigo: esp.c, tipo: esp.t, ensayo: !!ensayo, estado: 'borrador', creado: ahora(), actualizado: ahora(), sincronizado: null,
     consolidadaEl: null, revisadaEl: null, region: '',
     datos: { municipio: '', lugar: '', fecha: '', horaInicio: '', horaFin: '', delegado: '', experto: '', tecnico: S.rol === 'Técnico' ? S.usuario : '', elabora: S.usuario, telefono: '', asistentes: '', mujeres: '', jovenes: '', nOrgs: '', orgs: '', nMesas: '', ejesJuntos: '', observaciones: '' },
     apertura: { armonizacion: '', instalacion: '' }, contexto: '', resumen: '', conclusiones: '', desacuerdos: '', reviso: '',
@@ -245,14 +251,14 @@ async function usarArchivo(h) {
   if (!ARCH.handle) { avisar(ARCH.error); pintar(); return; }
   avisar(`Archivo de trabajo conectado: ${h.name}.` + (r && (r.nuevas || r.actualizadas) ? ` Se recuperaron ${r.nuevas + r.actualizadas} asambleas que estaban en el archivo.` : '')); pintar();
 }
-function baseArchivos() { return new Promise((ok, no) => { const q = indexedDB.open('pnd-archivo'+EQUIPO, 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+function baseArchivos() { return new Promise((ok, no) => { const q = indexedDB.open('pnd-archivo'+EQUIPO+(PRACTICA?'-'+PRACTICA:''), 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
 async function recordarArchivo(h) { try { const db = await baseArchivos(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'trabajo'); } catch (e) { /* sin memoria de archivo */ } }
 async function buscarArchivoRecordado() { if (!hayFS) return; try { const db = await baseArchivos(), q = db.transaction('h').objectStore('h').get('trabajo'); q.onsuccess = () => { if (q.result && !ARCH.handle) { ARCH.pendiente = q.result; pintar(); } }; } catch (e) { /* sin memoria de archivo */ } }
 async function reconectarArchivo() { const h = ARCH.pendiente; if (!h) return conectarArchivo(); try { if (await h.requestPermission({ mode: 'readwrite' }) === 'granted') await usarArchivo(h); } catch (e) { conectarArchivo(); } }
 function descargar(nombre, contenido, tipo) {
   const blob = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo || 'application/octet-stream' });
   const u = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  a.href = u; a.download = PAREJA && !nombre.startsWith('Equipo-'+PAREJA+'_')?'Equipo-'+PAREJA+'_'+nombre:nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 function descargarCopia(){descargar('Asambleas_respaldo_'+(EQUIPO?EQUIPO+'_':'')+ahora().replace(/[:.]/g,'-')+'.json',ARCH.conflicto && !S.guardado && ultimoLocal ? ultimoLocal : JSON.stringify(S),'application/json');avisar('Conserve la copia completa en un lugar seguro.')}
 
@@ -484,7 +490,7 @@ function pintar() {
   if(PERFIL)vistas.splice(0,vistas.length,...vistasEquipo(a));
   $('#app').innerHTML = `<div class="marco">
     <header class="cab">
-      <div class="entidad"><b>Comisión Segunda</b><span>${PRACTICA?'Chocó · Ensayo '+(PRACTICA==='0161'?'0.16.1':'1.0'):WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
+      <div class="entidad"><b>Comisión Segunda</b><span>${PAREJA?'Equipo '+PAREJA.toUpperCase()+' · Práctica ficticia':PRACTICA?'Chocó · Ensayo '+(PRACTICA==='0161'?'0.16.1':'1.0'):WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
       ${lista.length && !CENTRAL && !(EQUIPO==='Asesor'&&UI.vista==='inicio') && !(UI.vista==='ficha'&&S.rol===EXP) ? `<select id="sel-activa" aria-label="Asamblea en la que se trabaja">${lista.map(x => `<option value="${esc(x.id)}" ${x.id === S.activa ? 'selected' : ''}>${esc(x.espacio)} (${esc(x.codigo)})</option>`).join('')}</select>` : ''}
       ${ruta?menuRuta():''}<button class="rol-activo" title="Ver mi perfil de trabajo" data-a="perfil">${icono('equipo')}${esc(PERFIL?etiquetaPerfil():S.rol)}</button>
       <span class="estado-guardado" id="estado-guardado" role="status"></span>
@@ -502,7 +508,7 @@ function pintar() {
 function vInicio() {
   const lista = Object.values(S.asambleas).sort((x, y) => (y.actualizado || '').localeCompare(x.actualizado || ''));
   const libres = ESPACIOS_REALES.filter(e => !lista.some(a => a.espacio === e.n));
-  const ensayo = `<button class="btn" data-a="ensayo">${icono('ensayo')}Crear asamblea de ensayo</button>`;
+  const ensayo = PAREJA?'':`<button class="btn" data-a="ensayo">${icono('ensayo')}Crear asamblea de ensayo</button>`;
   return `${portadaCuaderno(libres)}
   <input type="file" id="entrada-archivos" accept=".json,.xlsx" multiple hidden>
   ${S.rol===EXP?bandejaAsesor(lista):`<section class="locales hoja">
@@ -520,7 +526,7 @@ function vInicio() {
           ${puedeRegistrar(a)&&!a.r?`<button class="btn chico solo peligro" title="Quitar del equipo" aria-label="Quitar ${esc(a.espacio)} del equipo" data-a="borrar" data-id="${esc(a.id)}">${icono('quitar')}</button>`:''}
         </div>
       </article>`;
-    }).join('') : `<div class="vacio"><span class="medallon">${icono('documentos')}</span><div><h3>Aún no hay asambleas guardadas</h3><p class="nota">Puede practicar con datos de ejemplo. El ensayo queda fuera de la matriz consolidada.</p></div>${ensayo}</div>`}
+    }).join('') : `<div class="vacio"><span class="medallon">${icono('documentos')}</span><div><h3>Aún no hay asambleas guardadas</h3><p class="nota">${PAREJA?'Importe el JSON inicial de su equipo o empiece un registro ficticio de Chocó.':'Puede practicar con datos de ejemplo. El ensayo queda fuera de la matriz consolidada.'}</p></div>${ensayo}</div>`}
   </section>`}
   <section class="hoja respaldo">
     <span class="medallon">${icono('copia')}</span>

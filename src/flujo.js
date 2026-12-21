@@ -50,6 +50,7 @@ function flujoSaneado(a,o){
 }
 function limpia(a){
  if(!a?.espacio||!Array.isArray(a.aportes))throw Error('Faltan datos de la jornada.');
+ if((a.pareja||'')!==PAREJA || PAREJA&&(a.codigo!=='CHO'||a.ensayo))throw Error('Este archivo no corresponde al espacio de prueba. Verifique el equipo con el técnico.');
  const x=sanear(a);
  if(!x||x.id in Object.prototype||!campoSeguro({[x.id]:true},x.id))throw Error('Identificador no admitido.');
  if(a.fase==='entregada'&&x.r===1)x.aportes.forEach(y=>y.revisado=false);
@@ -120,6 +121,7 @@ function incorporar(lista,central=false){
  guardar();return r;
 }
 function restaurar(o){
+ if((o?.pareja||'')!==PAREJA)throw Error('La copia pertenece a otro espacio de prueba.');
  if(PERFIL&&(CENTRAL||o?.rol&&o.rol!==PERFIL))throw Error('La copia pertenece a otro perfil. Abra la aplicación correspondiente. Para recibir una jornada, use el JSON de entrega.');
  if(!archivoValido(o))throw Error('El archivo no es una copia del equipo.');
  const lista=Object.values(o.asambleas).map(limpia);
@@ -162,6 +164,7 @@ function restaurar(o){
 async function abrirArchivos(files,restaura=false){
  let aviso=[];
  for(const f of files)try{
+  if(PAREJA&&/\.xlsx$/i.test(f.name))throw Error('Use el JSON de su equipo para conservar la identificación de la práctica.');
   const o=/\.xlsx$/i.test(f.name)?{tipo:'asamblea',asamblea:await asambleaDesdeExcel(await f.arrayBuffer(),f.name)}:JSON.parse(await f.text());
   if(restaura && !archivoValido(o))throw Error('Seleccione una copia completa.');
   if(!restaura && o.tipo!=='asamblea' && archivoValido(o))throw Error('Es una copia del equipo. Use Restaurar copia solo con su propio respaldo. Para el intercambio pida el JSON de la jornada.');
@@ -267,7 +270,7 @@ function nombreProducto(a,ext){
  const tipo=ext!=='json'?formatos[ext].replaceAll(' ','_'):a.fase==='entregada'?'Entrega':a.fase==='devuelta'?'Aclaracion':'Asamblea';
  const base=ext==='json'&&['entregada','devuelta'].includes(a.fase)?
   nombreArchivo([a.codigo,a.datos.fecha||'sin_fecha',a.ensayo?'ENSAYO':'',version(a)].filter(Boolean).join('_')):prefijo(a);
- return base+'_'+tipo+'.'+ext;
+ return (PAREJA?'Equipo-'+PAREJA+'_':'')+base+'_'+tipo+'.'+ext;
 }
 function descargarProducto(a,ext){
  if(ext!=='json'){const fallos=problemasRegistro(a);if(fallos.length){avisar(fallos[0],9000);return}}
@@ -297,7 +300,7 @@ function paquete(a){
 /* La clave se mantiene en memoria hasta cambiar de perfil o cerrar la página. */
 let acceso='', ocupado=false, ultimoError='', destino='';
 function servidor(){
- const u=new URL(WEB_PILOTO?SERVIDOR_WEB:S.ajustes.servidor);
+ const u=new URL(SERVIDOR_FIJO||S.ajustes.servidor);
  if(u.username||u.password||u.search||u.hash||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Use HTTPS o un servidor de prueba en este equipo.');
  if(PRACTICA&&u.pathname.replace(/\/$/,'')!==RUTA_PRACTICA)throw Error('La dirección de esta práctica debe terminar en '+RUTA_PRACTICA+'.');
  return u.href.replace(/\/$/,'')+'/v1';
@@ -381,7 +384,7 @@ async function sincronizar(recibir=true,soloLectura=false){
 function preferencias(){
  return `<section class="hoja entrega"><h2>${CENTRAL?'Conexión del panel':'Sincronización'}</h2><p>${CENTRAL?'Use la clave de la Comisión para consultar los cierres del servidor.':EQUIPO==='Asesor'?'Puede recibir el JSON y revisar sin conexión. Sincronice el cierre para publicarlo en el panel.':'El registro y el intercambio por JSON funcionan sin conexión.'} La clave solo se usa durante esta sesión.</p>
  ${WEB_PILOTO?'<p class="aviso">Piloto web · Use solo datos ficticios y la clave individual de este perfil. Los registros guardados en el navegador seguirán en este equipo al desconectarse.</p>':''}
- <div class="dos"><label class="campo"><span>Dirección del servidor</span><input id="servidor" type="url" placeholder="https://…" ${WEB_PILOTO?'readonly':''} value="${esc(WEB_PILOTO?SERVIDOR_WEB:S.ajustes.servidor||'')}"></label>
+ <div class="dos"><label class="campo"><span>Dirección del servidor</span><input id="servidor" type="url" placeholder="https://…" ${SERVIDOR_FIJO?'readonly':''} value="${esc(SERVIDOR_FIJO||S.ajustes.servidor||'')}"></label>
  <label class="campo"><span>Clave de acceso</span><input type="password" id="clave" autocomplete="off" placeholder="${acceso?'Sesión activa':'Clave entregada por la Comisión'}"></label></div>
  <div class="fila"><button data-a="conectar-red" class="btn principal">${CENTRAL?'Conectar y ver cierres':'Conectar y sincronizar'}</button>
  ${EQUIPO==='Asesor'?'<button class="btn" data-a="conexion-lectura">Solo recibir · Sin enviar pendientes</button>':''}

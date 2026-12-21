@@ -162,6 +162,8 @@ def originales(a):
 
 
 def guardar(db, a, perfil):
+    exigir(a.get("pareja", "") == perfil.get("pareja", ""),
+           "La jornada pertenece a otro espacio de prueba.", 403)
     verificar(a, perfil)
     db.execute("BEGIN IMMEDIATE")
     anterior = db.execute("SELECT cuerpo, respuesta FROM entregas WHERE evento=?", (a["evento"],)).fetchone()

@@ -14,6 +14,14 @@ Abra `dist/Equipos/Inicio.html` para elegir el perfil. Si continúa un trabajo d
 - **Excel.** En **Consulta** filtre por código o tratamiento. La columna de apuestas refleja únicamente la ficha ya recibida del mismo cierre al generar el archivo. Si la ficha se entregó después, vuelva a descargar la matriz. **Matriz** conserva sus 24 columnas. En **Análisis guiado** se pueden desplegar las columnas opcionales vacías. Para continuar una revisión en otro equipo, utilice la entrega o la copia JSON.
 - **Comisión.** Compruebe la versión del cierre y el recibo de la ficha. Tras una corrección del cierre, la consulta deja de citar la ficha anterior hasta que se recibe la nueva.
 
+## Prácticas por parejas
+
+El servidor admite la configuración opcional `PND_PAREJAS`. Es un objeto JSON con un identificador de dos dígitos por equipo o `qa` para el control. Cada valor es un objeto con las claves `tecnico`, `asesor` y `comision`. Cada campo contiene la huella SHA-256 hexadecimal en minúsculas de un acceso aleatorio independiente, generado con 32 bytes de entropía y codificado en base64 URL sin relleno. Mantenga los accesos fuera del repositorio. Para ampliar el grupo conserve también los identificadores y las huellas existentes.
+
+Cada equipo usa `/piloto-equipo-NN/` y su propia base `piloto-equipo-NN.sqlite3` en el disco persistente. Incluya cada base en los respaldos. Al retirar un equipo conserve su identificador reservado. La práctica de Chocó se identifica también en el JSON, el almacenamiento del navegador y la dirección automática de los HTML descargados desde la portada de ese equipo.
+
+El técnico importa su registro inicial o abre una jornada ficticia nueva. El asesor recibe el archivo de entrega o consulta el servidor de la pareja. La Comisión comprueba el cierre y la ficha en el panel de ese mismo equipo. Con los HTML ya construidos, ejecute `python pruebas/prueba_parejas.py` para comprobar el aislamiento en una base temporal.
+
 ## Piloto local del Chocó
 
 1. Abra `dist/Equipos/Asesor.html` en Chrome o Edge. Pulse **Probar con el Chocó**, **Confirmar importación**, escriba su nombre de ensayo y pulse **Iniciar revisión**.
