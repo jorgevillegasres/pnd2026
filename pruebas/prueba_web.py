@@ -32,7 +32,7 @@ def iniciar(directorio, port):
             raise RuntimeError("El servidor de prueba se detuvo.")
         try:
             with urlopen(p.direccion + '/salud', timeout=1) as r:
-                if json.load(r)['version'] == '0.12':
+                if json.load(r)['version'] == '0.13':
                     return proceso
         except OSError:
             time.sleep(.1)
@@ -70,13 +70,90 @@ def conectar(pg,rol):
     esperar(pg)
 
 
+def probar_consulta(pg,com,f):
+    # Formar la ficha del ejercicio en un ensayo del navegador y remitirla al servidor temporal.
+    ficha=pg.evaluate('''() => {
+        const ejercicio=clonar(A());
+        ejercicio.ensayo=true;
+        ejemploChocoFT(ejercicio);
+        const ft=clonar(fichaDe(ejercicio));
+        delete S.fichas[claveFT(ejercicio)];
+        guardarFT(A(),ft);
+        return ft;
+    }''')
+    assert len(ficha['apuestas'])==7
+    p.ir(pg,'ficha')
+    pg.click('[data-a=f-paso][data-i="2"]')
+    assert not pg.evaluate("revisarFT(A(),fichaDe(A()))")
+    pg.once('dialog',lambda d:d.accept())
+    p.accion(pg,'f-enviar')
+    esperar(pg)
+    assert not pg.evaluate('ultimoError'),pg.evaluate('ultimoError')
+    pg.wait_for_selector('.cu-lectura')
+    p.ir(pg,'inicio')
+    assert 'Ficha v1 recibida' in pg.inner_text('.cu-jornada')
+    p.accion(pg,'abrir')
+    pg.fill('#eq-comunidad','CHO-P4.2-02')
+    assert pg.locator('[data-codigo]').count()==1
+    pg.click('.cu-fila [data-a=ir-ficha]')
+    assert 'parteras' in pg.inner_text('.cu-pliego h2')
+    p.accion(pg,'volver-origen')
+    assert pg.input_value('#eq-comunidad')=='CHO-P4.2-02'
+    assert p.actual(pg)==f
+    p.ir(pg,'registrar')
+    pg.click('[data-a=paso][data-p=mesas]')
+    p.accion(pg,'ir-fuente')
+    assert pg.locator('.cu-fila').count()==1
+    p.accion(pg,'volver-origen')
+    assert pg.locator('.mesas').count()==1
+    p.ir(com,'panel')
+    p.accion(com,'actualizar')
+    com.locator('.cu-resumen').filter(has_text='Ficha v1').wait_for()
+    assert len(p.estado(com)['fichasRecibidas'])==1
+    assert '38 fuera' in com.inner_text('body')
+    com.click('.cu-tabs [data-k=territorios]')
+    assert com.locator('article.fila-espacio').count()==1
+    com.click('.cu-tabs [data-k=panorama]')
+    com.click('[data-a=explorar-eje][data-eje="4"]')
+    assert com.locator('.cu-fila').count()==16
+    com.fill('#eq-comunidad','parteras')
+    assert com.inner_text('#eq-resultados')=='2 intervenciones · 1 apuesta'
+    com.fill('#eq-comunidad','CHO-P004')
+    com.click('[data-a=ir-fuente][data-cod="CHO-P4.2-02"]')
+    assert com.locator('[data-codigo]').count()==1
+    p.accion(com,'volver-origen')
+    assert com.input_value('#eq-comunidad')=='CHO-P004' and com.input_value('#cu-eje')=='4'
+    com.click('.cu-tabs [data-k=apuestas]')
+    assert com.locator('.cu-apuesta').count()==7
+    com.locator('[data-a=comparar-apuesta]').nth(0).click()
+    com.locator('[data-a=comparar-apuesta]').nth(3).click()
+    assert all(cod in com.inner_text('.cu-contraste') for cod in ['CHO-P001','CHO-P004','CHO-P4.2-02'])
+    p.accion(com,'ir-ficha')
+    for n in range(7):
+        com.click(f'[data-a=f-apuesta][data-i="{n}"]')
+        assert com.locator('.cu-cita').count()==2
+        assert not com.locator('[data-ft],[data-a=f-editar]').count()
+    p.accion(com,'volver-origen')
+    com.click('.cu-tabs [data-k=encuentros]')
+    com.check('.chk-lectura')
+    doc=p.bajar(com,'lectura-doc')[1].decode('utf8')
+    recibo=p.estado(com)['fichasRecibidas'][0]['ficha']['reciboFicha']
+    assert all(v in doc for v in [f['recibo'],recibo,'CHO-P004','CHO-P4.2-02','CHO-P4.2-01','temporada'])
+    assert all(x['cod'] in doc for x in f['aportes'])
+    assert not p.errores,p.errores
+    print('Consulta sin envío, alcance, ficha v1, 7 apuestas, comparación y lectura regional OK')
+
+
 def probar():
     a=json.loads((p.R/'src/ensayo-choco.json').read_bytes())['asamblea']
     ejemplo=json.loads((p.R/'pruebas/analisis_ficticio.json').read_bytes())
     plantilla={x['dicho']:dict(ejemplo[x['cod']],cod=x['cod']) for x in a['aportes']}
     assert a['ensayo'] and len(plantilla)==52
     com=abrir('Comision')
+    assert com.locator('.cifra b').all_inner_texts()==['—']*4
     conectar(com,p.COMISION)
+    assert p.estado(com)['alcance']==['CHO']
+    assert com.locator('.cifra b').first.inner_text()=='0 de 1'
     assert not p.estado(com)['asambleas']
     pg=abrir('Asesor')
     def click(op):p.accion(pg,op)
@@ -181,6 +258,12 @@ def probar():
     pg.wait_for_selector('nav')
     assert len(p.estado(pg)['cola'])==1 and p.actual(pg)['fase']=='cerrada'
     assert not com.evaluate("async()=> (await consulta('recibir')).lista.length")
+    p.ir(pg,'ajustes')
+    pg.fill('#clave',p.claves[p.EXPERTO])
+    click('conexion-lectura')
+    esperar(pg)
+    assert len(p.estado(pg)['cola'])==1 and p.actual(pg)['fase']=='cerrada'
+    assert not com.evaluate("async()=> (await consulta('recibir')).lista.length")
     conectar(pg,p.EXPERTO)
     f=p.actual(pg)
     assert f['fase']=='final' and f['f']==1 and originales(f)==originales(a) and f['recibo']
@@ -208,15 +291,16 @@ def probar():
             print(k,tipo,len(xx),'Word',sum(t in word for t in xx),'TXT',sum(t in txt for t in xx))
      print('Verificación recibos y archivo de asamblea OK')
     p.accion(com,'actualizar')
-    com.get_by_text("1 de 39",exact=True).first.wait_for(timeout=7500)
+    com.get_by_text("1 de 1",exact=True).first.wait_for(timeout=7500)
     assert p.actual(com)['recibo']==f['recibo']
-    assert com.locator('.cifra b').all_inner_texts()==['1 de 39','52','49','3']
+    assert com.locator('.cifra b').all_inner_texts()==['1 de 1','52','49','3']
     assert load_workbook(io.BytesIO(p.bajar(com,'consolidada')[1]))['Matriz'].max_row==53
     p.accion(com,'abrir')
     com.fill('#eq-comunidad','parteras')
     assert com.inner_text('#eq-resultados')=='2 intervenciones'
     assert not p.errores,p.errores
     print('Panel F1 y matriz única con 52 voces, 49 propuestas, 3 complementos')
+    probar_consulta(pg,com,f)
     return f['recibo']
 
 

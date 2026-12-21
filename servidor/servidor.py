@@ -258,6 +258,8 @@ def procesar(ruta, perfiles, auth, cantidad, entrada):
                 elif perfil["rol"] == TECNICO:
                     lista = [a for a in lista if a.get("fase") in ("entregada", "devuelta")]
                 res = {"lista": lista, "fichas": fichas}
+                if perfil["rol"] == COMISION:
+                    res["alcance"] = sorted(set(perfil["espacios"]))
             elif q["accion"] == "ficha":
                 res = {"ficha": guardar_ficha(db, q["dato"], perfil)}
             elif q["accion"] == "enviar":

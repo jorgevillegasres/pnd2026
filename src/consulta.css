@@ -1,0 +1,66 @@
+/* Cuaderno · índices de consulta y voces del territorio */
+.cu-tabs,.cu-atajos{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+.cu-tabs{background:var(--papel);border:1px solid var(--regla);border-radius:var(--radio-g);padding:5px}
+.cu-tabs button{font:600 .91rem/1.25 "Segoe UI",sans-serif;color:var(--nav);border:0;border-radius:var(--radio);background:none;padding:11px 10px;flex:1 1 auto;cursor:pointer}
+.cu-tabs button:hover,.cu-panorama button.barra:hover{background:var(--suave)}
+.cu-tabs button[aria-current],.cu-indice .btn[aria-pressed=true]{background:var(--nav);color:var(--papel);box-shadow:inset 0 -4px var(--oro)}
+.cu-lectura,.cu-fila,.cu-sintesis,.cu-volver,.cu-resumen,.cu-jornada{overflow-wrap:anywhere}
+.cu-resumen,.cu-jornada{color:var(--nav)}
+.cu-resumen{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-block-start:1px solid var(--regla)}
+.cu-resumen strong{font:650 1.15rem var(--rotulo)}
+.cu-resumen .nota{margin:4px 0 0}
+.cu-panorama button.barra{width:100%;border:none;color:inherit;background:transparent;padding:5px 0;text-align:left;cursor:pointer}
+.cu-panorama .barras{gap:3px}
+.cu-jornada{grid-template-columns:1fr 1fr minmax(210px,1.45fr)}
+.cu-jornada h2{margin:4px 0}
+.cu-jornada .fila{gap:7px;justify-content:end}
+.cu-jornada .btn{padding:9px 12px}
+.eq-bandeja+.eq-recibir,.eq-bandeja+.eq-guia,.cu-busca,.cu-sintesis,#archivos{margin-top:16px}
+.cu-sintesis,.cu-busca,#archivos{scroll-margin-top:85px}
+.cu-sintesis summary,.cu-lectura summary,.cu-grupo summary{cursor:pointer;font-weight:650;color:var(--marca);padding:6px 0}
+.cu-grupo,.cu-lectura details,.cu-fila{border-top:1px solid var(--regla);padding:12px 0}
+.cu-fila h3{margin:6px 0}
+.cu-filtros .entrada{min-width:0;max-width:100%;width:190px}
+.cu-filtros input.entrada{flex:1 1 240px}
+.cu-fila .nota,.cu-dato p{margin:4px 0 12px}
+.cu-dato p,.cu-sintesis p,.cu-fila blockquote,.cu-cita blockquote{white-space:pre-wrap;line-height:1.55}
+.cu-fila blockquote,.cu-cita blockquote{font:1.15rem/1.48 Georgia,serif;border-left:4px solid var(--oro);padding-left:16px;margin:0 0 14px}
+.cu-cita blockquote{margin-top:10px}
+.cu-dato strong{color:var(--marca);font-size:.91rem}
+.cu-par,.cu-pliego{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cu-pliego{grid-template-columns:minmax(190px,1fr) minmax(0,2.5fr)}
+.cu-indice{display:grid;gap:6px;align-content:start}
+.cu-indice .btn,.cu-fila .btn,.cu-lectura .btn,.cu-volver{white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%;justify-content:start}
+.cu-indice .btn{padding:12px;line-height:1.35}
+.cu-concertacion{background:var(--suave);padding:14px 18px 4px;margin:12px 0;border-radius:var(--radio)}
+.cu-volver{margin-bottom:12px}
+.cu-lectura .ft-ejes{margin:0 0 16px}
+.cu-grupo[open]>summary{padding-bottom:14px}
+@media(max-width:980px){
+ .cu-jornada{grid-template-columns:1fr 1fr}
+ .cu-jornada .fila{grid-column:1/-1;justify-content:start}
+ .cu-tabs button{font-size:.85rem}
+}
+@media(max-width:760px){
+ .cu-par,.cu-pliego,.cu-jornada{grid-template-columns:minmax(0,1fr);gap:10px}
+ .cu-filtros .entrada{width:100%}
+ .cu-lectura,.cu-busca{padding:15px}
+ .cu-panorama button.barra{font-size:.81rem}
+ .cu-tabs button{flex-basis:40%}
+ .cu-sintesis,.cu-busca,#archivos{scroll-margin-top:10px}
+}
+
+.cu-pliego h2,.cu-jornada h2{margin-top:12px}
+.cu-cita,.cu-pliego h3{margin:12px 0}
+#cu-comparar{scroll-margin-top:85px}
+#cu-comparar,#eq-resultados{margin:12px 0}
+.cu-contraste{background:var(--suave);padding:16px;border-radius:var(--radio);overflow-wrap:anywhere}
+.cu-contraste .cu-par{border-top:1px solid var(--regla);padding-top:12px}
+.cu-contraste>.fila{margin-bottom:12px}
+.cu-contraste .btn{white-space:normal;max-width:100%;text-align:left}
+.cu-fila [aria-pressed=true]{background:var(--nav);color:var(--papel)}
+.eq-recibir`.eq-guia{margin-top:18px}
+body[data-equipo=Comision] .eq-estado{margin:4px 0 10px}
+body[data-equipo=Comision] .cu-panorama button.barra{padding:3px 0}
+body[data-equipo=Comision] .cu-tabs,body[data-equipo=Comision] .cifras{margin-bottom:12px}
+@media(max-width:760px){.cu-contraste .cu-par{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.89rem}}

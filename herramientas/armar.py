@@ -21,6 +21,12 @@ css += '\n' + (R / 'src/guiada.css').read_text(encoding='utf8')
 flujo += '\n' + (R / 'src/vinculos.js').read_text(encoding='utf8')
 flujo += '\n' + (R / 'src/equipos.js').read_text(encoding='utf8')
 css += '\n' + (R / 'src/equipos.css').read_text(encoding='utf8')
+for ext in ('js','css'):
+    texto = (R / ('src/consulta.' + ext)).read_text(encoding='utf8')
+    if ext == 'js':
+        flujo += '\n' + texto
+    else:
+        css += '\n' + texto
 for archivo in sorted((R / 'src/vinetas').glob('*.jpg')):
     etiqueta = 'vineta-' + archivo.stem + '.jpg'
     assert etiqueta in css
@@ -77,5 +83,5 @@ for perfil in ("Tecnico","Asesor","Comision"):
     for prefijo in ("/", "/descargar/"):
         indice = indice.replace('href="'+prefijo+perfil.lower()+'"', 'href="'+perfil+'.html"')
 indice = indice.replace("Descargar ", "Guardar copia de ").replace("la dirección de este sitio", "la dirección HTTPS del servidor que le entregó la coordinación")
-indice = indice.replace("Piloto de sincronización · 0.12", "Aplicaciones locales · 0.12")
+indice = indice.replace("Piloto de sincronización · 0.13", "Aplicaciones locales · 0.13")
 (destino/"Inicio.html").write_text(indice, encoding="utf8")

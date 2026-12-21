@@ -18,7 +18,7 @@ function portadaAsesor(){
   </section>`;
 }
 function bandejaAsesor(lista){
- if(EQUIPO==='Asesor')return entregasAsesor(lista);
+ if(EQUIPO==='Asesor')return guiaEquipo();
  return `<section class="hoja as-bandeja"><div class="fila"><h2>Asambleas en este equipo</h2><span class="cantidad">${lista.length}</span></div>
  ${lista.map(a=>{
    const v=avance(a), pend=aportesOrdenados(a).filter(x=>!conforme(x,a)),n=pend.length;
@@ -56,6 +56,7 @@ function recordarAporte(a,x){
 const textoAvance=v=>v.revisados+' de '+v.total+' revisados';
 function mesaAsesor(a){
  if(!a)return sinAsamblea('Revisión y cierre');
+ if(EQUIPO==='Asesor'&&finalReal(a))return detalleComision(a);
  if(UI.asesorId!==a.id||UI.asesorFase!==a.fase)prepararAsesor(a);
  const paso=UI.asesorPaso,v=avance(a),editable=puedeRevisar(a);
  const siguiente=editable?(v.total===v.revisados?3:2):paso;

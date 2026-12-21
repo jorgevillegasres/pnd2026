@@ -1,8 +1,16 @@
-# Cuaderno 0.12 · Piloto de sincronización
+# Cuaderno 0.13 · Piloto de sincronización
 
 Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HTML autónomos. El servidor ofrece la portada en /, las vistas en /tecnico, /asesor y /comision, las descargas en /descargar/tecnico, /descargar/asesor y /descargar/comision, el control de salud en /salud y la API en /v1.
 
 **Solo datos ficticios.** El código, las ilustraciones y el ejemplo son públicos. Las claves individuales protegen el intercambio con el servidor. Abrir un HTML y consultar los datos que ya guardó ese navegador no exige una clave. Use cuentas de sistema y perfiles de navegador separados. No publique ni adjunte copias, registros de campo o bases. Las fotografías, firmas y documentos de identidad quedan fuera del piloto.
+
+## Consultar el cierre en la versión 0.13
+
+En la bandeja del asesor, **Consultar cierre** abre la síntesis y las intervenciones en modo de lectura. **Ver ficha** muestra la edición recibida para ese cierre. Si está preparando otra, puede retomar su borrador. El ZIP contiene cuatro documentos de la asamblea. Descargue el Word de la ficha con su propia versión y recibo.
+
+En Comisión, revise el alcance y la fecha de la consulta. Cada clave tiene su propio conjunto de espacios. Con un servidor 0.12, el panel muestra los cierres visibles y omite los totales de cobertura. En 0.13 la respuesta de consulta de la Comisión incluye los códigos autorizados en el campo `alcance`. Los espacios fuera del alcance quedan excluidos del cálculo. Una copia de la última consulta sigue disponible en ese perfil de navegador.
+
+En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CHO-P4.2-02 y siga el vínculo a CHO-P004. Use **Volver** para regresar con los filtros. En **Apuestas estratégicas** puede comparar dos fichas por sus propuestas, fuentes y preguntas. En **Encuentros** se pausa la actualización automática mientras selecciona territorios. Actualice antes de preparar la lectura y compruebe los recibos incluidos en el archivo.
 
 ## Publicación controlada
 
@@ -15,7 +23,7 @@ Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HT
 
    La carpeta de destino debe ser nueva y estar fuera del repositorio. El programa crea tres archivos individuales y un archivo reservado al administrador. Comparta con cada participante únicamente su clave por un canal privado. Reserve el archivo completo para el administrador. No lo pegue en chats, incidencias ni archivos del proyecto.
 3. En la primera aprobación, copie el contenido de `PND_ACCESOS.txt` en la variable secreta `PND_ACCESOS`. Render lo solicitará porque está declarada con `sync: false`. Para rotar claves en un servicio existente, actualice esa variable en el panel de Render. No incluya estos valores en Git. La aplicación usa el dominio de Render, sin dominio personalizado. Los cambios futuros requieren revisión manual.
-4. Una vez activo, abra /salud y compruebe la versión 0.12. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
+4. Una vez activo, abra /salud y compruebe la versión 0.13. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
 5. Para contrastar el Blueprint con la CLI de Render en Windows puede instalarla con `winget install render.cli`, iniciar sesión con `render login` y ejecutar `render blueprints validate render.yaml`. La validación no activa el servicio.
 
 ## Recorrido entre tres equipos

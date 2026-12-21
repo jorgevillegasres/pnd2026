@@ -94,7 +94,7 @@ def aplicacion(directorio, perfiles, origen):
             exigir(metodo in ("GET", "HEAD"), "Método no permitido.", 405)
             if camino == "/salud":
                 comprobar_base(ruta)
-                return devolver(200, {"estado": "disponible", "version": "0.12"})
+                return devolver(200, {"estado": "disponible", "version": "0.13"})
             if camino in paginas:
                 cab.append(("Content-Security-Policy", politicas[camino]))
                 return devolver(200, paginas[camino], "text/html; charset=utf-8")

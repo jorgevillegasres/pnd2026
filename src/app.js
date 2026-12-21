@@ -1,7 +1,7 @@
 'use strict';
 /* Asambleas PND 2026-2030. Aplicación local: todo se guarda en este equipo y, si se elige, en un archivo de trabajo. */
 const D = JSON.parse(document.getElementById('datos').textContent);
-const VERSION = '0.12';
+const VERSION = '0.13';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
 const EQUIPO=document.body.dataset.equipo||'';
 const PERFIL=({Tecnico:'Técnico',Asesor:'Experto asesor',Comision:'Comisión Segunda'})[EQUIPO]||'';
@@ -424,8 +424,10 @@ function hojasDeMesa() {
 function lecturaHtml(titulo, ids) {
   const as = ids.map(id => oficial(S.asambleas[id])).filter(Boolean);
   let h = `<p><b>ESPACIO NACIONAL DE CONSULTA PREVIA. COMISIÓN SEGUNDA</b></p><h1>${esc(titulo)}</h1><p>Lo que dijeron las asambleas, eje por eje, según la matriz de recolección. Espacios incluidos: ${esc(as.map(a => a.espacio).join(', '))}.</p>`;
+  h+=procedenciaRegional(as);
   D.ejes.forEach(e => {
     h += `<h2>Eje ${e.n}. ${esc(e.nombre)}</h2>`;
+    h+=apuestasRegionales(as,e.n);
     PREGS_EJE(e.n).forEach(p => {
       const filas = []; as.forEach(a => aportesOrdenados(a).filter(x => x.preg === p.c).forEach(x => filas.push(`<tr><td style="width:20%">${esc(a.espacio)}<br><i>${esc(x.cod)}</i></td><td>${esc(x.dicho).replace(/\n/g, '<br>')}${relacionAporte(a,x)?`<br>${esc(relacionAporte(a,x))}`:''}${x.propuesta ? `<br><b>Propuesta formulada:</b> ${esc(x.propuesta)}` : ''}</td></tr>`)));
       if (filas.length) h += `<h3>${esc(p.c.slice(1))}. ${p.f ? 'Pregunta final del eje' : esc(p.t)}</h3><p>${esc(p.p)}</p><table>${filas.join('')}</table>`;
@@ -496,7 +498,7 @@ function pintar() {
       <span class="estado-guardado" id="estado-guardado" role="status"></span>
       <button class="btn" id="btn-sinc" data-a="sincronizar" title="Información sobre el guardado y la sincronización">${icono('archivo')}${CENTRAL?(acceso?'Conexión':'Modo local'):ocupado?'Sincronizando…':(S.cola.length+colaFT().length)?(S.cola.length+colaFT().length)+' pendientes':acceso?'Sincronizar':'Modo local'}</button></header>
     <nav class="nav" aria-label="Secciones">${PERFIL?marcaEquipo():marca}<div class="enlaces">${[...vistas, ['ajustes','Ajustes']].map(([k, t]) => `<button data-a="ir" data-v="${k}" ${UI.vista === k ? 'aria-current="page"' : ''}>${icono(k)}${t}</button>`).join('')}</div><div class="paisaje-lateral" aria-hidden="true"></div></nav>
-    <main class="main"><div class="ancho">${ocupado?'<p role="status" class="aviso">Confirmando entregas con el servidor…</p>':''}${({ consulta:detalleComision, inicio: vInicio, ficha:vistaFT, registrar: vRegistrar, revisar: vRevisar, panel: CENTRAL?panelComision:vPanel, documentos: vDocumentos, ajustes: vAjustes }[UI.vista])(a)}</div></main></div>`;
+    <main class="main"><div class="ancho">${ocupado?'<p role="status" class="aviso">'+(UI.consultando?'Consultando sin enviar pendientes…':'Confirmando entregas con el servidor…')+'</p>':''}${({ consulta:detalleComision, inicio: vInicio, ficha:vistaFT, registrar: vRegistrar, revisar: vRevisar, panel: vPanel, documentos: vDocumentos, ajustes: vAjustes }[UI.vista])(a)}</div></main></div>`;
   document.querySelectorAll('.ft-cuerpo[data-solo-lectura="true"] :is([data-ft],[data-a="f-traer"],[data-a="f-agregar"],[data-a="f-quitar"])').forEach(el=>el.disabled=true);
   if ($('.ejes')) $('.ejes').scrollTop = desplazamiento;
   if($('.as-lista'))centrarAporte();
@@ -640,7 +642,7 @@ function pMesas(a, dis) {
     </div>`}
   </section>
   <section class="hoja historial"><h2>Aportes de esta pregunta <span class="cantidad">${lista.length}</span></h2>
-  ${lista.slice().reverse().map(x => `<div class="aporte"><div class="cab-ap"><span class="cod-ap">${esc(x.cod)}</span><span class="chip">${esc(x.tipo)}</span><span class="chip">${esc(x.momento)}</span>${dis || UI.editando ? '' : `<span style="margin-left:auto" class="fila"><button class="btn chico" data-a="editar" data-id="${esc(x.id)}">Corregir</button><button class="btn chico peligro" data-a="quitar-aporte" data-id="${esc(x.id)}">Quitar</button></span>`}</div><p class="dicho">${esc(x.dicho)}</p><p class="donde">${esc([x.lugar, x.municipio].filter(Boolean).join(', '))}${x.poblacion ? ` · Para: ${esc(x.poblacion)}` : ''}${x.distintas ? `<br>Posiciones distintas: ${esc(x.distintas)}` : ''}</p></div>`).join('') || `<p class="nota" style="margin-top:8px">Aún no hay aportes en esta pregunta.</p>`}
+  ${lista.slice().reverse().map(x => `<div class="aporte"><div class="cab-ap"><span class="cod-ap">${esc(x.cod)}</span><span class="chip">${esc(x.tipo)}</span><span class="chip">${esc(x.momento)}</span>${dis&&EQUIPO==='Asesor'&&finalReal(A())&&A().aportes.some(v=>v.id===x.id&&v.cod===x.cod)?`<button class="btn chico" data-a="ir-fuente" data-id="${esc(a.id)}" data-cod="${esc(x.cod)}">Ver análisis</button>`:''}${dis || UI.editando ? '' : `<span style="margin-left:auto" class="fila"><button class="btn chico" data-a="editar" data-id="${esc(x.id)}">Corregir</button><button class="btn chico peligro" data-a="quitar-aporte" data-id="${esc(x.id)}">Quitar</button></span>`}</div><p class="dicho">${esc(x.dicho)}</p><p class="donde">${esc([x.lugar, x.municipio].filter(Boolean).join(', '))}${x.poblacion ? ` · Para: ${esc(x.poblacion)}` : ''}${x.distintas ? `<br>Posiciones distintas: ${esc(x.distintas)}` : ''}</p></div>`).join('') || `<p class="nota" style="margin-top:8px">Aún no hay aportes en esta pregunta.</p>`}
   </section>
   <details class="hoja datos-mesa"><summary>Vocería y participación del eje ${e.n}</summary>
     <div class="dos">${campo('Vocero de la mesa', `mesas.${e.n}.vocero`, m.vocero, { dis })}${campo('Participantes en la mesa', `mesas.${e.n}.participantes`, m.participantes, {dis,tipo:'number'})}${campo('Posiciones distintas en la mesa', `mesas.${e.n}.distintas`, m.distintas, {dis,area:1,cl:'todo',ph:'Número de la pregunta y lo que opinó cada parte'})}</div>
@@ -666,7 +668,7 @@ function vRevisar(a) {
   return `<div class="titulo-vista"><h1>${esc(a.espacio)} · ${S.rol===TEC?'Entrega':'Revisión'}</h1>${enlaceFT(a)}</div>${etapa(a)}${normal(a)?'<button class="btn" data-a="ir" data-v="registrar">Ver registro</button>':paquete(a)}`;
 }
 
-const filtrosPanel = CENTRAL?{todos:'Todos los espacios',revisada:'Cierre confirmado',falta:'Sin cierre',ejes:'Ejes sin respuesta',evidencia:'Evidencias pendientes'}:{
+const filtrosPanel = CENTRAL?{todos:'Todos los espacios',revisada:'Cierre confirmado',falta:'Sin cierre confirmado',ejes:'Ejes sin respuesta',evidencia:'Evidencias pendientes'}:{
   todos: 'Todos los estados', borrador: 'En registro', consolidada: 'En trámite',
   revisada: 'Confirmados', falta: 'Sin registro', ejes: 'Ejes sin respuesta', evidencia: 'Evidencias pendientes'
 };
@@ -692,7 +694,7 @@ function filasPanel() {
     <div class="fila-espacio rotulos"><span>Espacio</span><span>Estado</span><span>Aportes</span><span>Ejes</span><span>Evidencias</span><span>Acción</span></div>
     ${visibles.slice(inicio, inicio + limite).map(({e, a, v}) => {
       const estado = a?.estado || 'falta';
-      const etiqueta = a ? estadoJornada(a) : CENTRAL?'Sin cierre':'Sin registro';
+      const etiqueta = a ? estadoJornada(a) : CENTRAL?'Sin cierre confirmado':'Sin registro';
       const revisar = estado === 'consolidada' && S.rol===EXP && !['ejes', 'evidencia'].includes(panel.filtro);
       const abrir = a ? `data-a="abrir" data-id="${esc(a.id)}" data-destino="${revisar ? 'revisar' : panel.filtro === 'ejes' ? 'mesas' : panel.filtro === 'evidencia' ? 'evidencias' : 'datos'}"` : `data-a="preparar" data-espacio="${esc(e.n)}"`;
       const faltas = a ? pendientes(a).map(p => p.t) : [];
@@ -742,13 +744,13 @@ function vPanel() {
   const L = UI.lectura, nTerr = D.espacios.filter(e => e.t === 'Asamblea territorial').length, nEnc = D.espacios.length - nTerr;
   const terrC = cons.filter(a => a.tipo === 'Asamblea territorial').length, encC = cons.filter(a => a.tipo !== 'Asamblea territorial').length;
   const fases = [['Asambleas territoriales', '19 a 30 de diciembre de 2026', `${terrC} de ${nTerr} con relatoría consolidada`, terrC / nTerr], ['Encuentros macrorregionales', '10 a 15 de enero de 2027', `${encC} de ${nEnc} con relatoría consolidada`, encC / nEnc], ['Sistematización', '15 a 18 de enero de 2027', `${rev.length} de ${D.espacios.length} espacios revisados por el experto`, rev.length / D.espacios.length], ['Documento base', '18 a 21 de enero de 2027', `${enMatriz} aportes disponibles en la matriz consolidada`, 0]];
-  const sinRegistro = D.espacios.filter(e => !porEspacio[e.n]);
+  const sinRegistro = D.espacios.filter(e => !porEspacio[e.n] && (!CENTRAL||S.alcance?.includes(e.c)));
   panel.filas = [
     ...reg.map(a => ({e:{n:a.espacio, c:a.codigo}, a, v:avance(a)}))
       .sort((x,y) => x.a.estado.localeCompare(y.a.estado) || x.e.n.localeCompare(y.e.n,'es')),
     ...sinRegistro.map(e => ({e}))
   ];
-  const estados = CENTRAL?[['revisada',rev.length,'#12634d'],['falta',sinRegistro.length,'#e0e6da']]:[
+  const estados = [
     ['revisada', rev.length, '#08766d'], ['consolidada', reg.filter(a=>a.estado==='consolidada').length, '#477eb4'],
     ['borrador', reg.length - cons.length, '#e8a339'], ['falta', sinRegistro.length, '#e1e9ed']
   ];
@@ -758,7 +760,7 @@ function vPanel() {
     desde += 100 * n / panel.filas.length;
     return `${color} ${inicio}% ${desde}%`;
   });
-  const cifras = CENTRAL?cifrasComision(cons,enMatriz):[
+  const cifras = [
     ['equipo', `${reg.length} de ${D.espacios.length}`, 'Espacios con registro'],
     ['revisar', reg.filter(a=>a.estado==='consolidada').length, 'Jornadas en trámite'],
     ['documentos', rev.length, 'Cierres confirmados'],
@@ -767,9 +769,10 @@ function vPanel() {
   const breves = ['Regiones','Talento e innovación','Patriotismo constitucional','Milagro Social','Milagro Económico','Transformación del Estado','Reconstrucción y resiliencia'];
   const filtro = (k, n, color) => `<button data-a="filtrar" data-filtro="${k}" aria-pressed="${panel.filtro === k}">
     ${color ? `<i style="background:${color}"></i>` : ''}${filtrosPanel[k]}<strong>${n}</strong>${icono('seguir')}</button>`;
-  return `${CENTRAL?cabeceraComision(cons):`<div class="titulo-vista"><div><h1>Panel de seguimiento</h1><p>${nTerr} asambleas territoriales y ${nEnc} encuentros macrorregionales${ensayos ? ` · Ensayos excluidos (${ensayos})` : ''}.</p></div><div class="acciones"><button class="btn" data-a="abrir-archivo">${icono('importar')}Importar archivos</button><button class="btn principal" data-a="consolidada">${icono('bajar')}Matriz consolidada (Excel)</button></div><input type="file" id="entrada-archivos" accept=".json,.xlsx" multiple hidden></div>
+  if(CENTRAL)return panelComision(cons,porEje,max,breves,filtro);
+  return `<div class="titulo-vista"><div><h1>Panel de seguimiento</h1><p>${nTerr} asambleas territoriales y ${nEnc} encuentros macrorregionales${ensayos ? ` · Ensayos excluidos (${ensayos})` : ''}.</p></div><div class="acciones"><button class="btn" data-a="abrir-archivo">${icono('importar')}Importar archivos</button><button class="btn principal" data-a="consolidada">${icono('bajar')}Matriz consolidada (Excel)</button></div><input type="file" id="entrada-archivos" accept=".json,.xlsx" multiple hidden></div>
   ${diferencias()}<p class="nota alcance-panel">Solo los cierres confirmados suman aportes. ${S.ultimaConsulta?'Última consulta · '+fechaCorta(S.ultimaConsulta):'Vista del equipo · Sin consulta central.'} <button class="btn chico" data-a="actualizar">Actualizar desde el servidor</button></p>
-  ${fuera.length?'<p class="aviso">Hay jornadas fuera del listado oficial. Consulte Inicio.</p>':''}`}
+  ${fuera.length?'<p class="aviso">Hay jornadas fuera del listado oficial. Consulte Inicio.</p>':''}
   <div class="cifras">${cifras.map(([ico,n,t]) => `<div class="cifra"><span class="medallon">${icono(ico)}</span><div><b>${n}</b><span>${t}</span></div></div>`).join('')}</div>
   <div class="graficos">
     <section class="hoja"><h2>${CENTRAL?'Cierres por espacio':'Estado de los espacios'}</h2>
@@ -785,21 +788,30 @@ function vPanel() {
       ${enRegistro ? `<p class="nota">${enRegistro} aportes en registro se excluyen de esta gráfica.</p>` : ''}
     </section>
   </div>
-  <section class="hoja" id="espacios">
+  ${directorioPanel(reg,filtro)}
+  ${CENTRAL?'':`<details class="hoja cronograma"><summary>Cronograma y avance de las fases</summary>
+  <ol class="fases">${fases.map(f => `<li><h3>${f[0]}</h3><p class="nota">${f[1]}</p><div class="pista"><span style="width:${Math.round(f[3] * 100)}%"></span></div><p>${f[2]}</p></li>`).join('')}</ol></details>`}
+  ${encuentroPanel(cons)}`;
+}
+function directorioPanel(reg,filtro){
+ return `  <section class="hoja" id="espacios">
     <div class="fila herramientas">
       <h2 id="titulo-directorio" tabindex="-1">Seguimiento por espacio</h2>
-      <input type="search" class="entrada" id="buscar-panel" placeholder="${CENTRAL?'Buscar comunidad o espacio':'Buscar espacio o técnico'}" aria-label="Buscar por espacio, código, comunidad o técnico" value="${esc(panel.texto)}">
+      <input type="search" class="entrada" id="buscar-panel" placeholder="${CENTRAL?'Espacio, lugar o técnico':'Buscar espacio o técnico'}" aria-label="Buscar por espacio, código, comunidad o técnico" value="${esc(panel.texto)}">
       <select class="entrada" id="filtro-panel" aria-label="Filtrar espacios">${Object.entries(filtrosPanel).map(([k,n]) => `<option value="${k}" ${panel.filtro === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
     </div>
     <div class="fila pendientes-panel">${filtro('ejes',reg.filter(a => avance(a).ejesCon < 7).length)}${filtro('evidencia',reg.filter(a => avance(a).ev < 4).length)}
       <button data-a="limpiar-panel">Limpiar filtros</button>
     </div>
+    ${CENTRAL?'<p class="nota">Evidencias cuenta tipos reportados. Verifique los archivos por separado en Drive.</p>':''}
     <div id="resultados-panel">${filasPanel()}</div>
   </section>
-  ${CENTRAL?'':`<details class="hoja cronograma"><summary>Cronograma y avance de las fases</summary>
-  <ol class="fases">${fases.map(f => `<li><h3>${f[0]}</h3><p class="nota">${f[1]}</p><div class="pista"><span style="width:${Math.round(f[3] * 100)}%"></span></div><p>${f[2]}</p></li>`).join('')}</ol></details>`}
-  <div class="hoja"><h2>Lectura para un encuentro macrorregional</h2><p class="nota" style="margin-bottom:10px">Reúne, eje por eje, lo que dijeron los departamentos que usted escoja. Solo incluye relatorías consolidadas.</p>
-    ${cons.filter(a => a.tipo === 'Asamblea territorial').length ? `<div class="fila"><select class="entrada" id="sel-encuentro" style="max-width:340px" aria-label="Encuentro">${D.espacios.filter(e => e.t !== 'Asamblea territorial').map(e => `<option ${L && L.enc === e.n ? 'selected' : ''}>${esc(e.n)}</option>`).join('')}</select></div><div class="fila" style="margin:10px 0">${cons.filter(a => a.tipo === 'Asamblea territorial').map(a => `<label class="chip" style="cursor:pointer"><input type="checkbox" class="chk-lectura" value="${esc(a.id)}" ${a.region && L && a.region === L.enc ? 'checked' : ''}> ${esc(a.espacio)}</label>`).join('')}</div><div class="fila"><button class="btn principal" data-a="lectura-doc">Descargar la lectura (Word)</button><button class="btn" data-a="lectura-imp">Imprimir</button></div>` : '<p class="nota">Se activa cuando haya al menos una relatoría territorial consolidada.</p>'}</div>`;
+`;
+}
+function encuentroPanel(cons){
+ const L=UI.lectura;
+ return `  <div class="hoja"><h2>Lectura para un encuentro macrorregional</h2><p class="nota" style="margin-bottom:10px">Reúne, eje por eje, lo que dijeron los departamentos que usted escoja. Incluye los recibos, las apuestas de cada ficha vigente y las preguntas para el encuentro.</p>
+    ${cons.filter(a => a.tipo === 'Asamblea territorial').length ? `<div class="fila"><select class="entrada" id="sel-encuentro" style="max-width:340px" aria-label="Encuentro">${D.espacios.filter(e => e.t !== 'Asamblea territorial').map(e => `<option ${L && L.enc === e.n ? 'selected' : ''}>${esc(e.n)}</option>`).join('')}</select></div><div class="fila" style="margin:10px 0">${cons.filter(a => a.tipo === 'Asamblea territorial').map(a => `<label class="chip" style="cursor:pointer"><input type="checkbox" class="chk-lectura" value="${esc(a.id)}" ${L?.ids ? L.ids.includes(a.id) : a.region && L && a.region === L.enc ? 'checked' : ''}> ${esc(a.espacio)}</label>`).join('')}</div><div class="fila"><button class="btn principal" data-a="lectura-doc">Descargar la lectura (Word)</button><button class="btn" data-a="lectura-imp">Imprimir</button></div>` : '<p class="nota">Se activa cuando haya al menos una relatoría territorial consolidada.</p>'}</div>`;
 }
 
 function vDocumentos() {
@@ -834,7 +846,7 @@ function vAjustes() {
 /* ---------- Acciones ---------- */
 function dialogo(html) { const d = $('#dlg'); d.innerHTML = html; d.showModal(); }
 const ACC = {
-  ir: d => { if(d.v==='revisar'&&S.rol===EXP&&UI.asesorId!==S.activa)prepararAsesor(A()); if(d.v==='ficha'&&UI.vista!=='ficha'){reiniciarFT();if(S.ultimoTerritorioFT&&!A())FT.territorio=S.ultimoTerritorioFT} UI.vista = d.v; },
+  ir: d => { UI.camino=[]; if(d.v==='revisar'&&S.rol===EXP&&UI.asesorId!==S.activa)prepararAsesor(A()); if(d.v==='ficha'&&UI.vista!=='ficha'){reiniciarFT();if(S.ultimoTerritorioFT&&!A())FT.territorio=S.ultimoTerritorioFT} UI.vista = d.v; },
   paso: d => { UI.paso = d.p; UI.editando = null; },
   eje: d => { UI.eje = +d.n; UI.preg = PREGS_EJE(UI.eje)[0].c; UI.editando = null; UI.borrador = null; },
   preg: d => { UI.preg = d.c; UI.editando = null; UI.borrador = null; },
@@ -850,6 +862,7 @@ const ACC = {
   crear: () => { if(S.rol!==TEC)return;const n = $('#sel-nueva').value, e = D.espacios.find(x => x.n === n); if (!e) { $('#sel-nueva').focus(); avisar('Escoja primero la asamblea o el encuentro.'); return false; } UI.editando = null; UI.revSel = null; const a = nuevaAsamblea(e); S.asambleas[a.id] = a; S.activa = a.id; UI.vista = 'registrar'; UI.paso = 'datos'; guardar(); },
   ensayo: () => { UI.editando = null; UI.revSel = null; crearEnsayo(); if(S.rol===EXP){A().datos.tecnico='Técnico de ensayo';sellar(A(),'entregada');return} UI.vista = 'registrar'; UI.paso = 'mesas'; UI.eje = 1; UI.preg = 'P1.1'; avisar('Asamblea de ensayo creada, con datos ficticios.'); },
   abrir: d => {
+    UI.camino=[];
     UI.editando = UI.borrador = UI.revSel = null;
     S.activa = d.id;
     if(CENTRAL){UI.vista='consulta';reiniciarFT();guardar();return}
@@ -992,9 +1005,10 @@ document.addEventListener('change', ev => {
     document.getElementById(ev.target.id).focus({ preventScroll: true });
     return;
   }
-  if (ev.target.id === 'sel-activa') { reiniciarFT(); S.activa = ev.target.value; UI.borrador = null; UI.editando = null; UI.revSel = null; if(S.rol===EXP)prepararAsesor(A());guardar(); pintar(); return; }
+  if (ev.target.id === 'sel-activa') { UI.camino=[]; reiniciarFT(); S.activa = ev.target.value; UI.borrador = null; UI.editando = null; UI.revSel = null; if(S.rol===EXP){prepararAsesor(A());if(UI.vista==='revisar')window.scrollTo(0,0)}guardar(); pintar(); return; }
   if(ev.target.id==='restaurar-copia'){abrirArchivos([...ev.target.files],true);ev.target.value='';return}
   if (ev.target.id === 'entrada-archivos') { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) abrirArchivos(fs); return; }
+  if(ev.target.matches('.chk-lectura'))UI.lectura={enc:$('#sel-encuentro').value,ids:[...document.querySelectorAll('.chk-lectura:checked')].map(el=>el.value)};
   if (ev.target.id === 'sel-encuentro') { UI.lectura = { enc: ev.target.value }; pintar(); return; }
   if (ev.target.tagName === 'SELECT' || ev.target.type === 'checkbox') alCambiar(ev);
 });

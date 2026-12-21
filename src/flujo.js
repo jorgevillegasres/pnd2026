@@ -287,9 +287,9 @@ function paquete(a){
  return `<section class="hoja entrega"><div class="fila"><h2>${f?'Documentos finales':a.ensayo?'Documentos de práctica':'Documentos de trabajo'}</h2>
  <span class="chip ${f?'revisada':'borrador'}">${f?'Final '+version(a):a.ensayo?'Ensayo':'Borrador'}</span></div>
  <p class="nota">${esc(encabezado(a))}</p><div class="fila">
- ${(f||a.fase==='cerrada')&&S.rol===EXP?`<button class="btn principal" data-a="qc-paquete">${icono('bajar')}Descargar todo · ${version(a)} ZIP</button>`:''}
+ ${(f||a.fase==='cerrada')&&S.rol===EXP?`<button class="btn principal" data-a="qc-paquete">${icono('bajar')}Cierre ${version(a)} · ZIP de 4 archivos</button>`:''}
   ${Object.entries(formatos).filter(([ext])=>ext!=='json'||!['entregada','devuelta'].includes(a.fase)||responsable(a)!==S.rol).map(([ext,n])=>`<button class="btn" data-a="${({docx:'relatoria',xlsx:'matriz',txt:'texto',json:'bajar-asamblea'})[ext]}" data-id="${esc(a.id)}">${icono('bajar')}${n} · ${ext.toUpperCase()}</button>`).join('')}
- <button class="btn" data-a="relatoria-imp">Imprimir</button>${enlaceFT(a)}</div>
+ <button class="btn" data-a="relatoria-imp">Imprimir</button>${enlaceFT(a)}${f&&fichaVigente(a)?botonWordVigente(a):''}</div>
  ${f&&!CENTRAL?`<p>Suba manualmente los archivos de ${version(a)} a la carpeta de evidencias de Google Drive.</p>
  ${EQUIPO==='Asesor'?accesoDrive(a):''}
  ${S.drive[a.recibo]?`<p class="aviso ok">Carga declarada el ${fechaCorta(S.drive[a.recibo])} para ${version(a)} en este equipo.</p>`:
@@ -341,15 +341,15 @@ function encolar(a){
  if(!acceso){UI.vista='ajustes';avisar('Envío guardado en este equipo. Conecte su perfil para continuar.');return}
  sincronizar(false);
 }
-async function sincronizar(recibir=true){
+async function sincronizar(recibir=true,soloLectura=false){
  if(ocupado||ARCH.conflicto)return;
  if(!acceso){UI.vista='ajustes';pintar();avisar('Configure el servidor y la clave de acceso.');return}
  if(CENTRAL){await actualizarPanel();return}
- ocupado=true;ultimoError='';pintar();
+ ocupado=true;UI.consultando=soloLectura;ultimoError='';pintar();
  const cuerpo=$('#app');cuerpo.inert=true;
  try{
   if(!await asegurarGuardado())throw Error('Primero resuelva el guardado local.');
-  for(const id of [...S.cola]){
+  for(const id of soloLectura?[]:[...S.cola]){
    const item=S.historial.find(x=>x.evento===id&&esEnvio(x));
    if(!item||responsable(item)!==S.rol)continue;
    if(item.fase==='cerrada'&&erroresCierre(item,item.reviso).length)throw Error('Revise el cierre pendiente de '+item.espacio+' en la bandeja.');
@@ -365,7 +365,7 @@ async function sincronizar(recibir=true){
    if(!await asegurarGuardado())throw Error('Descargue una copia antes de cerrar.');
    if(recibido.fase==='final'){if(S.activa===recibido.id)UI.vista='documentos';emitir(recibido)}
   }
-  await sincronizarFT();
+  if(!soloLectura)await sincronizarFT();
   if(recibir){
    const {lista,fichas}=await consulta('recibir');
    if(EQUIPO==='Tecnico')lista.splice(0,lista.length,...lista.filter(x=>['entregada','devuelta'].includes(x.fase)));
@@ -374,11 +374,11 @@ async function sincronizar(recibir=true){
    if(EQUIPO==='Asesor'&&UI.vista==='ajustes')UI.vista='inicio';
    if(!await asegurarGuardado())throw Error('Descargue una copia antes de salir.');
   }
-  avisar(S.diferencias.length?'Hay versiones por comparar en Inicio.':'Sincronización terminada. Consulte el estado de la jornada.');
+  avisar(S.diferencias.length?'Hay versiones por comparar en Inicio.':soloLectura?'Consulta terminada. Los envíos pendientes permanecen en este equipo.':'Sincronización terminada. Consulte el estado de la jornada.');
  }catch(e){
   ultimoError=e instanceof TypeError||e.name==='AbortError'?'No se pudo contactar al servidor. Reintente cuando tenga conexión.':e.message;
   avisar(ultimoError,9000);
- }finally{ocupado=false;cuerpo.inert=!!ARCH.conflicto;pintar()}
+ }finally{ocupado=false;UI.consultando=false;cuerpo.inert=!!ARCH.conflicto;pintar()}
 }
 function preferencias(){
  return `<section class="hoja entrega"><h2>${CENTRAL?'Conexión del panel':'Sincronización'}</h2><p>${CENTRAL?'Use la clave de la Comisión para consultar los cierres del servidor.':EQUIPO==='Asesor'?'Puede recibir el JSON y revisar sin conexión. Sincronice el cierre para publicarlo en el panel.':'El registro y el intercambio por JSON funcionan sin conexión.'} La clave solo se usa durante esta sesión.</p>
@@ -386,8 +386,9 @@ function preferencias(){
  <div class="dos"><label class="campo"><span>Dirección del servidor</span><input id="servidor" type="url" placeholder="https://…" ${WEB_PILOTO?'readonly':''} value="${esc(WEB_PILOTO?location.origin:S.ajustes.servidor||'')}"></label>
  <label class="campo"><span>Clave de acceso</span><input type="password" id="clave" autocomplete="off" placeholder="${acceso?'Sesión activa':'Clave entregada por la Comisión'}"></label></div>
  <div class="fila"><button data-a="conectar-red" class="btn principal">${CENTRAL?'Conectar y ver cierres':'Conectar y sincronizar'}</button>
+ ${EQUIPO==='Asesor'?'<button class="btn" data-a="conexion-lectura">Solo recibir · Sin enviar pendientes</button>':''}
  ${acceso?'<button class="btn" data-a="salir-red">Desconectar</button>':''}</div>
- ${CENTRAL?'<p class="nota">El panel se actualiza cada minuto mientras esté abierto, visible y conectado. Si pierde la conexión, conserva la última consulta.</p>':` <p class="nota">La conexión enviará las entregas pendientes de su perfil y recibirá las jornadas autorizadas. ${S.cola.length+colaFT().length} pendientes en este equipo.</p>`}
+ ${CENTRAL?'<p class="nota">El panel se actualiza cada minuto mientras esté abierto, visible y conectado. Si pierde la conexión, conserva la última consulta.</p>':` <p class="nota">«Conectar y sincronizar» enviará las entregas pendientes y recibirá las jornadas autorizadas. ${S.cola.length+colaFT().length} pendientes en este equipo.</p>`}
  ${S.cola.map(id=>S.historial.find(x=>x.evento===id && esEnvio(x))).filter(Boolean).map(x=>`<p class="aviso">${esc(x.espacio)} · ${estadoJornada(x)} · Pendiente de envío · ${responsable(x)} ${responsable(x)===S.rol?`<button class="btn chico" data-a="pausar" data-evento="${esc(x.evento)}">Retirar de la cola</button>`:''}</p>`).join('')}
  ${ultimoError?`<p role="alert" class="aviso">${esc(ultimoError)}</p>`:''}
  ${colaFT().map(([k])=>`<p>Ficha territorial · ${esc(k)} · Experto asesor</p>`).join('')}
@@ -501,11 +502,13 @@ Object.assign(ACC,{
  archivar:d=>{S.papelera.push(...S.diferencias.splice(+d.i,1));guardar()},
  sacar:d=>{descargarAsamblea(S.papelera[d.i]);return false},
  restaurar:()=>{$('#restaurar-copia').click();return false},
- 'conectar-red':()=>{
+ 'solo-recibir':()=>{if(!acceso){UI.vista='ajustes';return}sincronizar(true,true);return false},
+ 'conexion-lectura':()=>ACC['conectar-red']({modo:'leer'}),
+ 'conectar-red':d=>{
   const anterior=S.ajustes.servidor;S.ajustes.servidor=$('#servidor').value.trim();
   try{const url=servidor(), k=$('#clave').value.trim()||(destino===url?acceso:'');
     if(!k)throw Error('Introduzca la clave del perfil.');
-    destino=url;acceso=k;guardar();sincronizar();
+    destino=url;acceso=k;UI.soloRecibir=d.modo==='leer';guardar();sincronizar(true,d.modo==='leer');
   }catch(e){S.ajustes.servidor=anterior;avisar(e.message)}
   return false},
  'salir-red':()=>{acceso=destino=ultimoError=''},
@@ -516,4 +519,4 @@ Object.assign(ACC,{
   <button class="btn principal" data-a="actualizar">${acceso?'Enviar pendientes y recibir':'Configurar servidor'}</button></div>`);return false},
  actualizar:()=>{$('#dlg').close();sincronizar();return false}
 });
-window.addEventListener('online',()=>{if(acceso && (S.cola.length+colaFT().length))sincronizar(false)});
+window.addEventListener('online',()=>{if(acceso && !UI.soloRecibir && (S.cola.length+colaFT().length))sincronizar(false)});

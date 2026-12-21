@@ -61,7 +61,7 @@ const codApuesta=(a,n)=>limpio(a.codigo)+'-P'+String(n).padStart(3,'0');
 const frescaFT=()=>({campos:{},ejes:D.ejes.map(()=>({})),apuestas:[{n:1}],contador:1,base:'',autor:'',actualizada:''});
 const noVacio=v=>Array.isArray(v)?v.length>0:!!String(v??'').trim();
 const fOficial=a=>(S.fichasRecibidas||[]).filter(x=>x.asamblea===a.id).sort((x,y)=>y.numero-x.numero)[0];
-function reiniciarFT(){Object.assign(FT,{paso:0,eje:1,apuesta:0,territorio:'',panel:'ejes'})}
+function reiniciarFT(){Object.assign(FT,{oficial:false,paso:0,eje:1,apuesta:0,territorio:'',panel:'ejes'})}
 function jornadaFT(){
  const a=A();
  if(!FT.territorio&&aptaFT(a))return a;
@@ -73,7 +73,7 @@ function jornadaFT(){
 }
 function fichaDe(a){
  const versionCentral=fOficial(a);
- if(S.rol===COM)return versionCentral?.ficha;
+ if(S.rol===COM||FT.oficial&&UI.vista==='ficha'&&a.id===A()?.id&&fichaVigente(a))return versionCentral?.ficha;
  return S.fichas?.[claveFT(a)]||versionCentral?.ficha||frescaFT();
 }
 function protegidaFT(a,f){
@@ -188,7 +188,7 @@ function despuesFT(a,f){
  const opciones=D.ejes.map(e=>String(e.n));
  return `<section class="hoja ft-seccion">
  <div class="fila"><h2>Hallazgos y apuestas estratégicas</h2><button class="btn" data-a="f-agregar">+ Nueva apuesta</button></div>
- <div class="ft-ejes">${f.apuestas.map((p,i)=>`<button data-a="f-apuesta" data-i="${i}" aria-pressed="${i===FT.apuesta}">${esc(codApuesta(a,p.n))}</button>`).join('')}</div>
+ <div class="ft-ejes">${f.apuestas.map((p,i)=>`<button data-a="f-apuesta" data-i="${i}" aria-pressed="${i===FT.apuesta}">${esc(nombreApuesta(a,p))}</button>`).join('')}</div>
  <div class="ft-cruce"><div class="ft-columna"><h3>Origen y formulación</h3>
  <p class="nota">Vincule uno o varios ejes y las intervenciones que convergen. Para priorizar, valore la urgencia, los derechos en juego y la prioridad expresada por la comunidad.</p>
  <div class="ft-ejes">${opciones.map(n=>`<label><input type="checkbox" data-ft="analisis" data-g="p" value="${n}" ${o.analisis?.includes(n)?'checked':''}>Eje ${n}</label>`).join('')}</div>
@@ -260,6 +260,7 @@ function vistaFT(){
  if(!f)return cab+'<div class="hoja">No hay ficha recibida para esta jornada.</div>';
  if(!f.apuestas[FT.apuesta])FT.apuesta=0;
  const bloqueada=protegidaFT(a,f);
+ if(PERFIL&&f.evento&&f.reciboFicha&&f.cierre===a.recibo)return cab+lecturaRecibida(a,f);
  
  const cabFicha=`<div class="ft-identidad"><div><strong>${esc(a.espacio)} · ${f.evento?'Recibida':a.ensayo?'Ensayo':'Borrador local'}</strong><p>${esc(plazoFT(a))}</p></div>
  <div class="fila">${a.id===A()?.id&&puedeRevisar(a)?'<button class="btn" data-a="ir" data-v="revisar">Volver a la revisión</button>':''}<button class="btn" data-a="f-word">${icono('bajar')}Ficha Word</button><button class="btn" data-a="f-imprimir">Imprimir</button></div></div>`;
@@ -327,7 +328,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id!=='ft-territorio')return;
- reiniciarFT();FT.territorio=e.target.value;
+ UI.camino=[];reiniciarFT();FT.territorio=e.target.value;
  const a=jornadaFT();
  if(a?.id){S.activa=a.id;UI.revSel=UI.editando=UI.borrador=null}
  S.ultimoTerritorioFT=FT.territorio;guardar();pintar();
@@ -584,6 +585,7 @@ function enviarFT(){
 }
 Object.assign(ACC,{
  'f-abrir':d=>{
+  if(PERFIL&&$('#buscador'))memorizarOrigen();
   reiniciarFT();UI.vista='ficha';
   if(d.modo==='eje'){
    const a=A(),x=a?.aportes.find(x=>x.id===UI.revSel);
@@ -624,7 +626,7 @@ Object.assign(ACC,{
    if(!confirm('¿Conservar este borrador como revisión de la ficha v'+ultima.numero+'? Incorpore los cambios necesarios antes de enviarlo.'))return;
    f.base=ultima.ficha.reciboFicha;guardarFT(a,f);
  },
- 'f-editar':()=>{const a=jornadaFT();guardarFT(a,copiaParaEditar(fichaDe(a)))},
+ 'f-editar':()=>{const a=jornadaFT();guardarFT(a,copiaParaEditar(fichaDe(a)));FT.oficial=false},
  'f-enviar':enviarFT,
  'f-pausar':()=>{const a=jornadaFT();guardarFT(a,copiaParaEditar(fichaDe(a)))},
  'f-ejemplo':()=>ejemploChocoFT(jornadaFT())
@@ -751,7 +753,7 @@ function ejemploChocoFT(a){
   linea:'M P4.2, 2026. Doce participantes y tres rutas de referencia. Verificar acuerdos existentes y fechas de pago con la red.',
   desagregacion:'Ruta y modalidad de acuerdo. No divulgar nombres, itinerarios ni datos de salud.',
   meta:'2 acuerdos de remuneración y 3 rutas con tarifa acordada en 2028.',
-  anual:'2026, identificar rutas. 2027, costear con la red. 2028, firmar dos acuerdos y fijar tres tarifas. 2029, revisar pagos. 2030, evaluar.',
+  anual:'2026, identificar rutas. 2027, costear con la red. 2028, firmar dos acuerdos y concertar las tarifas según la distancia. 2029, revisar pagos. 2030, evaluar.',
   lider:'Ministerio de Salud y Protección Social',aliados:'Autoridades de salud, redes de parteras y operadores fluviales. La red define cómo desea organizarse.',
   costo:'2 fondos de remuneración × $24 millones + 3 bolsas de movilidad × $6 millones = $66 millones.',
   garantia:'Diferenciar honorarios y transporte en el presupuesto. Contrastar cada desembolso con los comprobantes de la red.',
