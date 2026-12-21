@@ -293,7 +293,19 @@ if __name__=='__main__':
         server=web.iniciar(Path(d),port)
         try:
             piloto_local()
+            principal=p.direccion
+            p.direccion=principal+'/piloto-0161'
             prueba_integral()
+            p.direccion=principal
+            control=web.abrir('Comision')
+            web.conectar(control,p.COMISION)
+            assert not p.estado(control)['asambleas'] and not p.estado(control).get('fichasRecibidas')
+            clave=control.evaluate('CLAVE')
+            control.goto(principal+'/piloto-0161/comision')
+            control.wait_for_selector('nav')
+            assert control.evaluate('CLAVE')!=clave
+            assert control.evaluate('servidor()')==principal+'/piloto-0161/v1'
+            print('Base y almacenamiento del ensayo separados del servicio principal OK')
         finally:
             server.terminate()
             server.wait()

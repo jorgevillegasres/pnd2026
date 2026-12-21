@@ -44,6 +44,12 @@ En Comisión, revise el alcance y la fecha de la consulta. Cada clave tiene su p
 
 En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CHO-P4.2-02 y siga el vínculo a CHO-P004. Use **Volver** para regresar con los filtros. En **Apuestas estratégicas** puede comparar dos fichas por sus propuestas, fuentes y preguntas. En **Encuentros** se pausa la actualización automática mientras selecciona territorios. Actualice antes de preparar la lectura y compruebe los recibos incluidos en el archivo.
 
+## Ensayo por internet de la versión 0.16.1
+
+La portada `/piloto-0161/` abre los tres perfiles del ensayo. Su base `piloto-0161.sqlite3` está en el mismo directorio persistente que `cuaderno.sqlite3`. Ambas bases usan los mismos permisos de acceso y requieren copias independientes. Son espacios de trabajo separados dentro del mismo servicio. Para la práctica se envía una jornada de datos ficticios con el flujo ordinario. El ejemplo incorporado al asesor se conserva exclusivamente en el navegador.
+
+Para descargar el HTML de práctica use los enlaces de esa portada. En Ajustes escriba la dirección HTTPS del servicio seguida de `/piloto-0161`. La aplicación descargada conserva información separada de la web. El enlace de la portada principal sigue conectado al historial anterior.
+
 ## Publicación controlada
 
 1. En Render, verifique el espacio y revise el Blueprint de la rama principal con el archivo `render.yaml`. Revise el costo antes de aprobar. Se propone una instancia Python en Virginia y un disco de 1 GB montado en `/var/data`. Solo el contenido del disco sobrevive a los despliegues. La base es `/var/data/cuaderno.sqlite3`. Un cambio de versión puede interrumpir el servicio brevemente. El envío queda pendiente en el equipo hasta su confirmación.

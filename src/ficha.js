@@ -455,7 +455,7 @@ function generarFichaVerificada(a,f,momento=-1){
  };
  const pregunta=(k,t)=>tabla([2000,8000],[[cel(k,20,true,ambar,'F7E6C5'),cel(t,22,true,tinta,'FFF4DF')]],{pad:78});
  const o=f.campos,id=identificacionFT(a,f),piloto=esPilotoChoco(a)&&!f.apuestas.some(p=>p.origen);
- const estado=a.ensayo?'Ensayo ficticio sin valor oficial':f.evento?'Ficha recibida v'+f.numero:'Borrador de trabajo';
+ const estado=(PRACTICA_161?'Piloto ficticio · ':'')+(a.ensayo?'Ensayo ficticio sin valor oficial':f.evento?'Ficha recibida v'+f.numero:'Borrador de trabajo');
  const nombre=a.espacio.split(' · ')[0],region=(a.region||'').replace(/^Encuentro macrorregional /i,'');
  const cod=p=>codApuesta(a,p.n);
  const eje=p=>p.analisis?.length===1?EJE(+p.analisis[0]):null;

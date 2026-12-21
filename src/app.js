@@ -3,10 +3,12 @@
 const D = JSON.parse(document.getElementById('datos').textContent);
 const VERSION = '0.16.1';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
+const PRACTICA_161=!!document.querySelector('meta[name="cuaderno-practica"][content="0161"]');
+const SERVIDOR_WEB=location.origin+(PRACTICA_161?'/piloto-0161':'');
 const EQUIPO=document.body.dataset.equipo||'';
 const PERFIL=({Tecnico:'Técnico',Asesor:'Experto asesor',Comision:'Comisión Segunda'})[EQUIPO]||'';
 const CENTRAL=EQUIPO==='Comision';
-const CLAVE = 'pnd-asambleas-v1'+(EQUIPO?'-'+EQUIPO:'');
+const CLAVE = 'pnd-asambleas-v1'+(PRACTICA_161?'-piloto-0161':'')+(EQUIPO?'-'+EQUIPO:'');
 const EJE = n => D.ejes.find(e => e.n === +n);
 const PREG = c => D.preguntas.find(p => p.c === c);
 const PREGS_EJE = n => D.preguntas.filter(p => p.e === +n);
@@ -493,7 +495,7 @@ function pintar() {
   if(PERFIL)vistas.splice(0,vistas.length,...vistasEquipo(a));
   $('#app').innerHTML = `<div class="marco">
     <header class="cab">
-      <div class="entidad"><b>Comisión Segunda</b><span>${WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
+      <div class="entidad"><b>Comisión Segunda</b><span>${PRACTICA_161?'Chocó · Ensayo aislado 0.16.1':WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
       ${lista.length && !CENTRAL && !(EQUIPO==='Asesor'&&UI.vista==='inicio') && !(UI.vista==='ficha'&&S.rol===EXP) ? `<select id="sel-activa" aria-label="Asamblea en la que se trabaja">${lista.map(x => `<option value="${esc(x.id)}" ${x.id === S.activa ? 'selected' : ''}>${esc(x.espacio)} (${esc(x.codigo)})</option>`).join('')}</select>` : ''}
       ${ruta?menuRuta():''}<button class="rol-activo" title="Ver mi perfil de trabajo" data-a="perfil">${icono('equipo')}${esc(PERFIL?etiquetaPerfil():S.rol)}</button>
       <span class="estado-guardado" id="estado-guardado" role="status"></span>

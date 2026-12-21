@@ -217,7 +217,7 @@ function nuevaCorreccion(a){
 const formatos={docx:'Relatoría',xlsx:'Matriz',txt:'Texto plano',json:'Jornada'};
 const finalReal=a=>a.fase==='final' && confirmado(a) && !a.ensayo;
 function encabezado(a){
- return [a.ensayo?'ENSAYO':finalReal(a)?'FINAL':'BORRADOR',a.espacio,a.datos.fecha,version(a),
+ return [PRACTICA_161?'PILOTO FICTICIO':'',a.ensayo?'ENSAYO':finalReal(a)?'FINAL':'BORRADOR',a.espacio,a.datos.fecha,version(a),
   a.recibo?'Recibo '+a.recibo:'',a.sincronizado||''].filter(Boolean).join(' · ');
 }
 function prefijo(a){
@@ -312,8 +312,9 @@ function paquete(a){
 /* La clave se mantiene en memoria hasta cambiar de perfil o cerrar la página. */
 let acceso='', ocupado=false, ultimoError='', destino='';
 function servidor(){
- const u=new URL(WEB_PILOTO?location.origin:S.ajustes.servidor);
+ const u=new URL(WEB_PILOTO?SERVIDOR_WEB:S.ajustes.servidor);
  if(u.username||u.password||u.search||u.hash||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Use HTTPS o un servidor de prueba en este equipo.');
+ if(PRACTICA_161&&u.pathname.replace(/\/$/,'')!=='/piloto-0161')throw Error('La dirección de esta práctica debe terminar en /piloto-0161.');
  return u.href.replace(/\/$/,'')+'/v1';
 }
 async function consulta(accion,dato){
@@ -395,7 +396,7 @@ async function sincronizar(recibir=true,soloLectura=false){
 function preferencias(){
  return `<section class="hoja entrega"><h2>${CENTRAL?'Conexión del panel':'Sincronización'}</h2><p>${CENTRAL?'Use la clave de la Comisión para consultar los cierres del servidor.':EQUIPO==='Asesor'?'Puede recibir el JSON y revisar sin conexión. Sincronice el cierre para publicarlo en el panel.':'El registro y el intercambio por JSON funcionan sin conexión.'} La clave solo se usa durante esta sesión.</p>
  ${WEB_PILOTO?'<p class="aviso">Piloto web · Use solo datos ficticios y la clave individual de este perfil. Los registros guardados en el navegador seguirán en este equipo al desconectarse.</p>':''}
- <div class="dos"><label class="campo"><span>Dirección del servidor</span><input id="servidor" type="url" placeholder="https://…" ${WEB_PILOTO?'readonly':''} value="${esc(WEB_PILOTO?location.origin:S.ajustes.servidor||'')}"></label>
+ <div class="dos"><label class="campo"><span>Dirección del servidor</span><input id="servidor" type="url" placeholder="https://…" ${WEB_PILOTO?'readonly':''} value="${esc(WEB_PILOTO?SERVIDOR_WEB:S.ajustes.servidor||'')}"></label>
  <label class="campo"><span>Clave de acceso</span><input type="password" id="clave" autocomplete="off" placeholder="${acceso?'Sesión activa':'Clave entregada por la Comisión'}"></label></div>
  <div class="fila"><button data-a="conectar-red" class="btn principal">${CENTRAL?'Conectar y ver cierres':'Conectar y sincronizar'}</button>
  ${EQUIPO==='Asesor'?'<button class="btn" data-a="conexion-lectura">Solo recibir · Sin enviar pendientes</button>':''}
