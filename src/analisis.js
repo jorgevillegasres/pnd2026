@@ -6,10 +6,7 @@ function grupoAnalisis(a,x){return [x,...hijosAporte(a,x)]}
 function evidenciaGrupo(grupo){
  return grupo.filter(v=>noVacio(v.datos)).map(v=>v.cod+' · '+v.datos).join('\n');
 }
-function tituloGrupo(x){
- const q=PREG(x.preg);
- return q.f?'Propuesta de '+EJE(q.e).nombre+' · '+x.cod:q.t;
-}
+function tituloGrupo(x){return tituloTematico(x)}
 function sintesisGrupo(a,x){
  const grupo=grupoAnalisis(a,x),datos=x.evidenciaAnalisis?.trim()||evidenciaGrupo(grupo);
  const hallazgo=[x.necesidad?.trim(),datos,x.razonPrioridad?.trim()].filter(Boolean).join('\n');
@@ -103,6 +100,7 @@ ACC['eje-principal']=d=>cambiarPrincipal(d.id);
 function lecturaEje(a,n){
  const xs=vocesEje(a,n),ps=principales(xs);
  if(!xs.length)return 'Eje sin intervenciones registradas.';
+ if(ps.length>=6)return sintesisTematica(a,xs,ps);
  const pl=xs.filter(x=>x.momento==='Plenaria').length;
  const voces=[...new Set(xs.map(x=>x.poblacion).filter(Boolean))].join(', ');
  const prioridades=ps.filter(x=>prioridadDe(a,x)).map(x=>x.cod);
@@ -138,11 +136,12 @@ function lecturaEje(a,n){
 }
 function contrasteEje(a,xs,ps){
  return `<details class="eje-contraste"><summary>Consultar propuestas y fuentes del eje</summary>
- ${ps.map(x=>`<section><b>${esc(x.cod)} · ${esc(tituloGrupo(x))}</b>
- <p>${esc(x.propuesta)}</p>${grupoAnalisis(a,x).map(v=>datoLectura(v.cod,v.dicho)+datoLectura('Datos',v.datos)+datoLectura('Posición distinta',v.distintas)).join('')}</section>`).join('')}
+ ${agruparTemas(ps).map(([t,lista])=>`<h3>${esc(t)}</h3>${lista.map(x=>`<section><b>${esc(x.cod)} · ${esc(tituloGrupo(x))}</b>
+ <p>${esc(x.propuesta)}</p>${grupoAnalisis(a,x).map(v=>datoLectura(v.cod,v.dicho)+datoLectura('Datos',v.datos)+datoLectura('Posición distinta',v.distintas)).join('')}</section>`).join('')}`).join('')}
  ${xs.filter(soloVoz).map(v=>datoLectura(v.cod+' · Testimonio',v.dicho)+datoLectura('Justificación',v.justificacion)+datoLectura('Posición distinta',v.distintas)).join('')}</details>`;
 }
 function avisosLectura(xs,ps,texto){
+ if(ps.length>=6)return `<p class="ft-control">La síntesis se puede editar. El Word conserva las ${ps.length} propuestas completas y las ${xs.filter(x=>noVacio(x.distintas)).length} posiciones registradas.</p>`;
  const abreviadas=ps.filter(x=>!texto.includes(x.propuesta.trim())).map(x=>x.cod);
  const disensos=xs.filter(x=>noVacio(x.distintas)&&!texto.includes(x.distintas.trim())).map(x=>x.cod);
  const lineas=[abreviadas.length?'Propuestas resumidas o reformuladas · '+abreviadas.join(', '):'',disensos.length?'Posiciones que conviene contrastar · '+disensos.join(', '):''].filter(Boolean);

@@ -276,6 +276,7 @@ function nombreProducto(a,ext){
  return base+'_'+tipo+'.'+ext;
 }
 function descargarProducto(a,ext){
+ if(ext!=='json'){const fallos=problemasRegistro(a);if(fallos.length){avisar(fallos[0],9000);return}}
  try{
   const archivo=finalReal(a)?emitir(a)[ext]:generar(a,ext);
   descargar(nombreProducto(a,ext),archivo);
@@ -354,6 +355,7 @@ async function sincronizar(recibir=true,soloLectura=false){
    const item=S.historial.find(x=>x.evento===id&&esEnvio(x));
    if(!item||responsable(item)!==S.rol)continue;
    if(item.fase==='cerrada'&&erroresCierre(item,item.reviso).length)throw Error('Revise el cierre pendiente de '+item.espacio+' en la bandeja.');
+   exigirIntegridad(problemasRegistro(item));
    const {dato}=await consulta('enviar',item);
    if(dato?.evento!==id||dato.id!==item.id||dato.aportes?.length!==item.aportes.length||!dato.sincronizado||
       item.fase==='cerrada' && (!dato.recibo||dato.f!==item.f+1))throw Error('Recibo incompleto. Reintente.');

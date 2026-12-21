@@ -160,11 +160,13 @@ def prueba_integral():
     }''')
     assert a.evaluate('fichaDe(A()).ejes.every(e=>e.demanda&&e.ids.length)')
     a.click('[data-a=ruta-ficha][data-i="0"]')
-    for k in ['contexto','activos','oferta','compromisos']:
+    for k in ['contexto','activos','oferta']:
         a.fill(f'[data-ft="{k}"]','Descripción de ensayo para '+k)
         a.fill(f'[data-ft="{k}Fuente"]','Relatoría ficticia del 19 de diciembre')
     a.fill('[data-ft=representados]','Quibdó · piloto ficticio')
-    a.select_option('[data-ft=pendientes]',label='Por verificar')
+    a.locator('[data-ft=instrumentos]').first.locator('xpath=ancestor::details').locator('summary').click()
+    a.check('[data-ft=instrumentos][value="Sin información suficiente"]')
+    a.select_option('[data-ft=pendientes]',label='Sin información suficiente')
     assert not a.evaluate('revisarFT(A(),fichaDe(A()))'),a.evaluate('revisarFT(A(),fichaDe(A()))')
     a.click('[data-a=ruta-ir][data-n="8"]')
     click('ruta-cerrar')
@@ -211,7 +213,7 @@ def prueba_integral():
             txt=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
         assert 'CHO-P4.2-02' in txt and 'Por concertar' in txt
         if accion=='word-vigente':
-            assert 'Demandas abreviadas en la lectura' in txt
+            assert 'Códigos de origen' in txt and 'Formulación completa' in txt
             assert matriz['CHO-P4.1-01']['propuesta'] in txt
             assert 'Por concertar / Por concertar' not in txt
             (salida/'Ficha siete ejes.docx').write_bytes(p.bajar(com,accion)[1])

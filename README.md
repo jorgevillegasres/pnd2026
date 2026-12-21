@@ -1,20 +1,30 @@
-# Cuaderno 0.15 · Revisión por ejes
+# Cuaderno 0.16 · Revisión por ejes
 
 Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HTML autónomos. El servidor ofrece la portada en /, las vistas en /tecnico, /asesor y /comision, las descargas en /descargar/tecnico, /descargar/asesor y /descargar/comision, el control de salud en /salud y la API en /v1.
 
 **Solo datos ficticios.** El código, las ilustraciones y el ejemplo son públicos. Las claves individuales protegen el intercambio con el servidor. Abrir un HTML y consultar los datos que ya guardó ese navegador no exige una clave. Use cuentas de sistema y perfiles de navegador separados. No publique ni adjunte copias, registros de campo o bases. Las fotografías, firmas y documentos de identidad quedan fuera del piloto.
 
-## Piloto local de la rama `cuaderno-0.15-analisis`
+## Piloto local de la rama `cuaderno-0.16-integridad`
 
-Esta rama local parte de la 0.14. Use una carpeta independiente y datos ficticios. Para probar el intercambio utilice un servidor aislado de la misma versión 0.15. No conecte estos archivos al servicio de la 0.13. El ensayo integrado del Chocó permanece en el equipo.
+Esta rama local parte de la 0.15. Use una carpeta independiente y datos ficticios. Para probar el intercambio utilice un servidor aislado de la misma versión 0.16. No conecte estos archivos al servicio de la 0.13. El ensayo integrado del Chocó permanece en el equipo.
 
 1. Abra `dist/Equipos/Asesor.html` en Chrome o Edge. Pulse **Probar con el Chocó**, **Confirmar importación**, escriba su nombre de ensayo y pulse **Iniciar revisión**.
 2. En cada eje, lea las voces de la mesa y de la plenaria. En **Agrupar**, marque las voces y elija el aporte principal. Puede cambiarlo abriendo el complemento y pulsando **Usar como principal**. Puede sumar intervenciones de otras preguntas del mismo eje o justificar un testimonio sin petición. Para retirar una intervención, despliegue su código. Revise qué agrega cada complemento.
 3. Redacte una única solicitud para el grupo. Si lo necesita, despliegue las preguntas sobre problema, evidencia y razón de prioridad. Elija la estrategia y contraste la vista previa con los datos y disensos. Las sugerencias de los ejes 2 y 4 requieren confirmación. Las demás preguntas ofrecen el catálogo de su eje. Con **Sí, es prioridad** se crea una apuesta con los códigos vinculados. Revise los textos automáticos y los campos pendientes. Una edición manual de la ficha se conserva aunque cambie el grupo.
-4. En **Revisar la lectura** contraste el borrador con las fuentes y confirme cada eje. El texto tiene un máximo de 1.000 caracteres. El borrador separa participación, demandas, prioridades y disensos. Las fuentes íntegras quedan disponibles y Word incluye las formulaciones abreviadas automáticamente. Hasta confirmar el eje, los grupos nuevos siguen en borrador. Si modifica las propuestas revise de nuevo la lectura. **Guardar y pausar** permite retomar en el mismo perfil. **Herramientas** da acceso a la copia del equipo y a **Ajustes** para volver a la vista anterior.
+4. En **Revisar la lectura** contraste el borrador con las fuentes y confirme cada eje. El texto tiene un máximo de 1.000 caracteres. El borrador separa participación, demandas, prioridades y disensos. Las fuentes íntegras quedan disponibles y Word conserva todas las formulaciones vinculadas y sus posiciones, incluso si se reescribe la síntesis. Hasta confirmar el eje, los grupos nuevos siguen en borrador. Si modifica las propuestas revise de nuevo la lectura. **Guardar y pausar** permite retomar en el mismo perfil. **Herramientas** da acceso a la copia del equipo y a **Ajustes** para volver a la vista anterior.
 5. En **Cerrar la asamblea** compruebe totales, conclusiones y posiciones distintas. La radiografía y sus fuentes las diligencia el asesor. El cierre y la ficha tienen recibos separados. El cierre sin conexión queda en cola y se debe comprobar su recibo antes de usar los documentos finales. La ficha se envía por separado una vez confirmado el cierre.
 
 Al retirar una fuente de una apuesta, la aplicación conserva las ediciones y señala los códigos afectados. Revise el texto antes de confirmar el eje. La alerta impide enviar la ficha hasta la confirmación. **Restaurar último grupo retirado** recupera la última agrupación y su prioridad antes de otra agrupación o retirada. Al recuperar trabajo de la 0.14, vuelva a contrastar las lecturas de los borradores. Las fichas recibidas conservan su versión.
+
+## Ficha en tres momentos
+
+Desde **Preparar ficha técnica** seleccione el territorio. Puede descargar **Antes** sin haber recibido el registro. El trabajo queda asociado al código de la asamblea territorial en este navegador. El ensayo del Chocó tiene una clave separada. Para trasladar el trabajo a otro equipo guarde la copia JSON.
+
+En **Durante** contraste los siete ejes y abra **Brechas, derechos y voces**. En **Después** elija el eje, tema y estrategia del catálogo para cada apuesta y registre las garantías. El asesor dispone de un Word por momento y de la ficha conjunta. Los borradores locales se identifican como tales. El envío de la ficha a la Comisión sigue requiriendo el recibo del cierre.
+
+En ejes de seis aportes o más puede buscar propuestas por código, título y palabras del grupo y filtrarlas por tema, prioridad o estado. Al reunir seis propuestas o más, la lectura automática se organiza por temas. El asesor puede editarla. Los vínculos y códigos determinan la tabla detallada.
+
+`pruebas/prueba_momentos.py` comprueba las descargas sin conexión, los cambios de redacción, los filtros, la detección de fuentes faltantes y la restauración de un ensayo. Los archivos de salida son ficticios.
 
 La prueba `prueba_analisis.py` trabaja sin red y deja las pantallas y un Word parcial del ensayo en `pruebas/salida/analisis/`. Prueba la inversión del aporte principal, la recuperación del grupo y la diferencia entre agrupar tres o cuatro medidas.
 
@@ -39,7 +49,7 @@ En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CH
 
    La carpeta de destino debe ser nueva y estar fuera del repositorio. El programa crea tres archivos individuales y un archivo reservado al administrador. Comparta con cada participante únicamente su clave por un canal privado. Reserve el archivo completo para el administrador. No lo pegue en chats, incidencias ni archivos del proyecto.
 3. En la primera aprobación, copie el contenido de `PND_ACCESOS.txt` en la variable secreta `PND_ACCESOS`. Render lo solicitará porque está declarada con `sync: false`. Para rotar claves en un servicio existente, actualice esa variable en el panel de Render. No incluya estos valores en Git. La aplicación usa el dominio de Render, sin dominio personalizado. Los cambios futuros requieren revisión manual.
-4. Una vez activo, abra /salud y compruebe la versión 0.15. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
+4. Una vez activo, abra /salud y compruebe la versión 0.16. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
 5. Para contrastar el Blueprint con la CLI de Render en Windows puede instalarla con `winget install render.cli`, iniciar sesión con `render login` y ejecutar `render blueprints validate render.yaml`. La validación no activa el servicio.
 
 ## Recorrido entre tres equipos
@@ -61,6 +71,7 @@ python -X utf8 pruebas/prueba_flujo.py
 python -X utf8 pruebas/prueba_web.py
 python -X utf8 pruebas/prueba_ejes.py
 python -X utf8 pruebas/prueba_analisis.py
+python -X utf8 pruebas/prueba_momentos.py
 ```
 
 La prueba por ejes deja capturas en `pruebas/salida/ejes/`. Registra por separado las ediciones de campos, las selecciones de voces y los botones pulsados. La prueba web abre tres perfiles temporales, prepara la entrega ficticia con 52 intervenciones y comprueba la sincronización y la restauración en otra base. Solo usa un servidor de bucle local y elimina sus datos temporales al terminar. Para reproducir la portada manualmente defina PND_DIRECTORIO con una carpeta privada existente y PND_ACCESOS con el contenido del archivo reservado. Ejecute `python -m servidor.web` y abra http://127.0.0.1:8765. No utilice este puerto local como dirección de otros computadores.

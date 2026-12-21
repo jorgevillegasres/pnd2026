@@ -114,3 +114,15 @@ body[data-ruta=si] .main{padding-top:18px}
  .eje-sin{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
  .eje-sin .eje-seleccion{max-height:32vh}
 }
+
+.directorio{border-top:1px solid var(--regla);padding-top:14px;display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+.directorio>div:not(.lista-temas){display:flex;align-items:center;gap:8px;justify-content:space-between}
+.directorio input,.directorio select{border:1px solid var(--regla);border-radius:8px;padding:9px;background:var(--papel);color:var(--tinta);font:inherit;font-size:.9rem;width:100%;min-width:0}
+.directorio select:last-child{width:44%;flex:none}
+.directorio .lista-temas{max-height:47vh;overflow-y:auto}
+.lista-temas h3{font-size:.88rem;color:var(--marca);padding:6px 0;border-bottom:1px solid var(--regla)}
+.lista-temas button{width:100%;text-align:left;background:transparent;border:0;padding:9px;color:var(--tinta);line-height:1.35;border-radius:7px}
+.lista-temas button[aria-pressed=true]{box-shadow:inset 3px 0 var(--marca);background:var(--suave)}
+.lista-temas button:hover{background:var(--mesa)}
+.lista-temas b{display:block;font-size:.78rem;color:var(--marca);margin-bottom:3px}
+.lista-temas [hidden]{display:none}

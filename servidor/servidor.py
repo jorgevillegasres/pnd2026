@@ -225,7 +225,15 @@ def guardar_ficha(db, q, perfil):
     exigir(isinstance(f["campos"], dict) and len(f["ejes"]) == 7 and f["apuestas"],
            "La ficha no tiene los tres momentos.", 400)
     origen = {x["id"]: x["preg"].split('.')[0] for x in a["aportes"]}
+    por_ejes = any(p.get("origen") for p in f["apuestas"])
     for i, eje in enumerate(f["ejes"], 1):
+        ids = eje.get("ids", [])
+        exigir(isinstance(ids, list) and all(isinstance(x, str) for x in ids)
+               and len(ids) == len(set(ids)), "Fuentes del eje inválidas o repetidas.", 400)
+        if eje.get("integral") or (por_ejes and eje.get("estado") == "Analizado"):
+            esperados = {ident for ident, grupo in origen.items() if grupo == "P"+str(i)}
+            exigir(set(ids) == esperados and (not esperados or eje.get("estado") == "Analizado"),
+                   "Faltan aportes o hay fuentes ajenas al eje.", 400)
         exigir(eje["estado"] in ("Analizado", "No abordado", "Sin información suficiente")
                and all(len(eje.get(k, "")) <= 1000 for k in ("problema","demanda","fuente"))
                and all(origen.get(x) == "P"+str(i) for x in eje.get("ids", [])),
@@ -237,6 +245,7 @@ def guardar_ficha(db, q, perfil):
     principales = {x["id"] for x in a["aportes"] if x.get("tratamiento") not in
                    ("Solo testimonio", "Aporte complementario") and texto(x.get("propuesta"))}
     for p in f["apuestas"]:
+        exigir(len(p["ids"]) == len(set(p["ids"])), "Hay fuentes repetidas en la apuesta.", 400)
         exigir(not p.get("revisarFuentes"), "Confirme los cambios de fuentes de la apuesta.", 400)
         pid = p.get("origen")
         if not pid:

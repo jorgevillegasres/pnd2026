@@ -1,7 +1,7 @@
 'use strict';
 /* Asambleas PND 2026-2030. Aplicación local: todo se guarda en este equipo y, si se elige, en un archivo de trabajo. */
 const D = JSON.parse(document.getElementById('datos').textContent);
-const VERSION = '0.15';
+const VERSION = '0.16';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
 const EQUIPO=document.body.dataset.equipo||'';
 const PERFIL=({Tecnico:'Técnico',Asesor:'Experto asesor',Comision:'Comisión Segunda'})[EQUIPO]||'';
@@ -264,7 +264,7 @@ function sanear(a) {
   Object.keys(base.evidencias).forEach(k => { const v = a.evidencias && a.evidencias[k] || {}; base.evidencias[k] = { ok: !!v.ok, n: tx(v.n) }; });
   const campos = ['momento', 'tipo', 'dicho', 'municipio', 'lugar', 'poblacion', 'distintas', 'datos', 'instrumento', 'deptoOrigen', 'alcance', 'propuesta', 'estrategia', 'sector', 'indicador', 'meta', 'comision', 'obs'];
   o.aportes = (Array.isArray(a.aportes) ? a.aportes : []).filter(x => x && PREG(x.preg)).map(x => { const y = { id: limpio(x.id) || uid(), cod: tx(x.cod).slice(0, 40), preg: x.preg, revisado: !!x.revisado }; campos.forEach(k => y[k] = tx(x[k]));
-    for(const k of ['tratamiento','justificacion','origenMeta','duda','principalId','principalCod','complemento',...camposGuia])if(x[k])y[k]=tx(x[k]);
+    for(const k of ['tratamiento','justificacion','origenMeta','duda','principalId','principalCod','complemento','tituloBreve',...camposGuia])if(x[k])y[k]=tx(x[k]);
     return y; });
   return flujoSaneado(a,o);
 }
@@ -453,7 +453,7 @@ function pintarEstado() {
   const mensaje = ARCH.errorLocal || ARCH.error || (pendiente ? 'Guardando…' : ARCH.handle ? `Guardado en ${ARCH.nombre} · ${hora(ARCH.ultimo)}` : S.guardado ? `Guardado en este equipo · ${hora(S.guardado)}` : 'Sin cambios todavía');
   n.innerHTML = `<i class="punto ${ARCH.errorLocal || ARCH.error ? 'ambar' : pendiente || !S.guardado ? 'gris' : ''}"></i>${esc(mensaje)}`;
 }
-const campo = (rot, ruta, v, o = {}) => `<label class="campo ${o.cl || ''}"><span>${rot}</span>${o.area ? `<textarea data-b="${ruta}" ${o.dis ? 'disabled' : ''} placeholder="${esc(o.ph || '')}">${esc(v)}</textarea>` : o.ops ? `<select data-b="${ruta}" ${o.dis ? 'disabled' : ''} ${o.rep ? 'data-rep="1"' : ''}>${o.vacio != null ? `<option value="">${esc(o.vacio)}</option>` : ''}${o.ops.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : `<input data-b="${ruta}" type="${o.tipo || 'text'}" value="${esc(v)}" ${o.dis ? 'disabled' : ''} placeholder="${esc(o.ph || '')}" ${o.tipo === 'number' ? 'min="0" inputmode="numeric"' : ''}>`}</label>`;
+const campo = (rot, ruta, v, o = {}) => `<label class="campo ${o.cl || ''}"><span>${rot}</span>${o.area ? `<textarea data-b="${ruta}" ${o.dis ? 'disabled' : ''} placeholder="${esc(o.ph || '')}">${esc(v)}</textarea>` : o.ops ? `<select data-b="${ruta}" ${o.dis ? 'disabled' : ''} ${o.rep ? 'data-rep="1"' : ''}>${o.vacio != null ? `<option value="">${esc(o.vacio)}</option>` : ''}${o.ops.map(x => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(ruta==='R.comision'?nombreComision(x):x)}</option>`).join('')}</select>` : `<input data-b="${ruta}" type="${o.tipo || 'text'}" value="${esc(v)}" ${o.dis ? 'disabled' : ''} placeholder="${esc(o.ph || '')}" ${o.tipo === 'number' ? 'min="0" inputmode="numeric"' : ''}>`}</label>`;
 function ponerRuta(obj, ruta, valor) { const p = ruta.split('.'); let o = obj; for (let i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = valor; }
 
 const trazos = {
@@ -500,7 +500,7 @@ function pintar() {
       <button class="btn" id="btn-sinc" data-a="sincronizar" title="Información sobre el guardado y la sincronización">${icono('archivo')}${CENTRAL?(acceso?'Conexión':'Modo local'):ocupado?'Sincronizando…':(S.cola.length+colaFT().length)?(S.cola.length+colaFT().length)+' pendientes':acceso?'Sincronizar':'Modo local'}</button></header>
     <nav class="nav" aria-label="Secciones">${PERFIL?marcaEquipo():marca}${ruta?lateralRuta(a):`<div class="enlaces">${[...vistas, ['ajustes','Ajustes']].map(([k, t]) => `<button data-a="ir" data-v="${k}" ${UI.vista === k ? 'aria-current="page"' : ''}>${icono(k)}${t}</button>`).join('')}</div><div class="paisaje-lateral" aria-hidden="true"></div>`}</nav>
     <main class="main"><div class="ancho">${ocupado?'<p role="status" class="aviso">'+(UI.consultando?'Consultando sin enviar pendientes…':'Confirmando entregas con el servidor…')+'</p>':''}${({ consulta:detalleComision, inicio: vInicio, ficha:vistaFT, registrar: vRegistrar, revisar: vRevisar, panel: vPanel, documentos: vDocumentos, ajustes: vAjustes }[UI.vista])(a)}</div></main></div>`;
-  document.querySelectorAll('.ft-cuerpo[data-solo-lectura="true"] :is([data-ft],[data-a="f-traer"],[data-a="f-agregar"],[data-a="f-quitar"])').forEach(el=>el.disabled=true);
+  document.querySelectorAll('.ft-cuerpo[data-solo-lectura="true"] :is([data-catalogo],[data-ft],[data-a="f-traer"],[data-a="f-agregar"],[data-a="f-quitar"])').forEach(el=>el.disabled=true);
   if ($('.ejes')) $('.ejes').scrollTop = desplazamiento;
   if($('.as-lista'))centrarAporte();
   if(ruta){refrescarAgrupacion();controlarCierreEjes()}

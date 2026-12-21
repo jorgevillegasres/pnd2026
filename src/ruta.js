@@ -16,7 +16,7 @@ function estadoEje(a,n){
 }
 function firmaEje(a,n){
  // Incluye las revisiones efectuadas desde la interfaz anterior.
- return JSON.stringify(vocesEje(a,n).map(x=>[x.id,x.revisado,x.tratamiento,x.principalId,x.complemento,x.propuesta,x.estrategia,x.sector,x.comision,x.meta,x.indicador,x.duda,x.justificacion,...camposGuia.map(k=>x[k])]));
+ return JSON.stringify(vocesEje(a,n).map(x=>[x.id,x.revisado,x.tratamiento,x.principalId,x.complemento,x.propuesta,x.estrategia,x.sector,x.comision,x.meta,x.indicador,x.duda,x.justificacion,...camposGuia.map(k=>x[k]),...(x.tituloBreve?[x.tituloBreve]:[])]));
 }
 function listoEje(a,n){
  const m=estadoEje(a,n),o=fichaDe(a).ejes[n-1];

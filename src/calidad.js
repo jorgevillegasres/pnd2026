@@ -30,7 +30,7 @@ function balanceCalidad(a){
  dudas:xs.filter(x=>tieneDuda(x)||(!soloVoz(x)&&x.origenMeta==='Por contrastar')),clasificar:xs.filter(x=>conforme(x,a)&&sinClasificar(x))};
 }
 function erroresCierre(a,nombre=S.usuario){
- const errores=problemas(a),c=balanceCalidad(a);
+ const errores=[...problemas(a),...problemasRegistro(a)],c=balanceCalidad(a);
  if(!noVacio(nombre))errores.push('Indique el nombre del asesor.');
  if(!noVacio(a.conclusiones))errores.push('Complete las conclusiones de la asamblea.');
  if(noVacio(a.nota))errores.push('Envíe o retire la solicitud general de aclaración.');
@@ -131,6 +131,7 @@ function rescateCierre(a){
 async function bajarPaquete(a){
  if(!finalReal(a)&&a.fase!=='cerrada')return;
  try{
+  const fallos=problemasRegistro(a);if(fallos.length){avisar(fallos[0],9000);return}
   const archivos=await Promise.all(Object.keys(formatos).map(async ext=>{
    const archivo=finalReal(a)?emitir(a)[ext]:generar(a,ext);
    return {nombre:nombreProducto(a,ext),bytes:new Uint8Array(await archivo.arrayBuffer())};

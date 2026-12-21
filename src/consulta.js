@@ -204,14 +204,12 @@ Object.assign(ACC,{
 });
 
 function lecturaRecibida(a,f){
- const campos=(o,defs)=>defs.map(([k,t])=>datoLectura(t,o[k])).join('');
+ const campos=(o,defs)=>defs.filter(([k])=>k!=='linea').map(([k,t])=>datoLectura(t,k==='ubicacion'?ubicacionCompleta(o):valorFicha(k,o[k]))).join('');
  const selector=(accion,lista,sel)=>`<div class="cu-indice">${lista.map((t,i)=>`<button class="btn chico" data-a="${accion}" data-i="${i}" aria-pressed="${i===sel}">${esc(t)}</button>`).join('')}</div>`;
  const fuentes=o=>origenesFT(a,o).map(x=>`<div class="cu-cita">${botonFuente(a,x)}<blockquote>${esc(x.dicho)}</blockquote>${datoLectura('Origen de la meta',x.origenMeta)}</div>`).join('');
  let contenido;
  if(FT.paso===0){
-  contenido=`<h2>Radiografía territorial</h2>${datoLectura('Municipios y comunidades',f.campos.representados)}
-   ${dimensiones.map(([k,t])=>datoLectura(t,f.campos[k])+datoLectura('Fuente y fecha',f.campos[k+'Fuente'])).join('')}
-   ${campos(f.campos,[['sectores','Presencia institucional'],['financia','Financiación'],['pendientes','Compromisos pendientes'],['instrumentos','Instrumentos propios']])}`;
+  contenido=`<h2>Radiografía territorial</h2>${datosAntes(f.campos).map(([t,v])=>datoLectura(t,v)).join('')}`;
  }else if(FT.paso===1){
   const o=f.ejes[FT.eje-1];
   contenido=`<div class="ft-ejes">${D.ejes.map(e=>`<button data-a="f-eje" data-n="${e.n}" aria-pressed="${e.n===FT.eje}">Eje ${e.n}</button>`).join('')}</div>
@@ -233,9 +231,9 @@ function lecturaRecibida(a,f){
  }
  return volverOrigen()+`<div class="ft"><div class="ft-identidad"><div><strong>${esc(a.espacio)} · Ficha v${esc(f.numero)} recibida</strong>
  <p>Cierre ${version(a)} · ${esc(fechaCorta(f.entrega))} · Solo lectura</p></div>
- <div class="fila"><button class="btn" data-a="f-word">${icono('bajar')}Ficha Word</button><button class="btn" data-a="f-imprimir">Imprimir</button></div></div>
+ <div class="fila"><button class="btn" data-a="f-word">${icono('bajar')}Ficha completa · Word</button><button class="btn" data-a="f-imprimir">Imprimir</button></div></div>
  ${contextoFT(a,f)}
- <div class="ft-pasos">${['Radiografía territorial','Lectura por eje','Apuestas estratégicas'].map((t,i)=>`<button data-a="f-paso" data-i="${i}" ${i===FT.paso?'aria-current="step"':''}><b>${i+1}</b>${t}</button>`).join('')}</div>
+ <div class="ft-pasos">${['Radiografía territorial','Lectura por eje','Apuestas estratégicas'].map((t,i)=>`<button data-a="f-paso" data-i="${i}" ${i===FT.paso?'aria-current="step"':''}><b>${i+1}</b>${t}</button>`).join('')}</div>${barraMomentos()}
  <section class="hoja cu-lectura">${contenido}</section>
  <p class="nota">Recibo de la ficha · ${esc(f.reciboFicha)}</p>
  ${S.rol===EXP?S.fichas?.[claveFT(a)]?'<button class="btn" data-a="reanudar-ft">Retomar borrador local</button>':'<button class="btn" data-a="f-editar">Preparar nueva versión</button>':''}</div>`;

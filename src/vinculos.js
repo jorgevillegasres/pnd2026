@@ -57,7 +57,7 @@ function cambiarTratamiento(a,x,t){
   $('[data-b="R.tratamiento"]').value=anterior;
   avisar('Reasigne primero los complementos de esta propuesta.');return;
  }
- const claves=[...camposGuia,...camposClasificacion,'propuesta','indicador','meta','origenMeta','principalId','principalCod','complemento','justificacion'];
+ const claves=['tituloBreve',...camposGuia,...camposClasificacion,'propuesta','indicador','meta','origenMeta','principalId','principalCod','complemento','justificacion'];
  const clave=tipo=>[a.id,x.id,tipo].join(':');
  S.borradoresAnalisis??={};
  S.borradoresAnalisis[clave(anterior)]=Object.fromEntries(claves.filter(k=>noVacio(x[k])).map(k=>[k,x[k]]));
