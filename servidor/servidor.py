@@ -96,14 +96,14 @@ def analisis_completo(x, guiada=False):
     datos = [texto(x.get(k)) for k in ("propuesta", "indicador", "meta")]
     if x.get("tratamiento") == "Solo testimonio":
         return not any(datos) and texto(x.get("justificacion"))
-    if guiada and any(x.get(k) == 'Por concertar' for k in ('indicador', 'meta', 'origenMeta')):
+    if any(x.get(k) == 'Por concertar' for k in ('indicador', 'meta', 'origenMeta')):
         # La regla la fija el servidor, nunca el archivo recibido.
         eje = next((p['e'] for p in DATOS['preguntas'] if p['c'] == x.get('preg')), None)
         opciones = [s['s'] for s in DATOS['catalogo'] if s['e'] == eje]
         opciones.append('No está en las Bases (propuesta nueva de las comunidades)')
         detalle = ('nivel forma unidad reglaConteo numerador denominador criterio fuenteIndicador '
                    'valorMeta valorPorcentaje logro plazo fundamento refAcuerdo lineaBase fechaBase fuenteBase')
-        return (DATOS.get('reglas', {}).get('metaEnTerritorio') is False and diferida(x)
+        return (guiada and DATOS.get('reglas', {}).get('metaEnTerritorio') is False and diferida(x)
                 and datos[0] and x.get('estrategia') in opciones
                 and not any(texto(x.get(k)) for k in detalle.split()))
     return (all(datos) and x.get('origenMeta') != 'Por contrastar' and
@@ -233,6 +233,18 @@ def guardar_ficha(db, q, perfil):
     exigir(all(texto(p.get("solicitud")) and p["ids"] and set(p["ids"]).issubset(origen)
                and p["analisis"] and set(p["analisis"]).issubset("1234567") for p in f["apuestas"]),
            "Revise las apuestas y sus códigos de origen.", 400)
+    # Una apuesta creada desde el eje conserva el grupo completo del cierre.
+    principales = {x["id"] for x in a["aportes"] if x.get("tratamiento") not in
+                   ("Solo testimonio", "Aporte complementario") and texto(x.get("propuesta"))}
+    for p in f["apuestas"]:
+        pid = p.get("origen")
+        if not pid:
+            continue
+        exigir(isinstance(pid, str) and pid in principales and origen[pid][1:] in p["analisis"]
+               and pid in p["ids"] and all(x["id"] in p["ids"] for x in a["aportes"]
+                                          if x.get("principalId") == pid),
+               "Revise la propuesta de origen y sus complementos.", 400)
+        principales.remove(pid)
     anterior = db.execute("SELECT recibo,numero FROM fichas WHERE espacio=? ORDER BY numero DESC LIMIT 1",
                           (codigo,)).fetchone() or ("",0)
     exigir(anterior[0] == f.get("base",""), "Ya existe otra versión de la ficha. Actualice la bandeja y compare.")
