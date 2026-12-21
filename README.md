@@ -1,10 +1,22 @@
-# Cuaderno 0.13 · Piloto de sincronización
+# Cuaderno 0.14 · Revisión por ejes
 
 Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HTML autónomos. El servidor ofrece la portada en /, las vistas en /tecnico, /asesor y /comision, las descargas en /descargar/tecnico, /descargar/asesor y /descargar/comision, el control de salud en /salud y la API en /v1.
 
 **Solo datos ficticios.** El código, las ilustraciones y el ejemplo son públicos. Las claves individuales protegen el intercambio con el servidor. Abrir un HTML y consultar los datos que ya guardó ese navegador no exige una clave. Use cuentas de sistema y perfiles de navegador separados. No publique ni adjunte copias, registros de campo o bases. Las fotografías, firmas y documentos de identidad quedan fuera del piloto.
 
-## Consultar el cierre en la versión 0.13
+## Piloto local de la rama `vista-experto-ejes`
+
+El piloto parte de la versión 0.13. Use una carpeta independiente y datos ficticios. Para probar el intercambio utilice un servidor aislado de la misma versión 0.14. No conecte estos archivos al servicio de la 0.13. El ensayo integrado del Chocó permanece en el equipo.
+
+1. Abra `dist/Equipos/Asesor.html` en Chrome o Edge. Pulse **Probar con el Chocó**, **Confirmar importación**, escriba su nombre de ensayo y pulse **Iniciar revisión**.
+2. En cada eje, lea las voces de la mesa y de la plenaria. En **Agrupar**, marque primero el aporte principal. Puede sumar intervenciones de otras preguntas del mismo eje o justificar un testimonio sin petición. Para retirar una intervención, despliegue su código. Revise qué agrega cada complemento.
+3. Ajuste la petición y elija la estrategia. Las sugerencias de los ejes 2 y 4 requieren confirmación. Las demás preguntas ofrecen el catálogo de su eje. Con **Sí, es prioridad** se crea una apuesta con los códigos vinculados. Revise los textos automáticos y los campos pendientes. Una edición manual de la ficha se conserva aunque cambie el grupo.
+4. En **Revisar la lectura** contraste el borrador con las fuentes y confirme cada eje. El texto tiene un máximo de 1.000 caracteres. Las fuentes íntegras quedan disponibles. Si modifica las propuestas revise de nuevo la lectura. **Guardar y pausar** permite retomar en el mismo perfil. **Herramientas** da acceso a la copia del equipo y a **Ajustes** para volver a la vista anterior.
+5. En **Cerrar la asamblea** compruebe totales, conclusiones y posiciones distintas. La radiografía y sus fuentes las diligencia el asesor. El cierre y la ficha tienen recibos separados. El cierre sin conexión queda en cola y se debe comprobar su recibo antes de usar los documentos finales. La ficha se envía por separado una vez confirmado el cierre.
+
+En `src/data.json`, `reglas.metaEnTerritorio` queda en `false` para este piloto, pendiente de la decisión de la Comisión Segunda. Permite dejar indicador, meta y origen juntos «Por concertar». Para una medición registrada se comprueban plazo, fundamento y fuente, además de la referencia si se declara un acuerdo. El servidor usa su propia configuración. Para exigir medición completa, cambie la regla a `true`, reconstruya los HTML y reinicie el servidor de prueba. Las comisiones temáticas quedan por confirmar.
+
+## Consultar el cierre
 
 En la bandeja del asesor, **Consultar cierre** abre la síntesis y las intervenciones en modo de lectura. **Ver ficha** muestra la edición recibida para ese cierre. Si está preparando otra, puede retomar su borrador. El ZIP contiene cuatro documentos de la asamblea. Descargue el Word de la ficha con su propia versión y recibo.
 
@@ -23,13 +35,13 @@ En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CH
 
    La carpeta de destino debe ser nueva y estar fuera del repositorio. El programa crea tres archivos individuales y un archivo reservado al administrador. Comparta con cada participante únicamente su clave por un canal privado. Reserve el archivo completo para el administrador. No lo pegue en chats, incidencias ni archivos del proyecto.
 3. En la primera aprobación, copie el contenido de `PND_ACCESOS.txt` en la variable secreta `PND_ACCESOS`. Render lo solicitará porque está declarada con `sync: false`. Para rotar claves en un servicio existente, actualice esa variable en el panel de Render. No incluya estos valores en Git. La aplicación usa el dominio de Render, sin dominio personalizado. Los cambios futuros requieren revisión manual.
-4. Una vez activo, abra /salud y compruebe la versión 0.13. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
+4. Una vez activo, abra /salud y compruebe la versión 0.14. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
 5. Para contrastar el Blueprint con la CLI de Render en Windows puede instalarla con `winget install render.cli`, iniciar sesión con `render login` y ejecutar `render blueprints validate render.yaml`. La validación no activa el servicio.
 
 ## Recorrido entre tres equipos
 
 - **Técnico.** Abra el HTML descargado antes de salir a campo. Cree una jornada de Chocó desde el listado normal con datos inventados. Registre municipio, fecha, técnico y dos intervenciones relacionadas en la misma pregunta. Prepare la entrega R1, descargue el JSON de entrega y sincronice el registro. El ensayo integrado del asesor queda excluido del envío.
-- **Asesor.** Reciba R1 del servidor o importe el archivo de entrega. Inicie la revisión y valide la primera propuesta. Vincule la segunda como complemento. Guarde, pause y compruebe que puede retomar. Complete la síntesis, confirme el cierre C1 e intente enviar sin conexión. En Comisión la jornada aún debe estar ausente.
+- **Asesor.** Reciba R1 del servidor o importe el archivo de entrega. Inicie la revisión y agrupe las dos intervenciones. Elija una estrategia y marque la prioridad. Guarde, pause y compruebe que puede retomar. Confirme la lectura de los siete ejes, incluidos los que no tuvieron intervenciones. Complete la síntesis y confirme el cierre sin conexión. En Comisión la jornada aún debe estar ausente.
 - **Reconexión.** Conecte el perfil del asesor en Ajustes. Espere la versión F1, compruebe el recibo y descargue el ZIP con Word, Excel, TXT y JSON. La ficha técnica se prepara y se envía por separado. La carga al repositorio de evidencias de Drive es manual.
 - **Comisión.** Pulse Actualizar ahora y coteje el mismo recibo. Debe aparecer una jornada, dos aportes, una propuesta y un complemento. El panel actualiza cada minuto mientras está visible y conectado. Para corregir, cree F2 desde el asesor. F1 debe seguir vigente hasta confirmar F2.
 - No combine esta prueba con otras jornadas de Chocó del mismo piloto. El servidor admite una secuencia de versiones por territorio. Conserve el JSON antes de mover el HTML o cambiar de navegador. La versión web y la descargada tienen almacenamientos distintos.
@@ -40,11 +52,13 @@ Con Python 3.10 o posterior y Chrome instalado, ejecute desde la raíz
 
 ```text
 python -m pip install -r requirements.txt -r requisitos-desarrollo.txt
-python herramientas/armar.py --pruebas
-python pruebas/prueba_web.py
+python -X utf8 herramientas/armar.py --pruebas
+python -X utf8 pruebas/prueba_flujo.py
+python -X utf8 pruebas/prueba_web.py
+python -X utf8 pruebas/prueba_ejes.py
 ```
 
-La prueba abre tres perfiles temporales, prepara la entrega ficticia con 52 intervenciones y comprueba la sincronización y la restauración en otra base. Solo usa un servidor de bucle local y elimina sus datos temporales al terminar. Para reproducir la portada manualmente defina PND_DIRECTORIO con una carpeta privada existente y PND_ACCESOS con el contenido del archivo reservado. Ejecute `python -m servidor.web` y abra http://127.0.0.1:8765. No utilice este puerto local como dirección de otros computadores.
+La prueba por ejes deja capturas en `pruebas/salida/ejes/`. Registra por separado las ediciones de campos, las selecciones de voces y los botones pulsados. La prueba web abre tres perfiles temporales, prepara la entrega ficticia con 52 intervenciones y comprueba la sincronización y la restauración en otra base. Solo usa un servidor de bucle local y elimina sus datos temporales al terminar. Para reproducir la portada manualmente defina PND_DIRECTORIO con una carpeta privada existente y PND_ACCESOS con el contenido del archivo reservado. Ejecute `python -m servidor.web` y abra http://127.0.0.1:8765. No utilice este puerto local como dirección de otros computadores.
 
 ## Respaldo y recuperación
 

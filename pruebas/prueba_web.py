@@ -32,7 +32,7 @@ def iniciar(directorio, port):
             raise RuntimeError("El servidor de prueba se detuvo.")
         try:
             with urlopen(p.direccion + '/salud', timeout=1) as r:
-                if json.load(r)['version'] == '0.13':
+                if json.load(r)['version'] == '0.14':
                     return proceso
         except OSError:
             time.sleep(.1)
@@ -156,6 +156,8 @@ def probar():
     assert com.locator('.cifra b').first.inner_text()=='0 de 1'
     assert not p.estado(com)['asambleas']
     pg=abrir('Asesor')
+    p.ir(pg,'ajustes')
+    pg.click('[data-modo=anterior]')
     def click(op):p.accion(pg,op)
     def paso(n):pg.click('.as-ruta [data-n="'+str(n)+'"]')
     def fill(k,v):p.llenar(pg,'R.'+k,v)

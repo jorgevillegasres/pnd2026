@@ -1,0 +1,230 @@
+"""Prueba reproducible de la rama por ejes. Solo servidor temporal y datos ficticios."""
+import io
+import json
+import socket
+import tempfile
+import uuid
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from playwright.sync_api import sync_playwright
+from openpyxl import load_workbook
+import prueba_flujo as p
+import prueba_web as web
+from servidor.servidor import originales, revision_completa, DATOS
+
+salida=p.R/'pruebas'/'salida'/'ejes'
+salida.mkdir(parents=True,exist_ok=True)
+def foto(pg,n):
+    pg.add_style_tag(content='#aviso-flotante{visibility:hidden!important}')
+    pg.evaluate('window.scrollTo(0,0)')
+    pg.wait_for_timeout(100)
+    ancho=pg.viewport_size['width']
+    for w in (1280,1366):
+        pg.set_viewport_size(dict(width=w,height=720 if w==1280 else 768))
+        assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'),(n,w)
+        assert pg.evaluate('''[...document.querySelectorAll('textarea, input, select')].every(e=>{
+          const r=e.getBoundingClientRect();
+          return !r.width || (r.left>=0 && r.right<=innerWidth);
+        })'''),(n,w)
+        assert pg.evaluate('''!document.querySelector('.ruta-lineas') ||
+          document.querySelector('.ruta-lineas').getBoundingClientRect().bottom<=innerHeight'''),(n,w)
+    pg.set_viewport_size(dict(width=ancho,height=720 if ancho==1280 else 768))
+    pg.screenshot(path=salida/(n+'.png'),animations='disabled')
+
+def marcar(pg,cod):
+    pg.locator('label').filter(has=pg.locator('[data-marcar]')).filter(has_text=cod).locator('input').check()
+
+def paso(pg,n):
+    pg.click(f'.eje-pasos [data-paso="{n}"]')
+
+def principio(pg):
+    p.llenar(pg,'S.usuario','Asesor de prueba')
+    p.accion(pg,'recibir')
+    pg.wait_for_selector('#ruta-indice')
+
+def piloto_local():
+    pg=p.browser.new_page(offline=True)
+    pg.on('pageerror',lambda e:p.errores.append(str(e)))
+    pg.set_default_timeout(5000)
+    pg.goto((p.R/'dist/Equipos/Asesor.html').as_uri())
+    p.accion(pg,'eq-choco')
+    p.accion(pg,'confirmar-pase')
+    principio(pg)
+    for w,h in [(1280,720),(1366,768)]:
+        pg.set_viewport_size(dict(width=w,height=h))
+        assert pg.evaluate("document.querySelector('.ruta-lineas').getBoundingClientRect().bottom<=innerHeight")
+        assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        foto(pg,'01-Leer-'+str(w))
+    paso(pg,2)
+    for i,(x,y) in enumerate([('P1.1-01','P1.1-02'),('P1.3-01','P1.F-01')]):
+        marcar(pg,x)
+        marcar(pg,y)
+        p.accion(pg,'eje-crear')
+        pg.select_option('[data-ej=estrategia]',index=1)
+        voces={v['cod']:v for v in p.actual(pg)['aportes']}
+        assert voces['CHO-'+y]['principalCod']=='CHO-'+x
+        assert voces['CHO-'+y]['principalId']==voces['CHO-'+x]['id']
+        assert voces['CHO-'+y]['revisado']
+        if not i:foto(pg,'02-Agrupar')
+    p.accion(pg,'eje-medir')
+    pg.select_option('[data-ej=nivel]',label='Producto')
+    for k,v in dict(indicador='Mesas instaladas',fuenteIndicador='Actas de reunión',
+                    unidad='mesas',reglaConteo='Una por municipio',valorMeta='5',
+                    plazo='en 2028',fundamento='Cobertura propuesta en la plenaria').items():
+        pg.fill(f'[data-ej={k}]',v)
+    pg.select_option('[data-ej=origenMeta]',label='Acuerdo de la comunidad')
+    assert 'referencia del acuerdo' in pg.inner_text('#eje-estado')
+    pg.fill('[data-ej=refAcuerdo]','Acta de prueba, punto 3')
+    assert 'Completa' in pg.inner_text('#eje-estado')
+    assert pg.locator('#eje-siguiente').is_disabled()
+    pg.reload()
+    p.accion(pg,'abrir')
+    assert pg.locator('[data-marcar]').count()==1
+    pg.check('[data-marcar]')
+    pg.locator('summary').filter(has_text='Solo testimonio').click()
+    p.accion(pg,'eje-voz')
+    paso(pg,3)
+    assert 'Testimonio' in pg.inner_text('body') or pg.locator('[data-lectura=texto]').count()
+    pg.fill('[data-lectura=texto]','Lectura local guardada sin conexión')
+    pg.reload()
+    p.accion(pg,'abrir')
+    assert pg.input_value('[data-lectura=texto]')=='Lectura local guardada sin conexión'
+    assert not p.estado(pg)['cola']
+    pg.close()
+    print('HTML local, dos tamaños, agrupación entre preguntas, testimonio y recarga OK')
+
+def prueba_integral():
+    base=json.loads((p.R/'src/ensayo-choco.json').read_bytes())['asamblea']
+    matriz=json.loads((p.R/'pruebas/analisis_ficticio.json').read_bytes())
+    base.update(ensayo=False,id=str(uuid.uuid4()),fase='registro',estado='borrador',r=0,evento='',origenR='',espacio='Chocó')
+    tec=web.abrir('Tecnico')
+    p.abrir(tec,json.dumps(dict(tipo='asamblea',v=2,asamblea=base)).encode())
+    p.ir(tec,'revisar')
+    p.accion(tec,'entregar')
+    web.conectar(tec,p.TECNICO)
+    p.ir(tec,'revisar')
+    p.accion(tec,'enviar')
+    web.esperar(tec)
+    a=web.abrir('Asesor')
+    a.set_viewport_size(dict(width=1366,height=768))
+    web.conectar(a,p.EXPERTO)
+    p.accion(a,'abrir')
+    principio(a)
+    a.context.set_offline(True)
+    def click(op):p.accion(a,op)
+    # Contar cambios de contenido en los controles, por separado de marcar o navegar.
+    a.evaluate("""() => {
+        window.ediciones=0;window.marcas=0;window.pulsaciones=0;
+        document.addEventListener('change',e=>{
+            if(e.target.matches('[data-marcar]'))window.marcas++;
+            else if(e.target.matches('[data-ej],[data-lectura],[data-ft],[data-b]'))window.ediciones++;
+        });
+        document.addEventListener('click',e=>{if(e.target.closest('button'))window.pulsaciones++});
+    }""")
+    complementos=['CHO-P3.4-02','CHO-P4.2-02','CHO-P6.1-02']
+    for n in range(1,8):
+        paso(a,2)
+        for x in base['aportes']:
+            cod=x['cod']
+            if not x['preg'].startswith('P'+str(n)+'.') or cod in complementos:continue
+            marcar(a,cod)
+            if cod[:-1]+'2' in complementos:marcar(a,cod[:-1]+'2')
+            click('eje-crear')
+            a.fill('[data-ej=propuesta]',matriz[cod]['propuesta'])
+            a.select_option('[data-ej=estrategia]',label=matriz[cod]['estrategia'])
+            if cod in ['CHO-P1.1-01','CHO-P4.2-01','CHO-P7.4-01']:
+                a.click('[data-a=eje-prioridad][data-si="1"]')
+                if n==1:
+                    a.click('[data-a=eje-prioridad][data-si="0"]')
+                    a.click('[data-a=eje-prioridad][data-si="1"]')
+                    assert a.evaluate('fichaDe(A()).apuestas.length')==1
+                    a.click('[data-a=ruta-ir][data-n="9"]')
+                    a.click('[data-a=f-paso][data-i="2"]')
+                    a.fill('[data-ft=solicitud]','Solicitud revisada por el asesor de prueba')
+                    a.click('[data-a=ruta-ir][data-n="1"]')
+                    a.fill('[data-ej=propuesta]',matriz[cod]['propuesta']+' Con las autoridades locales.')
+                    assert a.evaluate('fichaDe(A()).apuestas[0].solicitud')=='Solicitud revisada por el asesor de prueba'
+        assert a.is_enabled('#eje-siguiente'),a.inner_text('#eje-pendientes')
+        paso(a,3)
+        assert 0<len(a.input_value('[data-lectura=texto]'))<=1000
+        if n==4:foto(a,'03-Lectura-del-eje')
+        click('eje-listo')
+        print('Eje',n,'confirmado')
+    foto(a,'04-Cierre')
+    assert a.evaluate('fichaDe(A()).apuestas.map(p=>p.n)')==[1,2,3]
+    assert a.evaluate('''() => {
+        const f=structuredClone(fichaDe(A()));
+        f.apuestas[1].ids.pop();
+        return revisarFT(A(),f).some(e=>e.includes('intervenciones vinculadas'));
+    }''')
+    assert a.evaluate('fichaDe(A()).ejes.every(e=>e.demanda&&e.ids.length)')
+    a.click('[data-a=ruta-ficha][data-i="0"]')
+    for k in ['contexto','activos','oferta','compromisos']:
+        a.fill(f'[data-ft="{k}"]','Descripción de ensayo para '+k)
+        a.fill(f'[data-ft="{k}Fuente"]','Relatoría ficticia del 19 de diciembre')
+    a.fill('[data-ft=representados]','Quibdó · piloto ficticio')
+    a.select_option('[data-ft=pendientes]',label='Por verificar')
+    assert not a.evaluate('revisarFT(A(),fichaDe(A()))'),a.evaluate('revisarFT(A(),fichaDe(A()))')
+    a.click('[data-a=ruta-ir][data-n="8"]')
+    click('ruta-cerrar')
+    click('ruta-confirmar')
+    web.esperar(a)
+    entradas,marcas,pulsaciones=a.evaluate('[ediciones,marcas,pulsaciones]')
+    print('Campos editados, selección de voces y botones',entradas+1,marcas,pulsaciones)
+    assert entradas+1<150 and marcas==52
+    c=p.actual(a)
+    assert c['fase']=='cerrada' and len(p.estado(a)['cola'])==1
+    assert originales(c)==originales(base) and revision_completa(c)
+    previa=DATOS['reglas']['metaEnTerritorio']
+    DATOS['reglas']['metaEnTerritorio']=True
+    try: assert not revision_completa(c)
+    finally:DATOS['reglas']['metaEnTerritorio']=previa
+    a.context.set_offline(False)
+    web.conectar(a,p.EXPERTO)
+    f=p.actual(a)
+    assert f['fase']=='final' and originales(f)==originales(base) and not p.estado(a)['cola']
+    p.ir(a,'ficha')
+    a.click('[data-a=f-paso][data-i="2"]')
+    a.once('dialog',lambda d:d.accept())
+    click('f-enviar')
+    web.esperar(a)
+    assert not a.evaluate('ultimoError'),a.evaluate('ultimoError')
+    a.wait_for_selector('.cu-lectura')
+    foto(a,'05-Ficha-recibida')
+    com=web.abrir('Comision')
+    web.conectar(com,p.COMISION)
+    assert com.locator('.cifra b').all_inner_texts()==['1 de 1','52','49','3']
+    assert p.actual(com)['recibo']==f['recibo']
+    ficha=p.estado(com)['fichasRecibidas'][0]['ficha']
+    assert len(ficha['apuestas'])==3 and all(v['origen'] in v['ids'] for v in ficha['apuestas'])
+    assert ficha['apuestas'][0]['solicitud']=='Solicitud revisada por el asesor de prueba'
+    p.accion(com,'abrir')
+    com.fill('#eq-comunidad','CHO-P4.2-02')
+    assert com.locator('.cu-fila [data-a=ir-ficha]').count()==1
+    with zipfile.ZipFile(io.BytesIO(p.bajar(com,'matriz')[1])) as z:assert z.testzip() is None
+    ws=load_workbook(io.BytesIO(p.bajar(com,'matriz')[1]))['Matriz']
+    assert ws.max_row==53 and ws.max_column==24
+    assert sum(row[19]=='Por concertar' for row in list(ws.values)[1:])==49
+    for accion in ['relatoria','word-vigente']:
+        with zipfile.ZipFile(io.BytesIO(p.bajar(com,accion)[1])) as z:
+            txt=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
+        assert 'CHO-P4.2-02' in txt and 'Por concertar' in txt
+    assert not p.errores,p.errores
+    print('Originales, modo estricto, cola, ficha recibida, Comisión, Word y matriz OK')
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
+        with socket.socket() as sk:
+            sk.bind(('127.0.0.1',0))
+            port=sk.getsockname()[1]
+        p.direccion='http://127.0.0.1:'+str(port)
+        p.browser=pw.chromium.launch(channel='chrome')
+        server=web.iniciar(Path(d),port)
+        try:
+            piloto_local()
+            prueba_integral()
+        finally:
+            server.terminate()
+            server.wait()
+            p.browser.close()
