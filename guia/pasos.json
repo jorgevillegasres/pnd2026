@@ -6,9 +6,9 @@
     "descripcion": "Abra la jornada del Chocó, pruebe el guardado sin conexión y entregue los 52 aportes al asesor.",
     "pasos": [
       [
-        "Copie su carpeta al computador",
-        "Confirme con el asesor el número de equipo. En la USB, abra **Equipo-XX** y copie **Tecnico-Equipo-XX** a Documentos. Sustituya XX por su número, del 01 al 05.",
-        "Expulse la USB. Abra **Tecnico-Equipo-XX.html** desde Documentos en Chrome o Edge, en una ventana normal. Compruebe el número en la pantalla."
+        "Descargue y extraiga el aplicativo",
+        "Confirme el número con su pareja. En la guía, elija **Técnico** y su equipo. Pulse **Descargar aplicativo**. En Descargas, haga clic derecho en el ZIP y seleccione **Extraer todo**. Guarde la carpeta en Documentos.",
+        "Abra **Tecnico-Equipo-XX.html** desde la carpeta extraída en Chrome o Edge, en una ventana normal. Verifique el equipo. Si ya tiene una jornada en curso, continúe en el archivo original."
       ],
       [
         "Cargue el ejercicio del Chocó",
@@ -45,9 +45,9 @@
     "descripcion": "Reciba los aportes del técnico, revise los siete ejes y confirme el cierre y la ficha con la Comisión.",
     "pasos": [
       [
-        "Copie su carpeta al computador",
-        "Confirme el número de equipo con el técnico. En la USB, abra **Equipo-XX** y copie **Asesor-Equipo-XX** a Documentos. Sustituya XX por su número, del 01 al 05.",
-        "Expulse la USB. Abra **Asesor-Equipo-XX.html** desde Documentos en Chrome o Edge, en una ventana normal. Compruebe el número en la pantalla."
+        "Descargue y extraiga el aplicativo",
+        "Confirme el número con su pareja. En la guía, elija **Asesor** y su equipo. Pulse **Descargar aplicativo**. En Descargas, haga clic derecho en el ZIP y seleccione **Extraer todo**. Guarde la carpeta en Documentos.",
+        "Abra **Asesor-Equipo-XX.html** desde la carpeta extraída en Chrome o Edge, en una ventana normal. Verifique el equipo. Si ya tiene una jornada en curso, continúe en el archivo original."
       ],
       [
         "Reciba la entrega por una sola vía",

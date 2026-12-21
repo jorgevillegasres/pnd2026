@@ -24,7 +24,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;strok
 .atajos button{color:var(--hoja);border:1px solid #83a397;padding:9px 14px}
 .atajos button:hover{background:#235646}
 .hero{background:var(--papel);border-bottom:1px solid var(--linea);position:relative;overflow:hidden}
-.hero .wrap{padding:46px 0 48px}
+.hero .wrap{padding:32px 0 34px}
 .foto{position:absolute;inset:0 0 0 50%;overflow:hidden;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%,.7% 96%,.35% 92%,1% 89%,.6% 85%,1.4% 80%,1% 76%,1.9% 71%,1.55% 67%,2.2% 63%,1.7% 58%,2.6% 55%,2% 50%,2.9% 45%,2.5% 42%,3.1% 38%,2.6% 32%,3.4% 28%,3% 25%,3.6% 19%,3.1% 16%,4.2% 11%,3.7% 7%,4.6% 4%)}
 .foto img{width:100%;height:100%;object-fit:cover;object-position:46% 47%}
 .foto span{position:absolute;right:max(5vw,(100vw - 1136px)/2);bottom:24px;background:var(--maiz);color:var(--pino);padding:6px 14px;font-size:14px;font-weight:750;transform:rotate(-2deg);box-shadow:1px 3px #183c3377}
@@ -33,7 +33,19 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;strok
 h1,h2{font-family:Georgia,serif;color:var(--pino);line-height:1.12}
 h1{font-size:clamp(42px,5.1vw,73px);letter-spacing:-.049em;margin:12px 0 14px}
 .intro p{font-size:19px;max-width:425px;line-height:1.46}
-.perfiles{display:flex;gap:10px;margin-top:25px}
+.perfiles{display:flex;gap:10px;margin:18px 0 16px;max-width:490px}
+.perfiles button{flex:1}
+.perfiles button,#equipo,#paquete{height:49px}
+#distribucion{max-width:490px}
+#distribucion label{display:block;font-weight:650;font-size:16px;margin-bottom:6px}
+.selector{display:grid;grid-template-columns: minmax(140px,2fr) 3fr;gap:10px}
+#equipo{width:100%;padding:0 10px;border-radius:8px;background:var(--hoja);border:1.5px solid #799387;color:var(--pino);font:inherit;cursor:pointer}
+#equipo:focus-visible{outline:3px solid #b95b00;outline-offset:3px}
+#paquete{font-size:16px;line-height:1.2;text-align:center;padding:8px}
+#paquete[aria-disabled=true]{background:#e4e3d9;color:#525f57;cursor:not-allowed}
+#resumen{display:block;font-size:14px;color:#395449;line-height:1.4;margin-top:10px;overflow-wrap:anywhere}
+#inicio-descarga{display:block;font-size:15px;margin-top:8px}
+#inicio-descarga:empty{display:none}
 .perfiles button{min-width:158px;background:var(--hoja);border:1.5px solid #91a79b}
 .perfiles button:hover{border-color:var(--pino);background:#e8efe8}
 .perfiles [aria-pressed=true],.perfiles [aria-pressed=true]:hover{background:var(--pino);border-color:var(--pino);color:white}
@@ -67,10 +79,14 @@ aside{position:sticky;top:18px}
 footer{background:var(--pino);color:var(--hoja);font-size:14px}
 footer a{color:var(--maiz)}[hidden]{display:none!important}
 @media(max-width:900px){.ruta{gap:4%}.intro{width:49%}.perfiles button{min-width:0;flex:1}.descarga{padding:21px}.atajos{gap:12px}.marca small{display:none}.intro p{font-size:17px}}
+@media(min-width:741px) and (max-width:1000px){.selector{grid-template-columns:1fr}#resumen{min-height:40px}}
 @media(max-width:740px){
 body{font-size:16px}.wrap{width:90%}.marca{font-size:22px;gap:7px}.marca svg{width:31px;height:31px}header .wrap{min-height:62px;gap:6px}.atajos{font-size:14px;gap:8px}.atajos button{padding:8px}.atajos button span,.atajos a svg{display:none}
 .hero .wrap{padding:22px 0 24px}.foto{position:relative;inset:auto;clip-path:none;height:clamp(122px,38vw,218px)}.foto span{font-size:12px;bottom:10px}
-.intro{width:100%}.intro p{max-width:none;font-size:16px}.etiqueta{font-size:11px}h1{font-size:clamp(37px,10.7vw,55px);margin:6px 0 8px}
+.intro{width:100%}.perfiles,#distribucion{max-width:none}
+.selector{grid-template-columns:1fr}
+#equipo,#paquete{height:46px}
+#resumen{font-size:14px}.intro p{max-width:none;font-size:16px}.etiqueta{font-size:11px}h1{font-size:clamp(37px,10.7vw,55px);margin:6px 0 8px}
 .perfiles{margin-top:15px}.perfiles button{padding:10px 6px;gap:6px}
 .ruta{display:flex;flex-direction:column;gap:25px;padding:20px 0 36px}
 .ruta>section{display:contents}aside{position:static;width:100%;display:contents}.descarga{order:-1;width:100%;padding:0;background:none}.descarga p,.descarga small{display:none}
@@ -91,10 +107,20 @@ summary{font-size:17px;gap:10px}.num{width:29px;height:29px}.cuerpo{padding:0 0 
 <div class="hero"><div class="foto"><img id="foto" alt=""><span>Chocó · 52 aportes</span></div>
 <div class="wrap"><div class="intro"><div class="etiqueta">Asambleas territoriales</div>
 <h1>Guía de campo</h1>
-<p>Elija su perfil para consultar los pasos del piloto y descargar su guía.</p>
+<p>Elija su perfil y el equipo asignado para descargar el aplicativo en su computador.</p>
 <div class="perfiles" role="group" aria-label="Elija su perfil">
 <button data-rol="tecnico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5H4v16h16v-9M8 16l1-4L19 2l3 3-10 10zM16 5l3 3"/></svg>Técnico</button>
-<button data-rol="asesor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/><path d="m8.5 13 2.5 2.5 5-5"/></svg>Asesor</button></div></div></div></div>
+<button data-rol="asesor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/><path d="m8.5 13 2.5 2.5 5-5"/></svg>Asesor</button></div>
+<div id="distribucion">
+<label for="equipo">Equipo asignado</label>
+<div class="selector">
+<select id="equipo" aria-describedby="resumen" autocomplete="off"><option value="">Elija su equipo</option></select>
+<a class="accion" id="paquete" aria-disabled="true" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/></svg>Descargar aplicativo</a>
+</div>
+<small id="resumen" aria-live="polite"></small>
+<span id="inicio-descarga" role="status"></span>
+</div>
+</div></div></div>
 <div class="ruta wrap">
 <section aria-labelledby="titulo"><div class="texto" aria-live="polite"><h2 id="titulo"></h2><p id="descripcion"></p></div>
 <div id="pasos" class="details"></div>
@@ -104,17 +130,55 @@ summary{font-size:17px;gap:10px}.num{width:29px;height:29px}.cuerpo{padding:0 0 
 <div class="nota"><b>Recuerde</b><p id="aviso"></p></div></aside>
 </div>
 <section id="ayuda"><div class="wrap"><h2>Preguntas frecuentes</h2><div class="details">
-<details><summary>¿Puedo trabajar sin internet?</summary><div class="cuerpo">Sí. Copie primero la carpeta de la USB a Documentos. Abra siempre el mismo archivo HTML en el mismo perfil del navegador. El registro, la entrega por JSON y la revisión funcionan sin red. Para sincronizar y recibir constancias necesita internet y su clave.</div></details>
+<details><summary>¿Qué incluye la descarga del aplicativo?</summary><div class="cuerpo">El ZIP incluye el aplicativo HTML para su perfil y equipo y una guía en PDF. El técnico también recibe el ejercicio inicial de 52 aportes del Chocó. El asesor debe recibir la entrega del técnico. La dirección del servidor ya está configurada. Coordinación le entregará su clave de forma privada para sincronizar.</div></details>
+<details><summary>¿Puedo trabajar sin internet?</summary><div class="cuerpo">Sí. Descargue el ZIP con internet y use <b>Extraer todo</b> en Documentos. Si ya recibió la carpeta por USB, puede seguir usándola. Abra siempre el mismo archivo HTML en el mismo perfil del navegador. El registro, la entrega por JSON y la revisión funcionan sin red. Para sincronizar y recibir constancias necesita internet y su clave.</div></details>
 <details><summary>¿Qué pasa si ya empecé en la web?</summary><div class="cuerpo">La web y el archivo local guardan copias independientes. Continúe donde empezó. Antes de cambiar de computador o de carpeta, descargue un respaldo privado. No borre los datos del navegador.</div></details>
 <details><summary>¿Qué hago si mi equipo o la versión no coincide?</summary><div class="cuerpo">Detenga la importación. Confirme con su pareja el número de equipo, el territorio y la versión. El asesor recibe el archivo terminado en <b>_Entrega.json</b>. El archivo <b>_Inicial.json</b> es solo para el técnico. Si falta una clave, solicítela a coordinación.</div></details>
 <details><summary>¿Por qué todavía no aparece la ficha en la Comisión?</summary><div class="cuerpo">R1 es la entrega del técnico y C1 es un cierre local. Con internet, el asesor debe sincronizar hasta ver F1 y luego enviar la ficha. Si la Comisión ya tiene F1, comprueben el recibo de la ficha v1 y pulsen <b>Actualizar ahora</b> en el panel.</div></details>
-<details><summary>¿Cómo guardo esta guía y reporto una dificultad?</summary><div class="cuerpo">El botón de la barra superior guarda ambos recorridos en un HTML autónomo. El botón amarillo descarga el PDF de su perfil. Si encuentra una dificultad, conserve su copia e informe equipo, perfil, paso y mensaje a coordinación. Use datos ficticios y mantenga su clave en privado.</div></details>
+<details><summary>¿Cómo guardo esta guía y reporto una dificultad?</summary><div class="cuerpo">El botón de la barra superior guarda ambos recorridos en un HTML autónomo. Use «Descargar PDF» para obtener solo la guía de su perfil. Si encuentra una dificultad, conserve su copia e informe equipo, perfil, paso y mensaje a coordinación. Use datos ficticios y mantenga su clave en privado.</div></details>
 </div></div></section>
 </main>
 <footer><div class="wrap"><span>Comisión Segunda · ENCP &nbsp; / &nbsp; Cuaderno 1.0</span><a href="#top">Volver arriba ↑</a></div></footer>
 <script>
 const guias={{datos}};
+const distribucion={{descargas}};
 const el=id=>document.getElementById(id);
+const selector=el('equipo');
+for(const n of distribucion.equipos)selector.add(new Option('Equipo '+n,n));
+function actualizarDescarga(){
+ const rol=document.documentElement.dataset.perfil;
+ const n=selector.value;
+ const a=el('paquete');
+ const nombre=guias[rol].nombre;
+ const lista=distribucion.equipos.includes(n);
+ const disponible=lista&&navigator.onLine;
+ el('inicio-descarga').textContent='';
+ a.setAttribute('aria-disabled',String(!disponible));
+ a.removeAttribute('href');
+ a.removeAttribute('download');
+ a.setAttribute('aria-label','Descargar aplicativo de '+nombre+(lista?' del equipo '+n:''));
+ if(disponible){
+  a.href=distribucion.origen+'/piloto-equipo-'+n+'/descargar/'+rol+'.zip';
+  a.download=rol[0].toUpperCase()+rol.slice(1)+'-Equipo-'+n+'.zip';
+ }
+ el('resumen').textContent=!distribucion.equipos.length?'No hay equipos disponibles. Consulte con coordinación.':
+  !navigator.onLine?'Conéctese a internet para descargar el aplicativo. Puede seguir leyendo la guía.':
+  !lista?'Confirme el número con su pareja. Ambos deben elegir el mismo equipo.':
+  nombre+' · Equipo '+n+' · ZIP con aplicativo y guía PDF'+(rol==='tecnico'?' y el ejercicio inicial del Chocó.':'. Reciba el registro del técnico.');
+}
+el('paquete').onclick=()=>{
+ el('inicio-descarga').textContent='En Descargas, busque '+el('paquete').download+' y elija «Extraer todo» antes de abrir el HTML.';
+};
+for(const evento of ['online','offline','pageshow'])window.addEventListener(evento,actualizarDescarga);
+selector.onchange=()=>{
+ actualizarDescarga();
+ mostrarNumero();
+};
+function mostrarNumero(){
+ for(const b of el('pasos').querySelectorAll('[data-archivo]')){
+  b.textContent=b.dataset.archivo.replaceAll('XX',selector.value||'XX');
+ }
+}
 function perfil(rol){
  const g=guias[rol];
  document.documentElement.dataset.perfil=rol;
@@ -136,13 +200,15 @@ function perfil(rol){
   parrafos.forEach(texto=>{
    const p=document.createElement('p');
    texto.split('**').forEach((t,j)=>{
-    if(j%2){const b=document.createElement('b');b.textContent=t;p.append(b)}
+    if(j%2){const b=document.createElement('b');b.textContent=t;if(t.includes('XX'))b.dataset.archivo=t;p.append(b)}
     else p.append(t);
    });
    cuerpo.append(p);
   });
   d.append(cuerpo);el('pasos').append(d);
  });
+ mostrarNumero();
+ actualizarDescarga();
 }
 function inicio(){
  const rol=location.hash.slice(1);
@@ -150,13 +216,17 @@ function inicio(){
 }
 document.querySelectorAll('[data-rol]').forEach(b=>b.onclick=()=>{
  if(b.getAttribute('aria-pressed')==='true')return;
+ perfil(b.dataset.rol);
  location.hash=b.dataset.rol;
 });
-window.addEventListener('hashchange',()=>{if(['#tecnico','#asesor'].includes(location.hash))inicio()});
+window.addEventListener('hashchange',()=>{if(['#tecnico','#asesor'].includes(location.hash)&&location.hash.slice(1)!==document.documentElement.dataset.perfil)inicio()});
 el('guardar').onclick=()=>{
  const copia=document.documentElement.cloneNode(true);
  copia.querySelector('#foto').removeAttribute('src');
  copia.querySelector('#pdf').removeAttribute('href');
+ copia.querySelector('#equipo').length=1;
+ copia.querySelector('#paquete').removeAttribute('href');
+ copia.querySelector('#inicio-descarga').textContent='';
  const url=URL.createObjectURL(new Blob(['<!doctype html>',copia.outerHTML],{type:'text/html;charset=utf-8'}));
  const link=document.createElement('a');link.href=url;
  link.download='Cuaderno-Guia-de-campo.html';document.body.append(link);link.click();link.remove();

@@ -6,12 +6,13 @@ import os
 import re
 import sqlite3
 from contextlib import closing
+from functools import lru_cache
 from html import escape
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .guia import construir
+from .guia import construir, paquete
 from .servidor import COMISION, EXPERTO, TECNICO, BASE, Rechazo, exigir, inicializar, procesar, serie
 
 EQUIPOS = ("Tecnico", "Asesor", "Comision")
@@ -73,7 +74,7 @@ def aplicacion(directorio, perfiles, origen, parejas=None):
     for ruta, grupo in perfiles_practica(parejas or {}, perfiles):
         practicas[ruta] = crear_app(directorio, grupo, origen, ruta)
 
-    guia = construir()
+    guia = construir(equipos=[n for n in (parejas or {}) if n.isdigit()], origen=origen)
     cabeceras = SEGURIDAD + [("Content-Type", "text/html; charset=utf-8"),
                              ("Content-Length", str(len(guia))),
                              ("Content-Security-Policy", politica(guia))]
@@ -138,6 +139,13 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
     politicas = {k: politica(p) for k, p in paginas.items()}
     imagen = (BASE / "src/vinetas/ribera.jpg").read_bytes()
 
+    numero = practica.removeprefix("equipo-")
+    paquetes = {f"/descargar/{rol}.zip": rol for rol in ("tecnico", "asesor")} if equipo and numero.isdigit() else {}
+
+    @lru_cache(maxsize=2)
+    def descargar_paquete(rol):
+        return paquete(numero, rol, descargas["/descargar/" + rol][1])
+
     def atender(env, inicio):
         camino, metodo = env["PATH_INFO"], env["REQUEST_METHOD"]
         cab = SEGURIDAD.copy()
@@ -178,6 +186,10 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
             if camino in paginas:
                 cab.append(("Content-Security-Policy", politicas[camino]))
                 return devolver(200, paginas[camino], "text/html; charset=utf-8")
+            if camino in paquetes:
+                nombre, contenido = descargar_paquete(paquetes[camino])
+                cab.append(("Content-Disposition", f'attachment; filename="{nombre}"'))
+                return devolver(200, contenido, "application/zip")
             if camino in descargas:
                 nombre, contenido = descargas[camino]
                 cab.append(("Content-Disposition", f'attachment; filename="{nombre}.html"'))
