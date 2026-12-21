@@ -49,6 +49,12 @@ function expedienteFicha(a,f){
   const codigo=codApuesta(a,p.n),ids=p.ids||[],x=porId.get(p.origen);
   if(numeros.has(p.n)||new Set(ids).size!==ids.length||ids.some(id=>!porId.has(id)))
    errores.push(codigo+' · Revise los códigos de origen.');
+  const medidas=p.medidas||[];
+  if(!Array.isArray(medidas)||medidas.some(m=>!ids.includes(m?.id)||typeof m.texto!=='string'||!noVacio(m.texto)||m.texto.length>220)
+     ||new Set(medidas.map(m=>m.id)).size!==medidas.length)
+   errores.push(codigo+' · Revise las medidas y sus fuentes vinculadas.');
+  if(!f.evento&&ids.some(id=>!p.analisis?.includes(String(PREG(porId.get(id)?.preg)?.e))))
+   errores.push(codigo+' · Verifique el eje de cada intervención vinculada.');
   numeros.add(p.n);
   if(p.revisarFuentes?.length)errores.push(codigo+' · Confirme el cambio de fuentes.');
   if(p.origen){

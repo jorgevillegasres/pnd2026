@@ -32,7 +32,7 @@ def iniciar(directorio, port):
             raise RuntimeError("El servidor de prueba se detuvo.")
         try:
             with urlopen(p.direccion + '/salud', timeout=1) as r:
-                if json.load(r)['version'] == '0.16.1':
+                if json.load(r)['version'] == '1.0.0':
                     return proceso
         except OSError:
             time.sleep(.1)
@@ -277,11 +277,25 @@ def probar():
      print(z.namelist())
      def archivo(ext):return z.read(next(k for k in z.namelist() if k.endswith(ext)))
      with zipfile.ZipFile(io.BytesIO(archivo('.docx'))) as doc:
-        word=''.join(ET.fromstring(doc.read('word/document.xml')).itertext())
+        raiz=ET.fromstring(doc.read('word/document.xml'))
+        word=''.join(raiz.itertext())
+        ns='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+        marcas=[e.get(ns+'name') for e in raiz.iter(ns+'bookmarkStart')]
+        assert len(marcas)==len(set(marcas))
+        assert all(e.get(ns+'anchor') in marcas for e in raiz.iter(ns+'hyperlink'))
+        assert len(list(raiz.iter(ns+'tblHeader')))>=7
+        assert b'NUMPAGES' in doc.read('word/footer1.xml')
+        assert ['Plenaria','7','4','3','0','0'] in [
+           [''.join(c.itertext()) for c in fila.findall(ns+'tc')] for fila in raiz.iter(ns+'tr')]
      txt=archivo('.txt').decode()
      libro=load_workbook(io.BytesIO(archivo('.xlsx')))
      assert libro['Matriz'].max_column==24 and libro['Matriz'].max_row==53
      assert libro['Análisis guiado'].max_row==53
+     vista=libro['Consulta']
+     assert vista.freeze_panes=='B2' and vista.auto_filter.ref=='A1:M53'
+     assert [r[0] for r in list(vista.values)[1:]]==[r[23] for r in list(libro['Matriz'].values)[1:]]
+     assert vista['I22'].value=='CHO-P4.2-02' and vista['I23'].value=='CHO-P4.2-01'
+     assert all(r[10]=='Sin ficha recibida' for r in list(vista.values)[1:])
      assert sum(r[1]=='Aporte complementario' for r in libro['Análisis guiado'].values)==3
      assert json.loads(archivo('.json'))['asamblea']==f
      assert f['recibo'] in word and f['recibo'] in txt and f['recibo'] in list(libro['Datos'].values)[-1][1]

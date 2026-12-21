@@ -130,6 +130,8 @@ def probar():
     tec=equipo(TECNICO)
     tec.select_option('#sel-nueva','Chocó')
     accion(tec,'crear')
+    assert tec.locator('[data-b="datos.orgs"]').count() == 0
+    llenar(tec,'datos.nOrgs','3')
     llenar(tec,'datos.municipio','Quibdó')
     llenar(tec,'datos.fecha','2026-12-22')
     paso(tec,'mesas')

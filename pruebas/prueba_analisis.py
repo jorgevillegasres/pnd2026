@@ -1,4 +1,4 @@
-"""Cuaderno 0.16.1 · recorrido del asesor sin red, con una asamblea ficticia."""
+"""Cuaderno 1.0.0 · recorrido del asesor sin red, con una asamblea ficticia."""
 from pathlib import Path
 import json, io, zipfile
 from xml.etree import ElementTree as ET

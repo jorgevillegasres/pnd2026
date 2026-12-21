@@ -247,6 +247,14 @@ def guardar_ficha(db, q, perfil):
     for p in f["apuestas"]:
         exigir(len(p["ids"]) == len(set(p["ids"])), "Hay fuentes repetidas en la apuesta.", 400)
         exigir(not p.get("revisarFuentes"), "Confirme los cambios de fuentes de la apuesta.", 400)
+        medidas = p.get("medidas", [])
+        exigir(isinstance(medidas, list) and all(
+            isinstance(m, dict) and m.get("id") in p["ids"] and texto(m.get("texto"))
+            and len(m["texto"]) <= 220 for m in medidas)
+            and len({m["id"] for m in medidas}) == len(medidas),
+            "Verifique las medidas y sus códigos de origen.", 400)
+        exigir(all(origen[ident][1:] in p["analisis"] for ident in p["ids"]),
+               "Cada aporte de la apuesta debe corresponder a un eje seleccionado.", 400)
         pid = p.get("origen")
         if not pid:
             continue

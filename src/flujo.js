@@ -235,35 +235,13 @@ function transcripcion(a){
   [...n.rows].map(r=>[...r.cells].map(c=>c.innerText||c.textContent).join(' | ')).join('\n'):n.textContent),
   'Detalle de aportes y análisis',...detalle].join('\n\n');
 }
-function wordNativo(a){
- const parte=(s,b=false,t=22)=>`<w:p><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="${t}"/>${b?'<w:b/>':''}</w:rPr>${String(s).split('\n').map(l=>`<w:t xml:space="preserve">${xmlTexto(l)}</w:t>`).join('<w:br/>')}</w:r></w:p>`;
- const caja=document.createElement('div');caja.innerHTML=relatoriaHtml(a);
- const tabla=n=>'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>'+
-  ['top','bottom','left','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:color="909090"/>`).join('')+
-  '</w:tblBorders></w:tblPr>'+[...n.rows].map(r=>'<w:tr>'+[...r.cells].map(c=>{
-   const ps=[...c.querySelectorAll('p')];
-   return `<w:tc><w:tcPr><w:tcW w:w="${Math.floor(5000/r.cells.length)}" w:type="pct"/></w:tcPr>${ps.length?ps.map(p=>parte(p.textContent)).join(''):parte(c.textContent,c.tagName==='TH')}</w:tc>`;
-  }).join('')+'</w:tr>').join('')+'</w:tbl><w:p/>';
- caja.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
- const cuerpo=parte(encabezado(a),true)+[...caja.children].map(n=>n.tagName==='TABLE'?tabla(n):parte(n.textContent,true,n.tagName==='H1'?28:24)).join('')+
-  parte('Análisis del experto',true,24)+aportesOrdenados(a).map(x=>parte(x.cod,true)+parte(!independiente(x)?detalleAnalisis(x,a):x.propuesta||x.obs||'Sin propuesta adicional')+(independiente(x)&&relacionAporte(a,x)?parte(relacionAporte(a,x),false,20)+hijosAporte(a,x).map(y=>parte(y.cod+' · '+y.complemento,false,20)).join(''):'')+(camposInforme(x).length||diferida(x)?parte('Indicador · '+(x.indicador||'')):'')+(diferida(x)?parte('Meta · Por concertar'):x.meta&&x.origenMeta?parte('Meta · '+x.origenMeta+' · '+x.meta):'')+camposInforme(x).filter(([k])=>['Regla','Fuente','Sustento','Acuerdo','Necesidad','Evidencia','Razón de prioridad'].includes(k)).map(([k,v])=>parte(k+' · '+v,false,20)).join('')).join('');
- return docxDesdeCuerpo(cuerpo);
-}
-function docxDesdeCuerpo(cuerpo){
- const ns='http://schemas.openxmlformats.org/';
- const z=zip([
- {nombre:'[Content_Types].xml',texto:`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
- {nombre:'_rels/.rels',texto:`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
- {nombre:'word/document.xml',texto:`<w:document xmlns:w="${ns}wordprocessingml/2006/main"><w:body>${cuerpo}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1300" w:bottom="1300" w:left="1350" w:right="1350"/></w:sectPr></w:body></w:document>`}]);
- return new Blob([z],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-}
 function generar(a,ext){
  if(ext==='docx')return wordNativo(a);
  if(ext==='txt')return new Blob(['\ufeff',transcripcion(a)],{type:'text/plain;charset=utf-8'});
  if(ext==='xlsx'){
    const h=hojaDatos(a);h.filas[6][1]=a.datos.fecha;
    h.filas.push(['Versión del documento',encabezado(a)]);
-   return libroXlsx([h,{nombre:'Matriz',encabezado:true,anchos:ANCHOS,filas:[COLUMNAS,...aportesOrdenados(a).map(x=>filaMatriz(a,x))]},...hojaGuia(a)]);
+   return libroXlsx([consultaMatriz([a]),h,{nombre:'Matriz',encabezado:true,anchos:ANCHOS,filas:[COLUMNAS,...aportesOrdenados(a).map(x=>filaMatriz(a,x))]},...hojaGuia(a)]);
  }
  const etiqueta=a.ensayo?'ENSAYO':a.fase==='entregada'?'ENTREGA TÉCNICA':a.fase==='devuelta'?'ACLARACIÓN':'';
  const rotulo=etiqueta?[etiqueta,a.espacio,a.datos.fecha,version(a)].filter(Boolean).join(' · '):encabezado(a);

@@ -163,6 +163,20 @@ def prueba_integral():
         return revisarFT(A(),f).some(e=>e.includes('intervenciones vinculadas'));
     }''')
     assert a.evaluate('fichaDe(A()).ejes.every(e=>e.demanda&&e.ids.length)')
+    # Vincular una segunda propuesta sin convertirla en complemento ni cambiar la matriz.
+    a.click('[data-a=ruta-ir][data-n="9"]')
+    a.click('[data-a=f-paso][data-i="2"]')
+    a.click('[data-a=f-apuesta][data-i="0"]')
+    a.get_by_role('button',name='Vincular CHO-P1.1-02').click()
+    assert a.locator('[data-medida]').count()==2
+    a.locator('summary').filter(has_text='Indicadores, metas y plazo').first.click()
+    a.locator('[data-medida]').nth(1).fill('4 consejos con mapa en 2027')
+    assert a.evaluate('''() => {
+        const f=clonar(fichaDe(A()));
+        f.apuestas[0].medidas[0].id='inexistente';
+        return expedienteFicha(A(),f).errores.some(t=>t.includes('medidas'));
+    }''')
+    a.click('[data-a=ruta-ir][data-n="8"]')
     a.click('[data-a=ruta-ficha][data-i="0"]')
     for k in ['contexto','activos','oferta']:
         a.fill(f'[data-ft="{k}"]','Descripción de ensayo para '+k)
@@ -204,12 +218,18 @@ def prueba_integral():
     assert p.actual(com)['recibo']==f['recibo']
     ficha=p.estado(com)['fichasRecibidas'][0]['ficha']
     assert len(ficha['apuestas'])==3 and all(v['origen'] in v['ids'] for v in ficha['apuestas'])
+    assert ficha['apuestas'][0]['medidas'][0]['texto']=='4 consejos con mapa en 2027'
     assert ficha['apuestas'][0]['solicitud']=='Solicitud revisada por el asesor de prueba'
     p.accion(com,'abrir')
     com.fill('#eq-comunidad','CHO-P4.2-02')
     assert com.locator('.cu-fila [data-a=ir-ficha]').count()==1
     with zipfile.ZipFile(io.BytesIO(p.bajar(com,'matriz')[1])) as z:assert z.testzip() is None
-    ws=load_workbook(io.BytesIO(p.bajar(com,'matriz')[1]))['Matriz']
+    libro=load_workbook(io.BytesIO(p.bajar(com,'matriz')[1]))
+    ws=libro['Matriz']
+    consulta=libro['Consulta']
+    assert consulta.freeze_panes=='B2' and consulta.max_row==53
+    assert consulta['J2'].value==consulta['J3'].value=='CHO-P001'
+    assert consulta['D3'].value=='Propuesta' and ficha['reciboFicha'] in consulta['K3'].value
     assert ws.max_row==53 and ws.max_column==24
     assert sum(row[19]=='Por concertar' for row in list(ws.values)[1:])==49
     for accion in ['relatoria','word-vigente']:
@@ -243,6 +263,7 @@ def prueba_integral():
     assert f2['f']==2 and f2['recibo']!=f['recibo']
     com.evaluate('actualizarPanel()')
     assert p.actual(com)['recibo']==f2['recibo'] and not com.evaluate('fichaVigente(A())')
+    assert com.evaluate("consultaMatriz([A()]).filas.slice(1).every(r=>!r[9]&&r[10]==='Sin ficha recibida')")
     p.ir(a,'ficha')
     a.click('[data-a=f-paso][data-i="2"]')
     assert not a.evaluate('revisarFT(A(),fichaDe(A()))'),a.evaluate('revisarFT(A(),fichaDe(A()))')
@@ -254,6 +275,7 @@ def prueba_integral():
     v2=com.evaluate('fichaVigente(A())')
     assert v2['numero']==2 and v2['cierre']==f2['recibo']
     assert v2['ejes'][3]['demanda']=='Nueva lectura del eje 4 para el segundo cierre'
+    assert v2['apuestas'][0]['medidas']==ficha['apuestas'][0]['medidas']
     assert v2['apuestas'][0]['solicitud']==ficha['apuestas'][0]['solicitud']
     assert len(p.estado(a)['fichasRecibidas'])==2
     assert com.locator('.cifra b').all_inner_texts()==['1 de 1','52','49','3']

@@ -71,3 +71,9 @@ body[data-tema="b"] .enlaces{flex-wrap:wrap}
 .ft-checks label{align-items:flex-start}
 .ft-checks input{flex:none}
 .ft-multi[open]+.ft-seleccion,.ft-seleccion:empty{display:none}
+
+.ft-otras,.ft-medida{padding:14px 16px;border-radius:9px;margin:10px 0;background:#edf5f2;color:#123847;overflow-wrap:anywhere}
+.ft-otras{background:#fff4df;border-left:4px solid #bc7727}
+.ft-otras p,.ft-medida p{margin:6px 0 10px;line-height:1.45}
+.ft-otras .btn{display:block;margin-top:8px}
+.ft-medida b{color:#00695f}

@@ -1,12 +1,20 @@
-# Cuaderno 0.16.1 · Candidata para el piloto
+# Cuaderno 1.0.0 · Aplicaciones locales y piloto web
 
 Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HTML autónomos. El servidor ofrece la portada en /, las vistas en /tecnico, /asesor y /comision, las descargas en /descargar/tecnico, /descargar/asesor y /descargar/comision, el control de salud en /salud y la API en /v1.
 
 **Solo datos ficticios.** El código, las ilustraciones y el ejemplo son públicos. Las claves individuales protegen el intercambio con el servidor. Abrir un HTML y consultar los datos que ya guardó ese navegador no exige una clave. Use cuentas de sistema y perfiles de navegador separados. No publique ni adjunte copias, registros de campo o bases. Las fotografías, firmas y documentos de identidad quedan fuera del piloto.
 
-## Piloto local de la rama `cuaderno-0.16-integridad`
+## Apertura y lectura de los documentos
 
-Esta rama local parte de la 0.15. Use una carpeta independiente y datos ficticios. Para probar el intercambio utilice un servidor aislado de la misma versión 0.16.1. No conecte estos archivos al servicio de la 0.13. El ensayo integrado del Chocó permanece en el equipo.
+Abra `dist/Equipos/Inicio.html` para elegir el perfil. Si continúa un trabajo de otro equipo, guarde una copia JSON antes del cambio. Los tres perfiles guardan su trabajo por separado. Para comprobar el intercambio, use un servidor de pruebas con la misma versión.
+
+- **Técnico.** Registre la cantidad de organizaciones. Las jornadas anteriores conservan los nombres que ya se habían registrado.
+- **Relatoría.** El índice lleva a cada eje. Siga «Ir al análisis» desde cualquier voz y pulse el código para volver. El anexo cuenta por separado el momento y el tratamiento. Las conclusiones originales se mantienen.
+- **Asesor.** En **Después**, revise las demás propuestas de la misma pregunta. Pulse **Vincular** solo si la apuesta recoge esa voz. Para otras preguntas utilice la búsqueda por código. La selección conserva las propuestas independientes. Despliegue **Indicadores, metas y plazo** para precisar qué parte de la meta respalda cada código. Si retira una fuente, revise la meta antes de confirmar.
+- **Excel.** En **Consulta** filtre por código o tratamiento. La columna de apuestas refleja únicamente la ficha ya recibida del mismo cierre al generar el archivo. Si la ficha se entregó después, vuelva a descargar la matriz. **Matriz** conserva sus 24 columnas. En **Análisis guiado** se pueden desplegar las columnas opcionales vacías. Para continuar una revisión en otro equipo, utilice la entrega o la copia JSON.
+- **Comisión.** Compruebe la versión del cierre y el recibo de la ficha. Tras una corrección del cierre, la consulta deja de citar la ficha anterior hasta que se recibe la nueva.
+
+## Piloto local del Chocó
 
 1. Abra `dist/Equipos/Asesor.html` en Chrome o Edge. Pulse **Probar con el Chocó**, **Confirmar importación**, escriba su nombre de ensayo y pulse **Iniciar revisión**.
 2. En cada eje, lea las voces de la mesa y de la plenaria. En **Agrupar**, marque las voces y elija el aporte principal. Puede cambiarlo abriendo el complemento y pulsando **Usar como principal**. Puede sumar intervenciones de otras preguntas del mismo eje o justificar un testimonio sin petición. Para retirar una intervención, despliegue su código. Revise qué agrega cada complemento.
@@ -32,7 +40,7 @@ En `src/data.json`, `reglas.metaEnTerritorio` queda en `false` para este piloto,
 
 ### Corrección del cierre y de la ficha
 
-La versión 0.16.1 conserva el recibo de la ficha anterior y crea un borrador independiente al abrir una corrección. Confirme o retire los envíos de ficha pendientes antes de corregir el cierre. Compruebe en el panel que la ficha anterior deja de mostrarse al llegar F2. Revise y envíe el nuevo borrador por separado. Si recupera un borrador antiguo, use **Preparar borrador para este cierre** después de comparar sus fuentes.
+Cuaderno conserva el recibo de la ficha anterior y crea un borrador independiente al abrir una corrección. Confirme o retire los envíos de ficha pendientes antes de corregir el cierre. Compruebe en el panel que la ficha anterior deja de mostrarse al llegar F2. Revise y envíe el nuevo borrador por separado. Si recupera un borrador antiguo, use **Preparar borrador para este cierre** después de comparar sus fuentes.
 
 **Restaurar copia** admite una radiografía previa a la entrega. Si restaura una ficha ya recibida en otro equipo, compruebe sus recibos con el servidor desde **Solo recibir**. Los archivos de entrega del técnico se importan desde **Importar entrega JSON**.
 
@@ -44,7 +52,7 @@ En Comisión, revise el alcance y la fecha de la consulta. Cada clave tiene su p
 
 En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CHO-P4.2-02 y siga el vínculo a CHO-P004. Use **Volver** para regresar con los filtros. En **Apuestas estratégicas** puede comparar dos fichas por sus propuestas, fuentes y preguntas. En **Encuentros** se pausa la actualización automática mientras selecciona territorios. Actualice antes de preparar la lectura y compruebe los recibos incluidos en el archivo.
 
-## Ensayo por internet de la versión 0.16.1
+## Ensayo por internet de la versión 1.0.0
 
 La portada `/piloto-0161/` abre los tres perfiles del ensayo. Su base `piloto-0161.sqlite3` está en el mismo directorio persistente que `cuaderno.sqlite3`. Ambas bases usan los mismos permisos de acceso y requieren copias independientes. Son espacios de trabajo separados dentro del mismo servicio. Para la práctica se envía una jornada de datos ficticios con el flujo ordinario. El ejemplo incorporado al asesor se conserva exclusivamente en el navegador.
 
@@ -61,7 +69,7 @@ Para descargar el HTML de práctica use los enlaces de esa portada. En Ajustes e
 
    La carpeta de destino debe ser nueva y estar fuera del repositorio. El programa crea tres archivos individuales y un archivo reservado al administrador. Comparta con cada participante únicamente su clave por un canal privado. Reserve el archivo completo para el administrador. No lo pegue en chats, incidencias ni archivos del proyecto.
 3. En la primera aprobación, copie el contenido de `PND_ACCESOS.txt` en la variable secreta `PND_ACCESOS`. Render lo solicitará porque está declarada con `sync: false`. Para rotar claves en un servicio existente, actualice esa variable en el panel de Render. No incluya estos valores en Git. La aplicación usa el dominio de Render, sin dominio personalizado. Los cambios futuros requieren revisión manual.
-4. Una vez activo, abra /salud y compruebe la versión 0.16.1. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
+4. Una vez activo, abra /salud y compruebe la versión 1.0.0. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
 5. Para contrastar el Blueprint con la CLI de Render en Windows puede instalarla con `winget install render.cli`, iniciar sesión con `render login` y ejecutar `render blueprints validate render.yaml`. La validación no activa el servicio.
 
 ## Recorrido entre tres equipos
