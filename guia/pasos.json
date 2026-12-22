@@ -6,9 +6,10 @@
     "descripcion": "Abra la jornada del Chocó, pruebe el guardado sin conexión y entregue los 52 aportes al asesor.",
     "pasos": [
       [
-        "Descargue y extraiga el aplicativo",
-        "Confirme el número con su pareja. En la guía, elija **Técnico** y su equipo. Pulse **Descargar aplicativo**. En Descargas, haga clic derecho en el ZIP y seleccione **Extraer todo**. Guarde la carpeta en Documentos.",
-        "Abra **Tecnico-Equipo-XX.html** desde la carpeta extraída en Chrome o Edge, en una ventana normal. Verifique el equipo. Si ya tiene una jornada en curso, continúe en el archivo original."
+        "Prepare la USB y la copia de trabajo",
+        "Elija el número acordado con su pareja y pulse **Descargar carpeta USB**. En Descargas, haga clic derecho sobre **Tecnico-Equipo-XX.zip** y elija **Extraer todo**.",
+        "Busque la carpeta **Tecnico-Equipo-XX** que contiene **Inicio.html**. Copie esa carpeta completa a la USB. Si ya está en su computador de trabajo, puede copiarla directamente a Documentos.",
+        "Desde la USB, copie la carpeta a **Documentos** en el computador de quien va a trabajar. Expulse la memoria y abra **Inicio.html** desde Documentos. El botón para abrir la aplicación inicia **Tecnico-Equipo-XX.html**. Use Chrome o Edge en una ventana normal."
       ],
       [
         "Cargue el ejercicio del Chocó",
@@ -17,12 +18,13 @@
       ],
       [
         "Pruebe el guardado sin conexión",
-        "Desconecte internet. Entre en **Registrar**, escriba una observación ficticia en los datos de la jornada y espere la confirmación de guardado.",
+        "Desconecte internet. Entre en **Registrar → Síntesis**, escriba una observación ficticia en **Observaciones de la jornada** y espere la confirmación de guardado.",
         "Cierre y vuelva a abrir el mismo HTML en el mismo navegador. Compruebe el cambio. En Mis asambleas, pulse **Descargar copia** y guárdela en un lugar privado."
       ],
       [
         "Prepare la primera entrega",
-        "Entre en **Entrega al asesor** y resuelva los avisos pendientes. Pulse **Preparar entrega al asesor**. Compruebe Chocó, la fecha, los 52 aportes y la versión **R1**."
+        "Entre en **Entrega al asesor** y resuelva los avisos pendientes. Pulse **Preparar entrega al asesor**. Compruebe Chocó, la fecha, los 52 aportes y la versión **R1**.",
+        "Revise los textos. Evite usar un cero para completar preguntas. Si aparece **Retomar**, revise el borrador y compare con los aportes guardados antes de descartarlo."
       ],
       [
         "Elija una sola vía de entrega",
@@ -45,9 +47,10 @@
     "descripcion": "Reciba los aportes del técnico, revise los siete ejes y confirme el cierre y la ficha con la Comisión.",
     "pasos": [
       [
-        "Descargue y extraiga el aplicativo",
-        "Confirme el número con su pareja. En la guía, elija **Asesor** y su equipo. Pulse **Descargar aplicativo**. En Descargas, haga clic derecho en el ZIP y seleccione **Extraer todo**. Guarde la carpeta en Documentos.",
-        "Abra **Asesor-Equipo-XX.html** desde la carpeta extraída en Chrome o Edge, en una ventana normal. Verifique el equipo. Si ya tiene una jornada en curso, continúe en el archivo original."
+        "Prepare la USB y la copia de trabajo",
+        "Elija el número acordado con su pareja y pulse **Descargar carpeta USB**. En Descargas, haga clic derecho sobre **Asesor-Equipo-XX.zip** y elija **Extraer todo**.",
+        "Busque la carpeta **Asesor-Equipo-XX** que contiene **Inicio.html**. Copie esa carpeta completa a la USB. Si ya está en su computador de trabajo, puede copiarla directamente a Documentos.",
+        "Desde la USB, copie la carpeta a **Documentos** en el computador de quien va a trabajar. Expulse la memoria y abra **Inicio.html** desde Documentos. El botón para abrir la aplicación inicia **Asesor-Equipo-XX.html**. Use Chrome o Edge en una ventana normal."
       ],
       [
         "Reciba la entrega por una sola vía",
@@ -55,9 +58,10 @@
         "**Por internet.** Si el técnico sincronizó, entre en **Ajustes**, ingrese su clave y pulse **Solo recibir · Sin enviar pendientes**. En ambos casos, compruebe Chocó, **R1 y 52 aportes**."
       ],
       [
-        "Revise los siete ejes sin conexión",
-        "Abra la entrega, escriba un nombre ficticio y pulse **Iniciar revisión**. Desconecte internet. Lea las voces, agrupe las complementarias y conserve los códigos y las diferencias.",
-        "Precise propuesta, indicador, meta, plazo y fuente. Marque prioridades y confirme la lectura de cada eje. Use **Guardar y pausar** para retomar en el mismo HTML y navegador."
+        "Analice los siete ejes sin conexión",
+        "Escriba un nombre ficticio y pulse **Iniciar revisión**. Desconecte internet. En **Leer**, revise los testimonios y solicite aclaraciones si encuentra información incompleta.",
+        "En **Agrupar**, reúna solo las voces que piden la misma medida. Conserve sus códigos y diferencias. Redacte la solicitud, elija la estrategia y señale si es prioridad para la ficha. Si falta sustento para una meta, déjela por concertar.",
+        "En **Revisar la lectura**, contraste la síntesis con las fuentes y confirme cada eje. Para hacer una pausa, pulse **Guardar y pausar**. Retome en el mismo HTML y perfil del navegador."
       ],
       [
         "Complete la ficha técnica",
@@ -66,7 +70,8 @@
       [
         "Cierre y sincronice la asamblea",
         "Resuelva los avisos en **Cerrar la asamblea**. Pulse **Cerrar la asamblea y sincronizar** y luego **Confirmar y enviar cierre**. Sin red verá **C1**, un cierre local pendiente.",
-        "Al recuperar internet, vaya a **Ajustes**, ingrese su clave y pulse **Conectar y sincronizar**. Espere **F1** y conserve el recibo del cierre."
+        "Al recuperar internet, vaya a **Ajustes**, ingrese su clave y pulse **Conectar y sincronizar**. Espere **F1** y conserve el recibo del cierre.",
+        "No repita el cierre si ya aparece C1. Si el envío falla, conserve su respaldo y revise la conexión y el número de equipo antes de reintentar."
       ],
       [
         "Envíe la ficha y verifique los dos recibos",

@@ -17,6 +17,21 @@ from servidor.web import ROLES
 def probar(browser, directorio, origen, numeros):
     guia = browser.new_page(accept_downloads=True)
     guia.on("pageerror", lambda e: p.errores.append(str(e)))
+    for rol in ("tecnico", "asesor"):
+        guia.goto(origen + "/guia/" + rol + "?equipo=01", timeout=60000)
+        guia.wait_for_selector(f"[data-rol={rol}][aria-pressed=true]")
+        assert guia.locator("#equipo").input_value() == "01"
+        assert guia.get_attribute("#paquete", "download") == rol.capitalize() + "-Equipo-01.zip"
+    with guia.expect_download() as tutorial:
+        guia.click("#guardar")
+    copia = directorio / "Guia.html"
+    tutorial.value.save_as(copia)
+    sin_red = browser.new_page(offline=True)
+    sin_red.goto(copia.as_uri())
+    sin_red.wait_for_selector("[data-rol=asesor][aria-pressed=true]")
+    assert sin_red.locator("#pasos details").count() == 6
+    assert not sin_red.get_attribute("#paquete", "href")
+    sin_red.context.close()
     guia.goto(origen + "/guia#asesor", timeout=60000)
     guia.wait_for_selector('[data-rol=asesor][aria-pressed=true]')
     assert guia.locator("#equipo option").evaluate_all("xs=>xs.map(x=>x.value)") == [""] + numeros
@@ -37,23 +52,34 @@ def probar(browser, directorio, origen, numeros):
             assert descarga.suggested_filename == nombre + ".zip"
             pdf = "Guia-" + rol.capitalize() + ".pdf"
             inicial = "Equipo-" + n + "_Choco_Inicial.json"
-            esperados = {nombre + ".html", pdf}
+            esperados = {nombre + ".html", pdf, "Inicio.html"}
             if rol == "tecnico":
                 esperados.add(inicial)
             with zipfile.ZipFile(descarga.path()) as z:
-                assert not z.testzip() and set(z.namelist()) == esperados
-                assert z.read(pdf) == (p.R / "guia" / pdf).read_bytes()
+                assert not z.testzip() and set(z.namelist()) == {nombre + "/" + f for f in esperados}
+                assert z.read(nombre + "/" + pdf) == (p.R / "guia" / pdf).read_bytes()
                 if rol == "tecnico":
-                    dato = json.loads(z.read(inicial))["asamblea"]
+                    dato = json.loads(z.read(nombre + "/" + inicial))["asamblea"]
                     assert dato["pareja"] == n and dato["fase"] == "registro" and dato["r"] == 0
                     assert len(dato["aportes"]) == 52 and dato["id"] not in identidades
                     identidades.add(dato["id"])
-                z.extractall(directorio / nombre)
+                z.extractall(directorio)
             archivo = directorio / nombre / (nombre + ".html")
             pg = browser.new_page(offline=True, accept_downloads=True)
             pg.on("pageerror", lambda e: p.errores.append(str(e)))
-            pg.goto(archivo.as_uri())
-            pg.wait_for_selector("nav")
+            pg.goto(archivo.with_name("Inicio.html").as_uri())
+            assert pg.locator("#pasos details").count() == 6
+            assert pg.locator("#abrir").get_attribute("href") == archivo.name
+            assert pg.locator("#equipo").input_value() == n
+            assert pg.locator("#distribucion").is_hidden()
+            pg.locator("#pasos details").first.locator("button").click()
+            assert pg.locator("#pasos details").nth(1).get_attribute("open") is not None
+            with pg.expect_popup() as ventana:
+                pg.click("#abrir")
+            pg = ventana.value
+            pg.on("pageerror", lambda e: p.errores.append(str(e)))
+            pg.wait_for_selector("nav", timeout=6000)
+            assert pg.url == archivo.as_uri(), (pg.url, archivo.as_uri())
             assert pg.evaluate("servidor()") == ruta + "/v1"
             assert pg.evaluate("PERFIL") == ROLES[rol] and pg.evaluate("PAREJA") == n
             archivos[rol] = pg

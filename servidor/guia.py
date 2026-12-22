@@ -4,6 +4,7 @@ import io
 import json
 import uuid
 import zipfile
+from html import escape
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -13,17 +14,22 @@ def codificar(archivo):
     return base64.b64encode(archivo.read_bytes()).decode("ascii")
 
 
-def construir(inicial="tecnico", equipos=(), origen=""):
+def construir(inicial="tecnico", equipos=(), origen="", *, carpeta_usb=False, archivos=None):
+    """Página web, portada de una carpeta extraída o landing portátil de un perfil."""
     carpeta = RAIZ / "guia"
     datos = json.loads((carpeta / "pasos.json").read_text("utf8"))
     if inicial not in datos:
         raise ValueError("Perfil desconocido")
+    if carpeta_usb or archivos:
+        datos = {inicial: datos[inicial]}
     for rol, guia in datos.items():
-        guia["pdf"] = codificar(carpeta / f"Guia-{rol.capitalize()}.pdf")
+        if not carpeta_usb:
+            guia["pdf"] = codificar(carpeta / f"Guia-{rol.capitalize()}.pdf")
         guia["imagen"] = codificar(RAIZ / "src/vinetas" / (guia["foto"] + ".jpg"))
     plantilla = (carpeta / "index.html").read_text("utf8")
     contenido = json.dumps(datos, ensure_ascii=False).replace("<", r"\u003c")
-    descargas = json.dumps({"equipos": sorted(equipos), "origen": origen}, ensure_ascii=False)
+    descargas = json.dumps({"equipos": sorted(equipos), "origen": origen,
+                            "local": carpeta_usb, "archivos": archivos or {}}, ensure_ascii=False)
     return (plantilla.replace("{{inicial}}", inicial)
             .replace("{{descargas}}", descargas.replace("<", r"\u003c"))
             .replace("{{datos}}", contenido).encode())
@@ -55,6 +61,16 @@ def registro_inicial(numero):
     return json.dumps({"tipo": "asamblea", "v": 2, "asamblea": a}, ensure_ascii=False).encode()
 
 
+def personalizar(html, origen, prefijo, equipo):
+    if prefijo:
+        practica = escape(prefijo.removeprefix("/piloto-"))
+        html = html.replace(b"<head>", f'<head><meta name="cuaderno-practica" content="{practica}">'.encode(), 1)
+    if equipo:
+        meta = f'<meta name="cuaderno-servidor" content="{escape(origen + prefijo)}">'
+        html = html.replace(b"<head>", b"<head>" + meta.encode(), 1)
+    return html
+
+
 def paquete(numero, rol, html):
     """Un único perfil portátil, su guía y, solo para el técnico, el registro de partida."""
     if rol not in ("tecnico", "asesor") or len(numero) != 2 or not numero.isdigit():
@@ -63,8 +79,10 @@ def paquete(numero, rol, html):
     pdf = f"Guia-{rol.capitalize()}.pdf"
     salida = io.BytesIO()
     with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED, compresslevel=2) as z:
-        z.writestr(nombre + ".html", html)
-        z.writestr(pdf, (RAIZ / "guia" / pdf).read_bytes())
+        raiz = nombre + "/"
+        z.writestr(raiz + "Inicio.html", construir(rol, [numero], carpeta_usb=True))
+        z.writestr(raiz + nombre + ".html", html)
+        z.writestr(raiz + pdf, (RAIZ / "guia" / pdf).read_bytes())
         if rol == "tecnico":
-            z.writestr(f"Equipo-{numero}_Choco_Inicial.json", registro_inicial(numero))
+            z.writestr(raiz + f"Equipo-{numero}_Choco_Inicial.json", registro_inicial(numero))
     return nombre + ".zip", salida.getvalue()

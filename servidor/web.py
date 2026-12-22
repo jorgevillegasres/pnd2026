@@ -7,12 +7,11 @@ import re
 import sqlite3
 from contextlib import closing
 from functools import lru_cache
-from html import escape
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .guia import construir, paquete
+from .guia import construir, paquete, personalizar
 from .servidor import COMISION, EXPERTO, TECNICO, BASE, Rechazo, exigir, inicializar, procesar, serie
 
 EQUIPOS = ("Tecnico", "Asesor", "Comision")
@@ -74,14 +73,20 @@ def aplicacion(directorio, perfiles, origen, parejas=None):
     for ruta, grupo in perfiles_practica(parejas or {}, perfiles):
         practicas[ruta] = crear_app(directorio, grupo, origen, ruta)
 
-    guia = construir(equipos=[n for n in (parejas or {}) if n.isdigit()], origen=origen)
-    cabeceras = SEGURIDAD + [("Content-Type", "text/html; charset=utf-8"),
-                             ("Content-Length", str(len(guia))),
-                             ("Content-Security-Policy", politica(guia))]
+    disponibles = [n for n in (parejas or {}) if n.isdigit()]
+    guias = {}
+    for rol in ("tecnico", "asesor"):
+        pagina = construir(rol, equipos=disponibles, origen=origen)
+        headers = SEGURIDAD + [("Content-Type", "text/html; charset=utf-8"),
+                               ("Content-Length", str(len(pagina))),
+                               ("Content-Security-Policy", politica(pagina))]
+        guias["/guia/" + rol] = (pagina, headers)
+    guias["/guia"] = guias["/guia/tecnico"]
 
     def servir(env, inicio):
         camino = env["PATH_INFO"]
-        if camino in ("/guia", "/guia/") and env["REQUEST_METHOD"] in ("GET", "HEAD"):
+        if camino.rstrip("/") in guias and env["REQUEST_METHOD"] in ("GET", "HEAD"):
+            guia, cabeceras = guias[camino.rstrip("/")]
             inicio("200 OK", cabeceras.copy())
             return [guia if env["REQUEST_METHOD"] == "GET" else b""]
         for ruta, practica in practicas.items():
@@ -123,16 +128,19 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
         aviso = ("Si tiene el JSON inicial de su equipo, abra Técnico y elija Importar archivos "
                  "antes de crear otra jornada. Compruebe el número de equipo con su pareja.")
         conexion = "La dirección ya está configurada en la web y en el HTML descargado. En Ajustes ingrese su clave."
+    if not prefijo or (equipo and practica[-2:].isdigit()):
+        consulta = "?equipo=" + practica[-2:] if equipo else ""
+        for rol in ("tecnico", "asesor"):
+            fin = "Descargar " + ("Técnico" if rol == "tecnico" else "Asesor") + "</a>"
+            portada = portada.replace(fin, 'Descargar solo el HTML</a>'
+                                      f'<a style="margin-top:12px" href="/guia/{rol}{consulta}">'
+                                      'Tutorial y carpeta USB del piloto</a>')
     paginas = {"/": (portada.replace("{{titulo}}", titulo).replace("{{aviso}}", aviso)
                      .replace("{{conexion}}", conexion)).encode()}
     descargas = {}
     for nombre in EQUIPOS:
         contenido = (BASE / "dist/Equipos" / (nombre + ".html")).read_bytes()
-        if prefijo:
-            contenido = contenido.replace(b"<head>", f'<head><meta name="cuaderno-practica" content="{practica}">'.encode(), 1)
-        if equipo:
-            meta = f'<meta name="cuaderno-servidor" content="{escape(origen + prefijo)}">'
-            contenido = contenido.replace(b"<head>", b"<head>" + meta.encode(), 1)
+        contenido = personalizar(contenido, origen, prefijo, equipo)
         paginas["/" + nombre.lower()] = contenido.replace(
             b"<head>", b'<head><meta name="cuaderno-web" content="piloto">', 1)
         descargas["/descargar/" + nombre.lower()] = (nombre + (f"-Piloto-{practica}" if prefijo else ""), contenido)

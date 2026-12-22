@@ -119,3 +119,18 @@ Descargue la copia a una ubicación privada independiente mediante el acceso aut
 Antes de usar información real, la organización debe revisar el alojamiento fuera de Colombia, el manejo de datos locales sin cifrado propio, la identificación de usuarios, la revocación de accesos, las copias externas y la capacidad ante concurrencia. La prueba local no certifica la infraestructura de internet.
 
 Consulte la [configuración de Render](https://render.com/docs/blueprint-spec), sus [discos persistentes](https://render.com/docs/disks) y su [gestión de secretos](https://render.com/docs/configure-environment-variables).
+
+## Guías y distribución por USB
+
+Las rutas `/guia/tecnico` y `/guia/asesor` abren el tutorial y la descarga del perfil. La guía compartida sigue en `/guia`. El parámetro opcional `?equipo=01` preselecciona un equipo habilitado. Cada ZIP incluye una carpeta. Tras extraerla, copie la carpeta que contiene `Inicio.html` a la USB y de allí a Documentos. El progreso se conserva en el navegador del computador. Guarde una copia privada antes de cambiar de ruta o de perfil.
+
+Para generar las dos páginas autónomas de distribución y las diez carpetas del piloto ficticio localmente, utilice un destino nuevo y el origen HTTPS del piloto. El ejemplo siguiente usa un dominio de muestra.
+
+```sh
+python -X utf8 herramientas/armar.py
+python -X utf8 herramientas/usb.py ../Distribucion-USB https://piloto.example.org
+python -X utf8 pruebas/prueba_descargas.py
+python -X utf8 pruebas/prueba_parejas.py
+```
+
+Las dos páginas generadas incluyen sus ZIP para descargarlos sin internet. La opción web de guardar solo el tutorial conserva las instrucciones y los PDF. El generador usa los números definidos en `JORNADAS`, que deben coincidir con los equipos habilitados en el servidor. No distribuya claves ni respaldos junto con las aplicaciones.
