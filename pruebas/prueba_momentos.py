@@ -27,6 +27,13 @@ def exportar(nombre):
     with zipfile.ZipFile(io.BytesIO(datos)) as z:
         assert z.testzip() is None
         xml=ET.fromstring(z.read('word/document.xml'))
+        w='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+        for parte in (xml,ET.fromstring(z.read('word/header1.xml')),ET.fromstring(z.read('word/footer1.xml'))):
+            assert {n.get(w+'ascii') for n in parte.iter(w+'rFonts')}=={'Cambria'}
+            assert all(n.get(w+'fill')=='F1F3F3' for n in parte.iter(w+'shd'))
+        destinos=[n.get(w+'name') for n in xml.iter(w+'bookmarkStart')]
+        assert len(destinos)==len(set(destinos))
+        assert all(n.get(w+'anchor') in destinos for n in xml.iter(w+'hyperlink'))
         t=' '.join(xml.itertext())
     (out/(nombre+'.docx')).write_bytes(datos)
     return t

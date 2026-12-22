@@ -552,6 +552,22 @@ table.t input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
   #impresion h3{font-family:Arial;font-size:11pt;margin:10pt 0 4pt}
   #impresion table{width:100%;border-collapse:collapse;margin:4pt 0 8pt}
   #impresion td,#impresion th{border:1px solid #000;padding:4pt 5pt;vertical-align:top;text-align:left}
+  #impresion .documento-papel{font:11pt/1.32 Cambria,Georgia,serif;color:#262b2d}
+  #impresion .documento-papel :is(h1,h2,h3){font-family:inherit;break-after:avoid;color:#254c48;letter-spacing:normal}
+  #impresion .documento-papel h1{font-size:20pt;color:#20272b}
+  #impresion .documento-papel h2{font-size:14pt}
+  #impresion .documento-papel h3{font-size:12pt}
+  #impresion .documento-papel tr{break-inside:avoid}
+  #impresion .documento-papel :is(th,td){border:0;border-bottom:.5pt solid #d6dcdb;padding:5pt;background:white;color:inherit}
+  #impresion .documento-papel th{background:#f1f3f3;break-after:avoid}
   #impresion .salto{page-break-before:always}
   #impresion .renglones{height:70pt}
 }
+
+.fecha-registro{position:relative}
+.fecha-registro #dia-jornada{width:100%;padding-right:46px;font-variant-numeric:tabular-nums}
+.fecha-registro #abrir-fecha{position:absolute;right:3px;top:3px;bottom:3px;width:38px;border:0;border-radius:6px;background:transparent;color:var(--pino,#174636);cursor:pointer}
+.fecha-registro #abrir-fecha:hover{background:#e5f0e9}
+.fecha-registro #calendario-jornada{position:absolute;right:0;bottom:0;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none;padding:0}
+#dia-jornada[aria-invalid=true]{border-color:#a34120}
+#error-dia{color:#8e3014}#error-dia[hidden]{display:none}

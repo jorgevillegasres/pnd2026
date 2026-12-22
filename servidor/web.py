@@ -73,10 +73,9 @@ def aplicacion(directorio, perfiles, origen, parejas=None):
     for ruta, grupo in perfiles_practica(parejas or {}, perfiles):
         practicas[ruta] = crear_app(directorio, grupo, origen, ruta)
 
-    disponibles = [n for n in (parejas or {}) if n.isdigit()]
     guias = {}
     for rol in ("tecnico", "asesor"):
-        pagina = construir(rol, equipos=disponibles, origen=origen)
+        pagina = construir(rol, origen=origen)
         headers = SEGURIDAD + [("Content-Type", "text/html; charset=utf-8"),
                                ("Content-Length", str(len(pagina))),
                                ("Content-Security-Policy", politica(pagina))]
@@ -116,43 +115,36 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
     portada = (BASE / "servidor/inicio.html").read_text(encoding="utf8")
     titulo = "Asambleas territoriales"
     aviso = "El ensayo integrado del asesor siempre queda en su equipo."
-    direccion = "la dirección de este sitio" + (" con " + prefijo if prefijo else "")
-    conexion = (f"En el archivo descargado, escriba en Ajustes {direccion} sin la ruta del perfil "
-                "y su clave. En la web la dirección ya está configurada.")
+    conexion = "La dirección ya está configurada. En Ajustes ingrese su clave personal para sincronizar."
     if prefijo:
         portada = (portada.replace('href="/', f'href="{prefijo}/').replace('src="/', f'src="{prefijo}/')
                    .replace("Piloto de", "Chocó · Base separada · Piloto de"))
     if equipo:
-        titulo = "Equipo " + practica.split("-")[-1].upper() + " · Chocó"
-        portada = portada.replace("<footer>", '<p><a href="/guia">Guía paso a paso para Técnico y Asesor</a></p><footer>')
-        aviso = ("Si tiene el JSON inicial de su equipo, abra Técnico y elija Importar archivos "
-                 "antes de crear otra jornada. Compruebe el número de equipo con su pareja.")
-        conexion = "La dirección ya está configurada en la web y en el HTML descargado. En Ajustes ingrese su clave."
-    if not prefijo or (equipo and practica[-2:].isdigit()):
-        consulta = "?equipo=" + practica[-2:] if equipo else ""
+        titulo = "Archivo de prácticas anteriores · Equipo " + prefijo.rsplit("-", 1)[-1]
+        aviso = "Conserve su copia. Para jornadas nuevas, abra la guía general."
+        portada = portada.replace("<footer>", '<p><a href="/guia">Abrir guía general</a></p><footer>')
+    if not prefijo:
         for rol in ("tecnico", "asesor"):
-            fin = "Descargar " + ("Técnico" if rol == "tecnico" else "Asesor") + "</a>"
-            portada = portada.replace(fin, 'Descargar solo el HTML</a>'
-                                      f'<a style="margin-top:12px" href="/guia/{rol}{consulta}">'
-                                      'Tutorial y carpeta USB del piloto</a>')
+            etiqueta = "Técnico" if rol == "tecnico" else "Asesor"
+            portada = portada.replace(f'<a href="/descargar/{rol}" download>Descargar {etiqueta}</a>',
+                                      f'<a href="/guia/{rol}">Tutorial y carpeta USB</a>')
     paginas = {"/": (portada.replace("{{titulo}}", titulo).replace("{{aviso}}", aviso)
                      .replace("{{conexion}}", conexion)).encode()}
     descargas = {}
     for nombre in EQUIPOS:
         contenido = (BASE / "dist/Equipos" / (nombre + ".html")).read_bytes()
-        contenido = personalizar(contenido, origen, prefijo, equipo)
+        contenido = personalizar(contenido, origen, prefijo)
         paginas["/" + nombre.lower()] = contenido.replace(
             b"<head>", b'<head><meta name="cuaderno-web" content="piloto">', 1)
         descargas["/descargar/" + nombre.lower()] = (nombre + (f"-Piloto-{practica}" if prefijo else ""), contenido)
     politicas = {k: politica(p) for k, p in paginas.items()}
     imagen = (BASE / "src/vinetas/ribera.jpg").read_bytes()
 
-    numero = practica.removeprefix("equipo-")
-    paquetes = {f"/descargar/{rol}.zip": rol for rol in ("tecnico", "asesor")} if equipo and numero.isdigit() else {}
+    paquetes = {f"/descargar/{rol}.zip": rol for rol in ("tecnico", "asesor")} if not prefijo else {}
 
     @lru_cache(maxsize=2)
     def descargar_paquete(rol):
-        return paquete(numero, rol, descargas["/descargar/" + rol][1])
+        return paquete(rol, descargas["/descargar/" + rol][1])
 
     def atender(env, inicio):
         camino, metodo = env["PATH_INFO"], env["REQUEST_METHOD"]

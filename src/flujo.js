@@ -66,6 +66,7 @@ function flujoSaneado(a,o){
 }
 function limpia(a){
  if(!a?.espacio||!Array.isArray(a.aportes))throw Error('Faltan datos de la jornada.');
+ if(!PAREJA&&a.pareja)throw Error('Esta jornada pertenece al piloto anterior. Ábrala en el aplicativo original y conserve su respaldo.');
  if((a.pareja||'')!==PAREJA || PAREJA&&(a.codigo!=='CHO'||a.ensayo))throw Error('Este archivo no corresponde al espacio de prueba. Verifique el equipo con el técnico.');
  const x=sanear(a);
  if(!x||x.id in Object.prototype||!campoSeguro({[x.id]:true},x.id))throw Error('Identificador no admitido.');
@@ -258,7 +259,7 @@ function nuevaCorreccion(a){
 const formatos={docx:'Relatoría',xlsx:'Matriz',txt:'Texto plano',json:'Jornada'};
 const finalReal=a=>a.fase==='final' && confirmado(a) && !a.ensayo;
 function encabezado(a){
- return [PRACTICA?'PILOTO FICTICIO':'',a.ensayo?'ENSAYO':finalReal(a)?'FINAL':'BORRADOR',a.espacio,a.datos.fecha,version(a),
+ return [PRACTICA?'PILOTO FICTICIO':'',a.ensayo?'ENSAYO':finalReal(a)?'FINAL':'BORRADOR',a.espacio,fechaDia(a.datos.fecha),version(a),
   a.recibo?'Recibo '+a.recibo:'',a.sincronizado||''].filter(Boolean).join(' · ');
 }
 function prefijo(a){
@@ -280,12 +281,13 @@ function generar(a,ext){
  if(ext==='docx')return wordNativo(a);
  if(ext==='txt')return new Blob(['\ufeff',transcripcion(a)],{type:'text/plain;charset=utf-8'});
  if(ext==='xlsx'){
-   const h=hojaDatos(a);h.filas[6][1]=a.datos.fecha;
+   const h=hojaDatos(a);
    h.filas.push(['Versión del documento',encabezado(a)]);
-   return libroXlsx([consultaMatriz([a]),h,{nombre:'Matriz',encabezado:true,anchos:ANCHOS,filas:[COLUMNAS,...aportesOrdenados(a).map(x=>filaMatriz(a,x))]},...hojaGuia(a)]);
+   const analisis=hojaGuia(a);
+   return libroXlsx([resumenMatriz(a,!!analisis.length),consultaMatriz([a]),h,{nombre:'Matriz',encabezado:true,anchos:ANCHOS,filas:[COLUMNAS,...aportesOrdenados(a).map(x=>filaMatriz(a,x))]},...analisis]);
  }
  const etiqueta=a.ensayo?'ENSAYO':a.fase==='entregada'?'ENTREGA TÉCNICA':a.fase==='devuelta'?'ACLARACIÓN':'';
- const rotulo=etiqueta?[etiqueta,a.espacio,a.datos.fecha,version(a)].filter(Boolean).join(' · '):encabezado(a);
+ const rotulo=etiqueta?[etiqueta,a.espacio,fechaDia(a.datos.fecha),version(a)].filter(Boolean).join(' · '):encabezado(a);
  return new Blob([JSON.stringify({tipo:'asamblea',v:2,asamblea:a,version:rotulo},null,2)],{type:'application/json'});
 }
 const paquetes=new Map();

@@ -122,9 +122,9 @@ Consulte la [configuración de Render](https://render.com/docs/blueprint-spec), 
 
 ## Guías y distribución por USB
 
-Las rutas `/guia/tecnico` y `/guia/asesor` abren el tutorial y la descarga del perfil. La guía compartida sigue en `/guia`. El parámetro opcional `?equipo=01` preselecciona un equipo habilitado. Cada ZIP incluye una carpeta. Tras extraerla, copie la carpeta que contiene `Inicio.html` a la USB y de allí a Documentos. El progreso se conserva en el navegador del computador. Guarde una copia privada antes de cambiar de ruta o de perfil.
+Las rutas `/guia/tecnico` y `/guia/asesor` abren el tutorial y la descarga del perfil. La guía compartida sigue en `/guia`. Cada perfil tiene una descarga común, sin división por equipos. Cada ZIP incluye una carpeta. Tras extraerla, copie la carpeta que contiene `Inicio.html` a la USB y de allí a Documentos. El progreso se conserva en el navegador del computador. Guarde una copia privada antes de cambiar de ruta o de perfil.
 
-Para generar las dos páginas autónomas de distribución y las diez carpetas del piloto ficticio localmente, utilice un destino nuevo y el origen HTTPS del piloto. El ejemplo siguiente usa un dominio de muestra.
+Para generar las dos páginas autónomas de distribución y las dos carpetas generales por perfil localmente, utilice un destino nuevo y el origen HTTPS del piloto. El ejemplo siguiente usa un dominio de muestra.
 
 ```sh
 python -X utf8 herramientas/armar.py
@@ -133,4 +133,4 @@ python -X utf8 pruebas/prueba_descargas.py
 python -X utf8 pruebas/prueba_parejas.py
 ```
 
-Las dos páginas generadas incluyen sus ZIP para descargarlos sin internet. La opción web de guardar solo el tutorial conserva las instrucciones y los PDF. El generador usa los números definidos en `JORNADAS`, que deben coincidir con los equipos habilitados en el servidor. No distribuya claves ni respaldos junto con las aplicaciones.
+Las dos páginas generadas incluyen sus ZIP para descargarlos sin internet. La opción web de guardar solo el tutorial conserva las instrucciones y los PDF. El técnico elige el espacio en Mis asambleas. La sincronización requiere una clave con permiso sobre ese territorio. Las prácticas numeradas anteriores conservan su almacenamiento independiente. No distribuya claves ni respaldos junto con las aplicaciones.

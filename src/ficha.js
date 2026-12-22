@@ -505,7 +505,7 @@ function wordFT(a,f,momento=-1){
 function generarFichaVerificada(a,f,momento=-1){
  const expediente=momento===0?{errores:[],lecturas:[]}:expedienteFicha(a,momento===1?{...f,apuestas:[]}:f);
  exigirIntegridad(expediente.errores);
- const {tinta,verde,texto,gris,ambar,valor,juntar,run,par,link,titulo,banda,sub,nota,Bloque,tabla,cel,datos,pregunta,empaquetar}=plantillaCuaderno();
+ const {tinta,verde,texto,gris,valor,juntar,run,par,link,titulo,banda,sub,nota,Bloque,tabla,cel,datos,pregunta,empaquetar}=plantillaCuaderno();
  const o=f.campos,id=identificacionFT(a,f),piloto=esPilotoChoco(a)&&!f.apuestas.some(p=>p.origen);
  const estado=(PRACTICA?'Piloto ficticio · ':'')+(a.ensayo?'Ensayo ficticio sin valor oficial':f.evento?'Ficha recibida v'+f.numero:'Borrador de trabajo');
  const nombre=a.espacio.split(' · ')[0],region=(a.region||'').replace(/^Encuentro macrorregional /i,'');
@@ -527,24 +527,24 @@ function generarFichaVerificada(a,f,momento=-1){
  const corte=(f.actualizada||ahora()).replace(/[^0-9]/g,'').slice(0,14);
  let c='';
  if(momento<0){
- c=banda('ENCP     /     Comisión Segunda     /     PND 2026–2030',estado,false);
+ c=banda('Plan Nacional de Desarrollo 2026–2030',estado,false);
  c+=titulo('Apuestas de '+nombre+(region==='Pacífico'?' para el Pacífico':''),0);
- c+=par(run('Análisis estratégico territorial con enfoque étnico-racial',24,true,verde),0,48);
+ c+=par(run('Análisis estratégico territorial con enfoque étnico-racial',24,false,verde),0,48);
  c+=nota([a.datos.municipio,fecha,a.datos.asistentes?a.datos.asistentes+' asistentes':'',a.aportes.length+' aportes',n+(n===1?' apuesta':' apuestas')].filter(Boolean).join('     /     '));
  if(!f.evento&&f.ejes.some(e=>!ejeListo(e)))c+=nota('Borrador parcial · '+f.ejes.filter(ejeListo).length+' de 7 ejes diligenciados.');
  c+=sub('¿Qué debe resolver la mesa?');
- c+=par(run('Compare cada medida con las de otros territorios. Identifique qué puede acordarse en común y qué condiciones deben conservarse en cada lugar.',22),0,120);
+ c+=par(run('Compare las medidas de cada territorio. ¿Qué pueden acordar en común y qué condiciones locales deben conservar?',22),0,120);
  const indice=f.apuestas.map((p,i)=>[
-  Bloque(par(link(i+4,cod(p)),0,42)+par(run(nombreP(p),22,true,tinta),0,0),'E1F0EC'),
-  Bloque(par(run(breve(p.meta||p.solicitud,140)||'Por formular',21),0,34)+par(run(decision(p),18,true,ambar),0,0)),
-  breve(p.regional,145)||'Por precisar'
+  Bloque(par(link(i+4,cod(p)),0,42)+par(run(nombreP(p),20,true,tinta),0,0)),
+  Bloque(par(run(breve(p.meta||p.solicitud,140)||'Por formular',20),0,20)+par(run(decision(p),18,false,gris),0,0)),
+  cel(breve(p.regional,145)||'Por precisar',20)
  ]);
- c+=tabla([2790,3350,3860],[['Apuesta','Meta territorial','Pregunta para deliberar'],...indice],{cab:true,pad:65});
+ c+=tabla([2550,3940,3510],[['Apuesta','Meta territorial','Pregunta para deliberar'],...indice],{cab:true,pad:43});
  c+=sub('Cómo conducir la comparación');
  c+=piloto?par(run('Contrasten los trayectos de participación, partería y trámites (ejes 3, 4 y 6) para evitar contar dos veces un mismo gasto de viaje. Comparen los canales de las escuelas y de las alertas (ejes 5 y 7). ¿Qué hogares quedarían fuera si solo se usara la radio?',21),0,83):nota('Conserve los códigos de origen al agrupar propuestas. Verifique alcance, población y periodo antes de sumar metas o costos.');
  c+=par(link(1,'Territorio y fuentes')+run('       ')+link(2,'Lectura por eje')+run('       ')+link(3,'Registro de la mesa'),96,52);
- c+=nota('En Word, siga el enlace de cada código para abrir su ficha. La numeración identifica cada propuesta y no indica su prioridad.');
- c+=nota('Las filas con códigos bajo cada meta muestran su sustento en la matriz o la precisión del asesor. Verifique que cada producto tenga unidad y plazo propios.');
+ c+=nota('Abra cada apuesta desde su código. La numeración sirve para identificarla y no establece prioridades.');
+ c+=nota('Bajo cada meta, revise el aporte de origen, la unidad y el plazo de cada producto.');
  }
  if(momento<=0){
  c+=banda('01     /     Antes de la asamblea',principal,momento<0)+titulo('Territorio y fuentes',1);
@@ -572,8 +572,8 @@ function generarFichaVerificada(a,f,momento=-1){
   const larga=g.filas.length&&e.demanda?.length>410;
   const cobertura=[g.xs.filter(x=>x.momento!=='Plenaria').length+' de mesa',g.xs.filter(x=>x.momento==='Plenaria').length+' de plenaria'].join(' · ');
   const entrada=apuesta?
-    par(run('Prioridad · '+nombreP(apuesta),20,true,verde),0,44)+(condicion?par(run('Matiz · '+condicion,19,false,ambar),0,44):''):'';
-  return [Bloque(par(run('Eje '+n+' / '+codAnalisis(a,n),19,true,tinta),0,20)+detalle+(e.fuente?par(run(e.fuente,18,false,gris),20,0):''),'E1F0EC'),
+    par(run('Prioridad · '+nombreP(apuesta),20,true,verde),0,44)+(condicion?par(run('Matiz · '+condicion,19,false,gris),0,44):''):'';
+  return [Bloque(par(run('Eje '+n+' / '+codAnalisis(a,n),19,true,tinta),0,20)+detalle+(e.fuente?par(run(e.fuente,18,false,gris),20,0):'')),
    cel([e.estado!=='Analizado'?e.estado:'',e.problema].filter(noVacio).join('\n')||'Pendiente',20),
    Bloque(entrada+(larga?par(run(cobertura,19,false,gris),0,48)+par(link(refEje(n),'Leer la síntesis completa'),0,0):par(run(e.demanda||'Sin demanda registrada',20),0,0)))];
  })],{cab:true,pad:54});
@@ -582,21 +582,21 @@ function generarFichaVerificada(a,f,momento=-1){
   c+=par(`<w:bookmarkStart w:id="${num}" w:name="ft${num}"/>`+run('Eje '+g.n+' · Propuestas, testimonios y condiciones',25,true,verde)+`<w:bookmarkEnd w:id="${num}"/>`,123,49,'<w:keepNext/>','<w:outlineLvl w:val="1"/>');
   const lectura=f.ejes[g.n-1].demanda;
   if(lectura?.length>410)c+=par(run(lectura,20),0,72,'<w:keepLines/>');
-  c+=nota(g.xs.length+' aportes vinculados · '+g.filas.filter(x=>x.tipo==='propuesta').length+' propuestas · '+g.filas.reduce((n,r)=>n+r.matices.length,0)+' posiciones registradas');
+  c+=nota(g.xs.length+' aportes vinculados · '+g.filas.filter(x=>x.tipo==='propuesta').length+' propuestas · '+g.filas.reduce((n,r)=>n+r.matices.length,0)+' posiciones registradas',true);
   c+=tabla([1750,4700,3550],[['Códigos de origen','Formulación completa','Posiciones y condiciones'],...g.filas.map(v=>[
-   cel(v.codigos.join('\n'),19,true,tinta,'E1F0EC'),cel(v.texto,20),cel(v.matices.join('\n')||'Sin registro',19)])],{cab:true,pad:54});
+   cel(v.codigos.join('\n'),19,false,tinta),cel(v.texto,20),cel(v.matices.join('\n')||'Sin registro',19)])],{cab:true,pad:54});
  }
  if(transversalFT.some(([k])=>noVacio(o[k])))c+=sub('Derechos, brechas y voces por recuperar');
  c+=datos([['Derechos',valorFicha('derechos',o.derechos)],['Barreras',o.brechas],['Demandas propias',o.demandaPropia],['Bases del PND',o.bases],['Sustento',o.soporte],['Referencias',o.origen],['Voces por recuperar',o.voces],['Acciones',o.recuperar]],1870,29,20,true);
  }
  if(momento<0||momento===2)for(const [i,p] of f.apuestas.entries()){
-  c+=banda((momento===2?'03   /   Después   /   ':'03     /     ')+cod(p)+'     /     '+(eje(p)?'Eje '+eje(p).n:'Apuesta territorial'),principal,momento<0||i>0);
+  c+=banda('03   /   Después   /   '+cod(p)+'     /     '+(eje(p)?'Eje '+eje(p).n:'Apuesta territorial'),principal,momento<0||i>0);
   c+=titulo(nombreP(p),i+4);
   if(momento===2)c+=nota([estado,fechaCorte,versionFT(a),f.reciboFicha].filter(Boolean).join('   /   '));
-  if(p.titulo&&eje(p))c+=par(run(eje(p).nombre,20,true,verde),0,66);
-  c+=par(run(p.solicitud||'Solicitud por formular',24,true,tinta),0,65);
+  if(p.titulo&&eje(p))c+=par(run(eje(p).nombre,20,false,verde),0,66);
+  c+=par(run(p.solicitud||'Solicitud por formular',23,false,tinta),0,65);
   c+=par(run('Origen · '+(referenciaFT(a,p)||'Por vincular'),19,false,gris),0,30);
-  c+=par(run(decision(p),20,true,ambar),0,48);
+  c+=par(run(decision(p),20,false,gris),0,48);
   if(p.revisarFuentes?.length)c+=nota('Fuentes por confirmar · '+p.revisarFuentes.join(' · '));
   c+=pregunta('Para decidir',p.regional||'Pregunta pendiente de formular.');
   c+=sub('Fundamento y condiciones');
@@ -604,18 +604,18 @@ function generarFichaVerificada(a,f,momento=-1){
   c+=sub('Qué medir y cómo verificarlo');
   c+=datos([['Meta territorial',p.meta],...medidasDocumento(a,p),['Producto',p.producto],['Resultado',p.resultado],['Desagregación',p.desagregacion],['Programación',p.anual],['Plan Indicativo',p.seguimiento]],2050,25,20);
   c+=sub('Responsabilidad y recursos propuestos');
-  c+=datos([['Sector y entidad líder',juntar(p.sector,p.lider)],['Corresponsables',p.aliados],['Costo estimado',p.costo],['Fuentes posibles',p.fondos],['Garantías de implementación y cumplimiento',p.garantia],['Alcance y comisión',juntar(p.alcance,valorFicha('comisiones',p.comisiones))]],2050,25,20);
+  c+=datos([['Sector y entidad líder',juntar(p.sector,p.lider)],['Corresponsables',p.aliados],['Costo estimado',p.costo],['Fuentes posibles',p.fondos],['Garantías de implementación y cumplimiento',p.garantia],['Alcance y comisión',juntar(p.alcance,valorFicha('comisiones',p.comisiones))]],2140,25,20);
   c+=nav();
  }
  if(momento<0){
  c+=banda('04     /     Encuentro macrorregional',principal)+titulo('Registro de la mesa',3);
  c+=par(run('Anote los códigos de los otros territorios cuando se acuerde una propuesta común.',22),0,104);
- c+=tabla([1600,3400,1780,3220],[[cel('Fecha y lugar',20,true,tinta,'E1F0EC'),' ',cel('Relator o relatora',20,true,tinta,'E1F0EC'),' '],[cel('Mesa',20,true,tinta,'E1F0EC'),' ',cel('Territorios',20,true,tinta,'E1F0EC'),' ']],{min:425,borde:true});
+ c+=tabla([1600,3400,1780,3220],[[cel('Fecha y lugar',20,true,tinta),' ',cel('Relator o relatora',20,true,tinta),' '],[cel('Mesa',20,true,tinta),' ',cel('Territorios',20,true,tinta),' ']],{min:425,borde:true});
  c+=sub('Decisiones por apuesta');
- c+=nota('Registre la decisión como común, territorial, por ajustar o pendiente. Asigne una tarea y una fecha de revisión.');
- c+=tabla([2100,3150,2480,2270],[['Código y tema','Decisión y texto acordado','Disenso o condición local','Responsable, tarea y plazo'],...f.apuestas.map((p,i)=>[Bloque(par(link(i+4,cod(p)),0,35)+par(run(nombreP(p),20,true,tinta),0,0),'E1F0EC'),' ',' ',' '])],{cab:true,pad:65,min:841,borde:true});
+ c+=nota('Registre la decisión como común, territorial, por ajustar o pendiente. Asigne una tarea y una fecha de revisión.',true);
+ c+=tabla([2100,3150,2480,2270],[['Código y tema','Decisión y texto acordado','Disenso o condición local','Responsable, tarea y plazo'],...f.apuestas.map((p,i)=>[Bloque(par(link(i+4,cod(p)),0,35)+par(run(nombreP(p),20,true,tinta),0,0)),' ',' ',' '])],{cab:true,pad:65,min:841,borde:true});
  c+=sub('Devolución a las comunidades');
- c+=tabla([2550,7450],[[cel('Canal, fecha y vocería',20,true,tinta,'E1F0EC'),' '],[cel('Asuntos por validar',20,true,tinta,'E1F0EC'),' ']],{borde:true,min:440});
+ c+=tabla([2550,7450],[[cel('Canal, fecha y vocería',20,true,tinta),' '],[cel('Asuntos por validar',20,true,tinta),' ']],{borde:true,min:440});
  c+=nota('Guarde la copia con la fecha y la mesa. Los cambios en Word no se transfieren automáticamente al aplicativo.');
  c+=par(link(0,'Volver al cuadro comparativo'),45,0);
  }
@@ -781,7 +781,7 @@ Object.assign(ACC,{
  'f-imprimir':()=>{
   const a=jornadaFT(),fallos=expedienteFicha(a,fichaDe(a)).errores;
   if(fallos.length){avisar(fallos[0],9000);return false}
-  imprimir(filasFT(a,fichaDe(a)).map(([k,v])=>v?`<p><b>${esc(k)}</b> · ${esc(v)}</p>`:`<h2>${esc(k)}</h2>`).join(''));return false
+  imprimir('<article class="documento-papel">'+filasFT(a,fichaDe(a)).map(([k,v])=>v?`<p><b>${esc(k)}</b> · ${esc(v)}</p>`:`<h2>${esc(k)}</h2>`).join('')+'</article>');return false
  },
  'f-actualizar-cierre':()=>{
    const a=jornadaFT(),f=fichaDe(a);

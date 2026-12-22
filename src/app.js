@@ -8,6 +8,7 @@ const RUTA_PRACTICA=PRACTICA?'/piloto-'+PRACTICA:'';
 const PAREJA=PRACTICA.startsWith('equipo-')?PRACTICA.slice(7):'';
 const SERVIDOR_WEB=location.origin+RUTA_PRACTICA;
 const SERVIDOR_FIJO=WEB_PILOTO?SERVIDOR_WEB:document.querySelector('meta[name="cuaderno-servidor"]')?.content||'';
+// Solo se usa al reabrir sesiones antiguas. Las descargas generales no llevan esta marca.
 if(PAREJA){
  D.espacios=D.espacios.filter(e=>e.c==='CHO');
  document.title='Equipo '+PAREJA.toUpperCase()+' · '+document.title;
@@ -26,7 +27,48 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().
 const ahora = () => new Date().toISOString();
 const hora = iso => iso ? new Date(iso).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) : '';
 const fechaCorta = iso => iso ? new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ', ' + hora(iso) : '';
-const fechaDia = s => { if (!s) return ''; const [y, m, d] = String(s).split('-'); return d && m && y ? `${+d} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+m - 1]} de ${y}` : s; };
+// La fecha se presenta en español y solo viaja como ISO cuando es válida.
+function isoJornada(valor){
+ const s=String(valor||'').trim();
+ const iso=s.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,'$3-$2-$1');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso.startsWith('0000'))return '';
+ const dia=new Date(iso+'T00:00:00Z');
+ return Number.isFinite(dia.getTime())&&dia.toISOString().slice(0,10)===iso?iso:'';
+}
+const fechaDia=s=>String(s||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1');
+function fechaRegistro(fecha,dis){
+ const error=fecha&&!isoJornada(fecha);
+ return `<div class="campo"><label for="dia-jornada">Fecha</label>
+ <div class="fecha-registro">
+  <input id="dia-jornada" data-b="datos.fecha" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" aria-describedby="error-dia" aria-invalid="${!!error}" value="${esc(fechaDia(fecha))}" ${dis?'disabled':''}>
+  ${dis?'':`<button type="button" id="abrir-fecha" aria-label="Abrir calendario" title="Abrir calendario"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg></button><input type="date" id="calendario-jornada" tabindex="-1" aria-hidden="true" value="${isoJornada(fecha)}">`}
+ </div><small id="error-dia" role="status" ${error?'':'hidden'}>Escriba una fecha válida en formato dd/mm/aaaa.</small></div>`;
+}
+function editarFecha(el,event){
+ let s=el.value.trim();
+ if(/^\d{8}$/.test(s))s=s.replace(/^(\d\d)(\d\d)(\d{4})$/,'$1/$2/$3');
+ if(event.inputType==='insertText'&&/^\d\d(?:\/\d\d)?\d$/.test(s)&&el.selectionStart===el.value.length)s=s.slice(0,-1)+'/'+s.slice(-1);
+ const iso=isoJornada(s);
+ if(iso)s=fechaDia(iso);
+ if(el.value!==s)el.value=s;
+ const calendario=$('#calendario-jornada');
+ if(calendario)calendario.value=iso;
+ const mal=!!s&&!iso&&(s.length>=10||event.type==='focusout');
+ el.setAttribute('aria-invalid',String(mal));$('#error-dia').hidden=!mal;
+ return iso||s;
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#abrir-fecha'))return;
+ const calendario=$('#calendario-jornada');
+ try{calendario.showPicker()}catch{$('#dia-jornada').focus()}
+});
+document.addEventListener('focusout',e=>{if(e.target.id==='dia-jornada')editarFecha(e.target,e)});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='calendario-jornada')return;
+ const entrada=$('#dia-jornada');
+ entrada.value=fechaDia(e.target.value);
+ entrada.dispatchEvent(new Event('input',{bubbles:true}));
+});
 const nombreArchivo = s => String(s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim();
 
 /* ---------- Estado ---------- */
@@ -184,7 +226,7 @@ function avance(a) {
 }
 function pendientes(a) {
   const p = [], d = a.datos, av = avance(a);
-  if (!d.fecha) p.push({ t: 'Falta la fecha de la jornada', g: 1 });
+  if (!isoJornada(d.fecha)) p.push({ t: d.fecha?'Revise la fecha de la jornada (dd/mm/aaaa)':'Falta la fecha de la jornada', g: 1 });
   if (!d.municipio) p.push({ t: 'Falta el municipio de la jornada', g: 1 });
   if (!d.tecnico) p.push({ t: 'Falta el nombre del técnico', g: 1 });
   if (!a.aportes.length) p.push({ t: 'No hay aportes registrados', g: 1 });
@@ -375,7 +417,7 @@ async function asambleaDesdeExcel(buf, nombre) {
   if (!esp) throw new Error('la hoja Datos no dice qué asamblea es');
   const a = nuevaAsamblea(esp); a.id = 'excel-' + esp.c; a.origen = 'Excel: ' + nombre; a.legado=true;
   const fx = dt[6] ? dt[6][1] : '', esSerie = typeof fx === 'number' && fx > 30000 && fx < 80000;
-  const fecha = esSerie ? new Date(Date.UTC(1899, 11, 30) + Math.round(fx) * 86400000).toISOString().slice(0, 10) : (/^\d{4}-\d{2}-\d{2}$/.test(v(6)) ? v(6) : '');
+  const fecha = esSerie ? new Date(Date.UTC(1899, 11, 30) + Math.round(fx) * 86400000).toISOString().slice(0, 10) : isoJornada(v(6));
   Object.assign(a.datos, { municipio: v(5), fecha, delegado: v(7), experto: v(8), tecnico: v(9), asistentes: v(10), mujeres: v(11), jovenes: v(12), nOrgs: v(13), orgs: v(14), nMesas: v(15), ejesJuntos: v(16), observaciones: [v(17), !fecha && v(6) ? 'Fecha anotada en el Excel: ' + v(6) + '.' : ''].filter(Boolean).join(' ') });
   a.evidencias.relatoria.ok = v(20) === 'Sí'; a.evidencias.asistencia.ok = v(21) === 'Sí'; a.evidencias.autorizaciones.ok = v(22) === 'Sí'; a.evidencias.fotos.ok = v(23) === 'Sí';
   mz.slice(1).forEach(f => {
@@ -554,7 +596,7 @@ function vRegistrar(a) {
 const sinAsamblea = t => `<div class="titulo-vista"><h1>${t}</h1></div><div class="hoja"><p>${S.rol===EXP?'En Bandeja, importe el JSON que descargó el técnico desde Entrega.':S.rol===COM?'Consulte los registros desde Seguimiento.':'Primero abra o empiece una asamblea.'}</p><div class="fila" style="margin-top:10px"><button class="btn principal" data-a="ir" data-v="inicio">${S.rol===EXP?'Ir a la bandeja':S.rol===COM?'Ir al inicio':'Ir a Mis asambleas'}</button></div></div>`;
 function pDatos(a, dis) {
   const d = a.datos, o = { dis };
-  return `<div class="hoja"><h2>Datos de la jornada</h2><div class="tres">${campo('Municipio', 'datos.municipio', d.municipio, o)}${campo('Lugar de realización', 'datos.lugar', d.lugar, o)}${campo('Fecha', 'datos.fecha', d.fecha, { dis, tipo: 'date' })}${campo('Hora de inicio', 'datos.horaInicio', d.horaInicio, { dis, tipo: 'time' })}${campo('Hora de finalización', 'datos.horaFin', d.horaFin, { dis, tipo: 'time' })}${a.tipo === 'Asamblea territorial' ? campo('Encuentro macrorregional al que va', 'region', a.region, { dis, ops: D.espacios.filter(e => e.t !== 'Asamblea territorial').map(e => e.n), vacio: 'Por definir' }) : ''}</div></div>
+  return `<div class="hoja"><h2>Datos de la jornada</h2><div class="tres">${campo('Municipio', 'datos.municipio', d.municipio, o)}${campo('Lugar de realización', 'datos.lugar', d.lugar, o)}${fechaRegistro(d.fecha,dis)}${campo('Hora de inicio', 'datos.horaInicio', d.horaInicio, { dis, tipo: 'time' })}${campo('Hora de finalización', 'datos.horaFin', d.horaFin, { dis, tipo: 'time' })}${a.tipo === 'Asamblea territorial' ? campo('Encuentro macrorregional al que va', 'region', a.region, { dis, ops: D.espacios.filter(e => e.t !== 'Asamblea territorial').map(e => e.n), vacio: 'Por definir' }) : ''}</div></div>
   <div class="hoja"><h2>Equipo</h2><div class="tres">${campo('Delegado del Espacio Nacional de Consulta Previa', 'datos.delegado', d.delegado, o)}${campo('Experto asesor', 'datos.experto', d.experto, o)}${campo('Técnico', 'datos.tecnico', d.tecnico, o)}${campo('Persona que elabora la relatoría', 'datos.elabora', d.elabora, o)}${campo('Teléfono de contacto', 'datos.telefono', d.telefono, { dis, tipo: 'tel' })}</div></div>
   <div class="hoja"><h2>Participación</h2><div class="cuatro">${campo('Asistentes, según el listado', 'datos.asistentes', d.asistentes, { dis, tipo: 'number' })}${campo('De ellos, mujeres', 'datos.mujeres', d.mujeres, { dis, tipo: 'number' })}${campo('De ellos, jóvenes', 'datos.jovenes', d.jovenes, { dis, tipo: 'number' })}${campo('Mesas de trabajo conformadas', 'datos.nMesas', d.nMesas, { dis, tipo: 'number' })}${campo('Consejos comunitarios y organizaciones presentes (número)', 'datos.nOrgs', d.nOrgs, { dis, tipo: 'number' })}${campo('Ejes que se trabajaron juntos en una misma mesa, si los hubo', 'datos.ejesJuntos', d.ejesJuntos, { dis, cl: 'todo', ph: 'Por ejemplo: ejes 1 y 6' })}${S.rol === EXP && d.orgs ? campo('Nombres de los consejos comunitarios y demás formas organizativas presentes', 'datos.orgs', d.orgs, { dis: true, area: 1, cl: 'todo' }) : ''}</div></div>
   <div class="fila" style="margin-top:14px"><button class="btn principal" data-a="paso" data-p="apertura">Seguir con la apertura</button></div>`;
@@ -928,7 +970,7 @@ const ACC = {
   recargar:()=>location.reload(),
   'ir-cierre':()=>{UI.asesorPaso=3},
   relatoria:()=>{descargarProducto(A(),'docx');return false},
-  'relatoria-imp':()=>{imprimir('<p><b>'+esc(encabezado(A()))+'</b></p>'+relatoriaHtml(A()));return false},
+  'relatoria-imp':()=>{imprimir('<article class="documento-papel"><p>'+esc(encabezado(A()))+'</p>'+relatoriaHtml(A())+'</article>');return false},
   matriz:()=>{descargarProducto(A(),'xlsx');return false},
 
   consolidada: () => { exportarConsolidada(); return false; },
@@ -983,7 +1025,7 @@ function alCambiar(ev) {
     return refrescarPanel(panel.filtro);
   }
   const el = ev.target, r = el.dataset && el.dataset.b; if (!r) return;
-  const v = el.type === 'checkbox' ? el.checked : el.value;
+  const v = r==='datos.fecha'?editarFecha(el,ev):el.type === 'checkbox' ? el.checked : el.value;
   if(PERFIL&&r==='S.rol')return;
   if(r.startsWith('S.')){if(r==='S.rol' && S.rol!==v){acceso=destino='';UI.editando=UI.revSel=null;S.rol=v;if(v===EXP)prepararAsesor(A());guardar();pintar();return}ponerRuta(S,r.slice(2),v);guardar()}
   else if (r.startsWith('B.')) {

@@ -35,12 +35,10 @@ h1{font-size:clamp(41px,4.5vw,64px);letter-spacing:-.049em;margin:12px 0 14px}
 .intro p{font-size:19px;max-width:425px;line-height:1.46}
 .perfiles{display:flex;gap:10px;margin:18px 0 16px;max-width:490px}
 .perfiles button{flex:1}
-.perfiles button,#equipo,#paquete{height:49px}
+.perfiles button,#paquete{height:49px}
 #distribucion{max-width:490px;margin-top:16px}
 #distribucion label{display:block;font-weight:650;font-size:16px;margin-bottom:6px}
-.selector{display:grid;grid-template-columns: minmax(140px,2fr) 3fr;gap:10px}
-#equipo{width:100%;padding:0 10px;border-radius:8px;background:var(--hoja);border:1.5px solid #799387;color:var(--pino);font:inherit;cursor:pointer}
-#equipo:focus-visible{outline:3px solid #b95b00;outline-offset:3px}
+.selector{display:grid;grid-template-columns: 1fr 1fr;gap:10px}
 #paquete{font-size:16px;line-height:1.2;text-align:center;padding:8px}
 #paquete[aria-disabled=true]{background:#e4e3d9;color:#525f57;cursor:not-allowed}
 #resumen{display:block;font-size:14px;color:#395449;line-height:1.4;margin-top:10px;overflow-wrap:anywhere}
@@ -85,7 +83,7 @@ body{font-size:16px}.wrap{width:90%}.marca{font-size:22px;gap:7px}.marca svg{wid
 .hero .wrap{padding:22px 0 24px}.foto{position:relative;inset:auto;clip-path:none;height:clamp(122px,38vw,218px)}.foto span{font-size:12px;bottom:10px}
 .intro{width:100%}.perfiles,#distribucion{max-width:none}
 .selector{grid-template-columns:1fr}
-#equipo,#paquete{height:46px}
+#paquete{height:46px}
 #resumen{font-size:14px}.intro p{max-width:none;font-size:16px}.etiqueta{font-size:11px}h1{font-size:clamp(37px,10.7vw,55px);margin:6px 0 8px}
 .perfiles{margin-top:15px}.perfiles button{padding:10px 6px;gap:6px}
 .ruta{display:flex;flex-direction:column;gap:25px;padding:20px 0 36px}
@@ -111,13 +109,12 @@ html{scroll-padding-top:16px}
 #progreso progress{height:8px;accent-color:var(--agua);flex:1;min-width:0}
 #progreso span{white-space:nowrap}
 #abrir{display:flex;max-width:400px;margin-top:20px}
-#equipo{min-width:0}
 #inicio-descarga{overflow-wrap:anywhere}
 #guardar[hidden],#abrir[hidden]{display:none}
 #uso{font-size:15px;margin-top:10px}
 @media(max-width:740px){.contenido{order:2;width:100%;margin:0}#progreso{width:100%;margin:0}.atajos button{min-width:38px}.intro h1{font-size:clamp(34px,10vw,50px)}}
 @media(max-width:380px){header .wrap{flex-wrap:wrap;padding:8px 0}}
-</style>
+#online{color:var(--pino);background:white;border:1px solid #91a79b;font-size:16px;text-align:center;line-height:1.2}#online:hover{background:#e8efe8}</style>
 </head>
 <body id="top">
 <header><div class="wrap">
@@ -126,7 +123,7 @@ html{scroll-padding-top:16px}
 <button id="guardar" aria-label="Guardar la guía interactiva sin conexión" title="Guardar la guía interactiva sin conexión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 13v7h16v-7"/></svg><span>Guardar solo el tutorial</span></button></nav>
 </div></header>
 <main>
-<div class="hero"><div class="foto"><img id="foto" alt=""><span>Chocó · 52 aportes</span></div>
+<div class="hero"><div class="foto"><img id="foto" alt=""><span>34 asambleas · 5 encuentros</span></div>
 <div class="wrap"><div class="intro"><div class="etiqueta" id="etiqueta">Piloto · Solo datos ficticios</div>
 <h1 id="portada"></h1>
 <p id="bajada"></p>
@@ -134,11 +131,10 @@ html{scroll-padding-top:16px}
 <button data-rol="tecnico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5H4v16h16v-9M8 16l1-4L19 2l3 3-10 10zM16 5l3 3"/></svg>Técnico</button>
 <button data-rol="asesor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/><path d="m8.5 13 2.5 2.5 5-5"/></svg>Asesor</button></div>
 <div id="distribucion">
-<label for="equipo">Equipo asignado</label>
+
 <div class="selector">
-<select id="equipo" aria-describedby="resumen" autocomplete="off"><option value="">Elegir equipo</option></select>
 <a class="accion" id="paquete" aria-disabled="true" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/></svg>Descargar carpeta USB</a>
-</div>
+<a class="accion" id="online" target="_blank" rel="noopener" hidden></a></div>
 <small id="resumen" aria-live="polite"></small>
 <span id="inicio-descarga" role="status"></span>
 </div>
@@ -157,13 +153,13 @@ html{scroll-padding-top:16px}
 <div class="nota"><b>Recuerde</b><p id="aviso"></p></div></aside>
 </div>
 <section id="ayuda"><div class="wrap"><h2>Preguntas frecuentes</h2><div class="details">
-<details><summary>¿Qué incluye la descarga del aplicativo?</summary><div class="cuerpo">El ZIP contiene una carpeta con Inicio.html, el tutorial, su aplicación y la guía en PDF. El técnico también recibe el ejercicio inicial de 52 aportes del Chocó. El asesor debe recibir la entrega del técnico. La dirección del servidor ya está configurada. Coordinación le entregará su clave de forma privada para sincronizar.</div></details>
+<details><summary>¿Qué incluye la descarga del aplicativo?</summary><div class="cuerpo">El ZIP contiene una carpeta con Inicio.html, el tutorial, su aplicación y la guía en PDF. El técnico selecciona la asamblea o el encuentro en Mis asambleas. El asesor verifica el territorio al recibir la entrega. La dirección del servidor ya está configurada. Coordinación le entregará su clave de forma privada para sincronizar.</div></details>
 <details><summary>¿Se guarda el avance en la USB?</summary><div class="cuerpo">El avance se guarda en el navegador del computador donde se trabaja. La USB de distribución lleva la aplicación y el tutorial. Use <b>Descargar copia</b> para guardar un respaldo privado en otro lugar seguro. Conserve su clave por separado. Al volver la conexión, siga las instrucciones de sincronización de su perfil.</div></details>
 <details><summary>¿Puedo trabajar sin internet?</summary><div class="cuerpo">Sí. Si descarga desde la web, hágalo antes de desconectarse. Si ya recibió la carpeta por USB, cópiela a Documentos. Abra siempre el mismo archivo HTML en el mismo perfil del navegador. El registro, la entrega por JSON y la revisión funcionan sin red. Para sincronizar y recibir constancias necesita internet y su clave.</div></details>
 <details><summary>¿Qué pasa si ya empecé en la web?</summary><div class="cuerpo">La web y el archivo local guardan copias independientes. Continúe donde empezó. Antes de cambiar de computador o de carpeta, descargue un respaldo privado. No borre los datos del navegador.</div></details>
-<details><summary>¿Qué hago si mi equipo o la versión no coincide?</summary><div class="cuerpo">Detenga la importación. Confirme con su pareja el número de equipo, el territorio y la versión. El asesor recibe el archivo terminado en <b>_Entrega.json</b>. El archivo <b>_Inicial.json</b> es solo para el técnico. Si falta una clave, solicítela a coordinación.</div></details>
+<details><summary>¿Qué hago si el territorio o la versión no coinciden?</summary><div class="cuerpo">Detenga la importación. Confirme con el técnico el territorio, la fecha y la versión. El asesor recibe el archivo terminado en <b>_Entrega.json</b>. Si ya tiene un registro, continúe desde Mis asambleas. Si falta una clave, solicítela a coordinación.</div></details>
 <details><summary>¿Por qué todavía no aparece la ficha en la Comisión?</summary><div class="cuerpo">R1 es la entrega del técnico y C1 es un cierre local. Con internet, el asesor debe sincronizar hasta ver F1 y luego enviar la ficha. Si la Comisión ya tiene F1, comprueben el recibo de la ficha v1 y pulsen <b>Actualizar ahora</b> en el panel.</div></details>
-<details><summary>¿Cómo guardo esta guía y reporto una dificultad?</summary><div class="cuerpo">La carpeta incluye el tutorial en Inicio.html y la guía en PDF. Si encuentra una dificultad, conserve su copia e informe equipo, perfil, paso y mensaje a coordinación. Use datos ficticios y mantenga su clave en privado.</div></details>
+<details><summary>¿Cómo guardo esta guía y reporto una dificultad?</summary><div class="cuerpo">La carpeta incluye el tutorial en Inicio.html y la guía en PDF. Si encuentra una dificultad, conserve su copia e informe territorio, perfil, paso y mensaje a coordinación. Use datos ficticios y mantenga su clave en privado.</div></details>
 </div></div></section>
 </main>
 <footer><div class="wrap"><span>Comisión Segunda · ENCP &nbsp; / &nbsp; Cuaderno 1.0</span><a href="#top">Volver arriba ↑</a></div></footer>
@@ -172,15 +168,10 @@ html{scroll-padding-top:16px}
 const guias={{datos}};
 const distribucion={{descargas}};
 const el=id=>document.getElementById(id);
-const selector=el('equipo');
 const local=distribucion.local;
-const portatil=Object.keys(distribucion.archivos).length>0;
+const portatil=!!distribucion.archivo;
 const fijo=Object.keys(guias).length===1;
 const inicial=document.documentElement.dataset.perfil;
-const equipoPrevio=new URLSearchParams(location.search).get('equipo');
-for(const n of distribucion.equipos)selector.add(new Option('Equipo '+n,n));
-if(local)selector.value=distribucion.equipos[0];
-else if(distribucion.equipos.includes(equipoPrevio))selector.value=equipoPrevio;
 document.querySelector('.perfiles').hidden=fijo;
 el('guardar').hidden=fijo;
 el('distribucion').hidden=local;
@@ -188,67 +179,53 @@ el('abrir').hidden=!local;
 let descargaLocal;
 function actualizarDescarga(){
  const rol=document.documentElement.dataset.perfil;
- const n=selector.value;
  const a=el('paquete');
  const nombre=guias[rol].nombre;
  const archivo=rol[0].toUpperCase()+rol.slice(1);
- const carpeta=archivo+'-Equipo-'+(n||'XX');
- const lista=distribucion.equipos.includes(n);
- const disponible=lista&&(portatil||navigator.onLine);
- el('directorio').textContent=lista?carpeta:'Contenido de la carpeta';
- const items=[['Inicio.html','Tutorial y acceso al aplicativo'],[carpeta+'.html','Aplicación sin conexión'],['Guia-'+archivo+'.pdf','Guía para imprimir']];
- if(rol==='tecnico')items.push(['Equipo-'+(n||'XX')+'_Choco_Inicial.json','Ejercicio inicial del Chocó']);
+ const carpeta='Cuaderno-'+archivo;
+ const disponible=portatil||navigator.onLine;
+ el('directorio').textContent=carpeta;
+ const items=[['Inicio.html','Tutorial y acceso al aplicativo'],[archivo+'.html','Aplicación sin conexión'],['Guia-'+archivo+'.pdf','Guía para imprimir']];
  el('archivos').replaceChildren();
- for(const [archivo,uso] of items){
+ for(const [f,uso] of items){
   const li=document.createElement('li'), nota=document.createElement('small');
-  nota.textContent=uso;li.append(archivo,nota);el('archivos').append(li);
+  nota.textContent=uso;li.append(f,nota);el('archivos').append(li);
  }
- el('uso').textContent=local?'Use esta copia desde Documentos. Mantenga la misma ruta y el mismo perfil de navegador.':'El avance se guarda en el navegador de su computador. Guarde también un respaldo privado.';
+ el('uso').textContent=local?'Trabaje desde Documentos en el mismo navegador. Guarde una copia privada antes de cambiar de carpeta.':'La web y el archivo local guardan el avance por separado. Continúe siempre donde empezó.';
  if(local){
-  el('etiqueta').textContent='Equipo '+n+' · Solo datos ficticios';
-  el('abrir').href=carpeta+'.html';
-  el('abrir').textContent='Abrir '+nombre+' · Equipo '+n+' ↗';
+  el('abrir').href=archivo+'.html';
+  el('abrir').textContent='Abrir '+nombre+' ↗';
   return;
  }
- if(descargaLocal){URL.revokeObjectURL(descargaLocal);descargaLocal=null}
+ const web=el('online');
+ web.hidden=!navigator.onLine;
+ web.href=distribucion.origen+'/'+rol;
+ web.textContent='Abrir '+nombre+' en línea ↗';
  el('inicio-descarga').textContent='';
  a.setAttribute('aria-disabled',String(!disponible));
  a.removeAttribute('href');
  a.removeAttribute('download');
- a.setAttribute('aria-label','Descargar carpeta USB de '+nombre+(lista?' del equipo '+n:''));
  if(disponible){
-  if(portatil){
-   const datos=Uint8Array.from(atob(distribucion.archivos[n]),c=>c.charCodeAt(0));
+  if(portatil&&!descargaLocal){
+   const datos=Uint8Array.from(atob(distribucion.archivo),c=>c.charCodeAt(0));
    descargaLocal=URL.createObjectURL(new Blob([datos],{type:'application/zip'}));
-   a.href=descargaLocal;
-  }else a.href=distribucion.origen+'/piloto-equipo-'+n+'/descargar/'+rol+'.zip';
+  }
+  a.href=portatil?descargaLocal:distribucion.origen+'/descargar/'+rol+'.zip';
   a.download=carpeta+'.zip';
  }
- el('resumen').textContent=!distribucion.equipos.length?'No hay equipos disponibles. Consulte con coordinación.':
-  !portatil&&!navigator.onLine?'Conéctese para descargar. Si ya extrajo la carpeta, abra Inicio.html desde Documentos.':
-  !lista?'El técnico y el asesor deben elegir el mismo número. Cada uno descarga su propia carpeta.':
-  carpeta+'.zip · Incluye la aplicación, el tutorial y el PDF'+(rol==='tecnico'?' más el ejercicio inicial.':'.');
+ el('resumen').textContent=disponible?carpeta+'.zip · Aplicación, tutorial y guía PDF.':'Conéctese para descargar o abra Inicio.html en la carpeta que ya extrajo.';
 }
 el('paquete').onclick=()=>{
  if(!el('paquete').hasAttribute('href'))return;
  el('inicio-descarga').textContent='Busque '+el('paquete').download+' en Descargas. Elija «Extraer todo» y siga el primer paso del tutorial.';
 };
 for(const evento of ['online','offline','pageshow'])window.addEventListener(evento,actualizarDescarga);
-selector.onchange=()=>{
- actualizarDescarga();
- mostrarNumero();
-};
-function mostrarNumero(){
- for(const b of el('pasos').querySelectorAll('[data-archivo]')){
-  b.textContent=b.dataset.archivo.replaceAll('XX',selector.value||'XX');
- }
-}
 function perfil(rol){
  const g=guias[rol];
- document.title='Cuaderno · '+g.nombre+(local?' · Equipo '+selector.value:' · Tutorial y USB');
+ document.title='Cuaderno · '+g.nombre+' · Tutorial y USB';
  el('portada').textContent='Cuaderno del '+g.nombre.toLowerCase();
  el('bajada').textContent=local?'Copie la carpeta completa de la USB a Documentos y abra Inicio.html desde esa copia antes de comenzar.':
-   rol==='tecnico'?'Registre los aportes sin conexión y prepare la entrega para el asesor.':'Reciba el archivo del técnico, analice los siete ejes y envíe el cierre a la Comisión.';
+   rol==='tecnico'?'Elija su asamblea o encuentro, registre los aportes sin conexión y prepare la entrega al asesor.':'Reciba el archivo del técnico, analice los siete ejes y envíe el cierre a la Comisión.';
  if(portatil)el('etiqueta').textContent='Descarga sin internet · Piloto ficticio';
  document.documentElement.dataset.perfil=rol;
  document.querySelectorAll('[data-rol]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rol===rol)));
@@ -268,8 +245,8 @@ function perfil(rol){
   if(local&&i===0){
    titulo='Abra la copia de trabajo en su computador';
    const nombre=rol==='tecnico'?'Tecnico':'Asesor';
-   parrafos=['Copie la carpeta completa **'+nombre+'-Equipo-XX** de la USB a **Documentos**. Expulse la USB y vuelva a abrir **Inicio.html** desde Documentos.',
-    'Pulse **Abrir '+g.nombre+'** para iniciar **'+nombre+'-Equipo-XX.html** en una ventana normal de Chrome o Edge. Verifique su equipo. Si ya empezó la jornada, continúe desde el mismo archivo y navegador.'];
+   parrafos=['Copie la carpeta completa **Cuaderno-'+nombre+'** de la USB a **Documentos**. Expulse la USB y vuelva a abrir **Inicio.html** desde Documentos.',
+    'Pulse **Abrir '+g.nombre+'** para iniciar **'+nombre+'.html** en una ventana normal de Chrome o Edge. Verifique el territorio. Si ya empezó la jornada, continúe desde el mismo archivo y navegador.'];
   }
   const d=document.createElement('details');
   d.open=i===0;d.name="tutorial";
@@ -280,7 +257,7 @@ function perfil(rol){
   parrafos.forEach(texto=>{
    const p=document.createElement('p');
    texto.split('**').forEach((t,j)=>{
-    if(j%2){const b=document.createElement('b');b.textContent=t;if(t.includes('XX'))b.dataset.archivo=t;p.append(b)}
+    if(j%2){const b=document.createElement('b');b.textContent=t;p.append(b)}
     else p.append(t);
    });
    cuerpo.append(p);
@@ -299,7 +276,6 @@ function perfil(rol){
   }
   d.append(cuerpo);el('pasos').append(d);
  });
- mostrarNumero();
  actualizarDescarga();
 }
 function inicio(){
@@ -316,7 +292,6 @@ el('guardar').onclick=()=>{
  const copia=document.documentElement.cloneNode(true);
  copia.querySelector('#foto').removeAttribute('src');
  copia.querySelector('#pdf').removeAttribute('href');
- copia.querySelector('#equipo').length=1;
  copia.querySelector('#pasos').replaceChildren();
  copia.querySelector('#archivos').replaceChildren();
  copia.querySelector('#paquete').removeAttribute('href');
