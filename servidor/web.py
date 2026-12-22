@@ -113,12 +113,13 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
     inicializar(ruta, perfiles)
     comprobar_base(ruta)
     portada = (BASE / "servidor/inicio.html").read_text(encoding="utf8")
-    titulo = "Asambleas territoriales"
+    titulo = "Asambleas territoriales y encuentros macrorregionales"
     aviso = "El ensayo integrado del asesor siempre queda en su equipo."
     conexion = "La dirección ya está configurada. En Ajustes ingrese su clave personal para sincronizar."
     if prefijo:
+        etiqueta = "Chocó · Base separada" if equipo else "Base de ensayo separada"
         portada = (portada.replace('href="/', f'href="{prefijo}/').replace('src="/', f'src="{prefijo}/')
-                   .replace("Piloto de", "Chocó · Base separada · Piloto de"))
+                   .replace("Piloto de", f"{etiqueta} · Piloto de"))
     if equipo:
         titulo = "Archivo de prácticas anteriores · Equipo " + prefijo.rsplit("-", 1)[-1]
         aviso = "Conserve su copia. Para jornadas nuevas, abra la guía general."

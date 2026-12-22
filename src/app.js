@@ -532,7 +532,7 @@ function pintar() {
   if(PERFIL)vistas.splice(0,vistas.length,...vistasEquipo(a));
   $('#app').innerHTML = `<div class="marco">
     <header class="cab">
-      <div class="entidad"><b>Comisión Segunda</b><span>${PAREJA?'Equipo '+PAREJA.toUpperCase()+' · Práctica ficticia':PRACTICA?'Chocó · Ensayo '+(PRACTICA==='0161'?'0.16.1':'1.0'):WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
+      <div class="entidad"><b>Comisión Segunda</b><span>${PAREJA?'Equipo '+PAREJA.toUpperCase()+' · Práctica ficticia':PRACTICA?'Ensayo '+(PRACTICA==='0161'?'0.16.1':'1.0')+' · Solo datos ficticios':WEB_PILOTO?'Piloto · Solo datos ficticios':'Espacio Nacional de Consulta Previa'}</span></div>
       ${lista.length && !CENTRAL && !(EQUIPO==='Asesor'&&UI.vista==='inicio') && !(UI.vista==='ficha'&&S.rol===EXP) ? `<select id="sel-activa" aria-label="Asamblea en la que se trabaja">${lista.map(x => `<option value="${esc(x.id)}" ${x.id === S.activa ? 'selected' : ''}>${esc(x.espacio)} (${esc(x.codigo)})</option>`).join('')}</select>` : ''}
       ${ruta?menuRuta():''}<button class="rol-activo" title="Ver mi perfil de trabajo" data-a="perfil">${icono('equipo')}${esc(PERFIL?etiquetaPerfil():S.rol)}</button>
       <span class="estado-guardado" id="estado-guardado" role="status"></span>

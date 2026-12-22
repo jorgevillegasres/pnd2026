@@ -343,6 +343,7 @@ if __name__=='__main__':
             control.wait_for_selector('nav')
             assert control.evaluate('CLAVE') not in [clave,historico]
             assert control.evaluate('servidor()')==principal+'/piloto-100/v1'
+            assert control.locator('.entidad span').inner_text()=='Ensayo 1.0 · Solo datos ficticios'
             web.conectar(control,p.COMISION)
             assert p.actual(control)['f']==2
             print('Base y almacenamiento del ensayo separados del servicio principal y de 0.16.1 OK')
