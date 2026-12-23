@@ -1,7 +1,7 @@
 'use strict';
 /* Asambleas PND 2026-2030. Aplicación local: todo se guarda en este equipo y, si se elige, en un archivo de trabajo. */
 const D = JSON.parse(document.getElementById('datos').textContent);
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const WEB_PILOTO = !!document.querySelector('meta[name="cuaderno-web"]') && /^https?:$/.test(location.protocol);
 const PRACTICA=document.querySelector('meta[name="cuaderno-practica"]')?.content||'';
 const RUTA_PRACTICA=PRACTICA?'/piloto-'+PRACTICA:'';
@@ -404,6 +404,7 @@ function hojaDatos(a) {
 const consolidadas = () => vigentes().sort((x,y)=>x.espacio.localeCompare(y.espacio));
 
 function exportarConsolidada() {
+  if(CENTRAL)return libroComision();
   const as = consolidadas(); if (!as.length) return avisar('Todavía no hay relatorías consolidadas para llevar a la matriz.');
   const filas = [COLUMNAS]; as.forEach(a => aportesOrdenados(a).forEach(x => filas.push(filaMatriz(a, x))));
   const control = [['Asamblea o encuentro', 'Código', 'Estado', 'Fecha', 'Aportes', 'Ejes con respuestas', 'Evidencias recibidas', 'Última actualización','Versión','Recibo']];
@@ -717,7 +718,7 @@ function vRevisar(a) {
   return `<div class="titulo-vista"><h1>${esc(a.espacio)} · ${S.rol===TEC?'Entrega':'Revisión'}</h1>${enlaceFT(a)}</div>${etapa(a)}${normal(a)?'<button class="btn" data-a="ir" data-v="registrar">Ver registro</button>':paquete(a)}`;
 }
 
-const filtrosPanel = CENTRAL?{todos:'Todos los espacios',revisada:'Cierre confirmado',falta:'Sin cierre confirmado',ejes:'Ejes sin respuesta',evidencia:'Evidencias pendientes'}:{
+const filtrosPanel = CENTRAL?{todos:'Todos los espacios',ficha:'Ficha por entregar',disenso:'Con disenso',pendiente:'Concertación pendiente',revisada:'Cierre confirmado',falta:'Sin cierre confirmado',ejes:'Ejes sin respuesta',evidencia:'Evidencias pendientes'}:{
   todos: 'Todos los estados', borrador: 'En registro', consolidada: 'En trámite',
   revisada: 'Confirmados', falta: 'Sin registro', ejes: 'Ejes sin respuesta', evidencia: 'Evidencias pendientes'
 };
@@ -726,11 +727,14 @@ const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 
 function filasPanel() {
   const visibles = panel.filas.filter(({ e, a, v }) => {
-    const coincide = normalizar([e.n, e.c, a?.datos.tecnico,...(CENTRAL&&a?a.aportes.flatMap(x=>[x.municipio,x.lugar,x.poblacion]):[])].join(' ')).includes(normalizar(panel.texto.trim()));
+    const coincide = normalizar([e.n, e.c, a?.datos.tecnico, CENTRAL?a?.region:'',...(CENTRAL&&a?a.aportes.flatMap(x=>[x.municipio,x.lugar,x.poblacion]):[])].join(' ')).includes(normalizar(panel.texto.trim()));
     if (!coincide) return false;
     switch (panel.filtro) {
       case 'todos': return true;
       case 'falta': return !a;
+      case 'ficha': return a && territorial(a) && !fichaVigente(a);
+      case 'pendiente':
+      case 'disenso': return a && fichaVigente(a)?.apuestas.some(p=>p.acuerdo===(panel.filtro==='disenso'?'Con disenso':'Pendiente'));
       case 'ejes': return a && v.ejesCon < 7;
       case 'evidencia': return a && v.ev < 4;
       default: return a?.estado === panel.filtro;
@@ -749,7 +753,7 @@ function filasPanel() {
       const faltas = a ? pendientes(a).map(p => p.t) : [];
       return `<article class="fila-espacio">
         <div class="territorio"><span class="sigla">${esc(e.c)}</span><div><strong>${esc(e.n)}</strong>
-        ${a ? `<div class="nota">${esc([a.datos.tecnico, fechaDia(a.datos.fecha)].filter(Boolean).join(' · '))}</div>` : ''}</div></div>
+        ${a ? `<div class="nota">${esc([a.datos.tecnico, fechaDia(a.datos.fecha)].filter(Boolean).join(' · '))}</div>` : ''}${CENTRAL&&a?resumenTerritorio(a):''}</div></div>
         <span class="chip ${estado}">${etiqueta}</span>
         <span data-rotulo="Aportes">${v?.total ?? '—'}</span>
         <span data-rotulo="Ejes">${v ? v.ejesCon + '/7' : '—'}</span>
@@ -846,7 +850,7 @@ function directorioPanel(reg,filtro){
  return `  <section class="hoja" id="espacios">
     <div class="fila herramientas">
       <h2 id="titulo-directorio" tabindex="-1">Seguimiento por espacio</h2>
-      <input type="search" class="entrada" id="buscar-panel" placeholder="${CENTRAL?'Espacio, lugar o técnico':'Buscar espacio o técnico'}" aria-label="Buscar por espacio, código, comunidad o técnico" value="${esc(panel.texto)}">
+      <input type="search" class="entrada" id="buscar-panel" placeholder="${CENTRAL?'Espacio, región, lugar o técnico':'Buscar espacio o técnico'}" aria-label="Buscar por espacio, código, comunidad o técnico" value="${esc(panel.texto)}">
       <select class="entrada" id="filtro-panel" aria-label="Filtrar espacios">${Object.entries(filtrosPanel).map(([k,n]) => `<option value="${k}" ${panel.filtro === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
     </div>
     <div class="fila pendientes-panel">${filtro('ejes',reg.filter(a => avance(a).ejesCon < 7).length)}${filtro('evidencia',reg.filter(a => avance(a).ev < 4).length)}
@@ -1061,6 +1065,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'sel-activa') { UI.camino=[]; reiniciarFT(); S.activa = ev.target.value; UI.borrador = null; UI.editando = null; UI.revSel = null; if(S.rol===EXP){prepararAsesor(A());if(UI.vista==='revisar')window.scrollTo(0,0)}guardar(); pintar(); return; }
   if(ev.target.id==='restaurar-copia'){abrirArchivos([...ev.target.files],true);ev.target.value='';return}
   if (ev.target.id === 'entrada-archivos') { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) abrirArchivos(fs); return; }
+  if(CENTRAL&&ev.target.matches('.chk-lectura,#sel-encuentro'))return cambiarRegional(ev.target);
   if(ev.target.matches('.chk-lectura'))UI.lectura={enc:$('#sel-encuentro').value,ids:[...document.querySelectorAll('.chk-lectura:checked')].map(el=>el.value)};
   if (ev.target.id === 'sel-encuentro') { UI.lectura = { enc: ev.target.value }; pintar(); return; }
   if (ev.target.tagName === 'SELECT' || ev.target.type === 'checkbox') alCambiar(ev);

@@ -24,9 +24,9 @@ function descripcionAlcance(cons){
  const resto=D.espacios.length-n;
  return `Alcance · ${n===1?esc(D.espacios.find(e=>e.c===S.alcance[0])?.n):n+' espacios autorizados'}${resto?' · '+resto+' fuera de esta consulta':''}`;
 }
-const seccionesPanel={panorama:'Panorama',territorios:'Seguimiento territorial',aportes:'Explorar aportes',apuestas:'Apuestas estratégicas',encuentros:'Encuentros'};
+const seccionesPanel={panorama:'Panorama',territorios:'Seguimiento territorial',aportes:'Explorar aportes',ejes:'Análisis por ejes',apuestas:'Apuestas estratégicas',encuentros:'Encuentros',nacional:'Consolidación nacional'};
 function reiniciarLecturaPanel(){
- UI.lectura=null;
+ UI.lectura=null;UI.territoriosEje=null;
  UI.camino=[];UI.comparar=[];
  UI.busquedas={};
  panel.texto='';panel.filtro='todos';panel.pagina=0;
@@ -40,19 +40,11 @@ function panelComision(cons,porEje,max,breves,filtro){
  const datos=`<div class="cifras">${cifras.map(([ico,n,t])=>`<div class="cifra"><span class="medallon">${icono(ico)}</span><div><b>${listo?n:'—'}</b><span>${t}</span></div></div>`).join('')}</div>`;
  if(!listo)return cab+datos+`<section class="hoja cu-vacia"><h2>El panel espera su primera consulta</h2><p>Use «Conectar al servidor» con la clave de la Comisión. Aquí verá los cierres y fichas que puede consultar.</p><p class="nota">Para trabajar sin internet, abra el HTML local y consulte el servidor desde ese archivo antes de viajar.</p></section>`;
  if(s==='territorios')return cab+directorioPanel(cons,filtro);
- if(s==='encuentros')return cab+encuentroPanel(cons);
+ if(s==='encuentros')return cab+panelRegional(cons);
  if(s==='aportes'||s==='apuestas')return cab+explorador(cons,s);
- const fichas=cons.map(fichaVigente).filter(Boolean);
- return cab+datos+`<div class="graficos cu-panorama">
- <section class="hoja"><h2>Cierres visibles <span class="cantidad">${cons.length}</span></h2>
- ${cons.slice(0,4).map(a=>`<div class="cu-resumen"><div><strong>${esc(a.espacio)} · ${version(a)}</strong>
- <p class="nota">${a.aportes.length} aportes${fichaVigente(a)?' · Ficha v'+esc(fichaVigente(a).numero):aptaFT(a)?' · Sin ficha recibida':''}</p></div>
- <button class="btn chico" data-a="abrir" data-id="${esc(a.id)}">Abrir ${icono('seguir')}</button></div>`).join('')||'<p>Aún no hay cierres confirmados en el alcance de esta consulta.</p>'}
- <p class="nota">${fichas.length===1?'1 ficha recibida':fichas.length+' fichas recibidas'} · ${fichas.reduce((n,f)=>n+f.apuestas.length,0)} apuestas</p>
- <button class="btn chico" data-a="seccion" data-k="territorios">Ver seguimiento territorial</button></section>
- <section class="hoja"><h2>Aportes por eje <span class="cantidad">${total} intervenciones</span></h2><div class="barras">
- ${D.ejes.map((e,i)=>`<button class="barra" data-a="explorar-eje" data-eje="${e.n}" title="${esc(e.nombre)}"><span>${e.n}. ${breves[i]}</span><span class="pista"><span class="lleno" style="width:${porEje[i]/max*100}%"></span></span><strong>${porEje[i]}</strong></button>`).join('')}</div>
- <p class="nota">Seleccione un eje para leer sus aportes.</p></section></div>`;
+ if(s==='ejes')return cab+panelEjes(cons);
+ if(s==='nacional')return cab+panelNacional(cons);
+ return cab+panoramaNacional(cons,breves);
 }
 function detalleComision(a){
  const f=fichaVigente(a);
@@ -112,17 +104,22 @@ function explorador(as,k){
  <select class="entrada" id="cu-eje" aria-label="Filtrar por eje"><option value="">Todos los ejes</option>${D.ejes.map(e=>`<option value="${e.n}" ${fil.eje===String(e.n)?'selected':''}>${e.n} · ${esc(e.nombre)}</option>`).join('')}</select>
  ${global?`<select class="entrada" id="cu-espacio" aria-label="Filtrar por espacio"><option value="">Todos los espacios</option>${as.map(a=>`<option value="${esc(a.id)}" ${fil.espacio===a.id?'selected':''}>${esc(a.espacio)}</option>`).join('')}</select>`:''}
  <button class="btn chico" data-a="borrar-busqueda">Limpiar</button></div>
+ ${CENTRAL&&global?filtrosComision(fil,as,apuestas):''}
  ${apuestas?`<div id="cu-comparar">${comparacion()}</div>`:''}
  <div id="cu-hallazgos">${resultadosLectura()}</div></section>`;
 }
-function resultadosLectura(){
+function coincidenciasLectura(){
  const {fil,filas,apuestas,global}=indiceLectura,q=normalizar(fil.texto.trim());
- const base=filas.filter(r=>(!fil.espacio||fil.espacio===r.a.id)&&(!fil.eje||r.ejes.includes(fil.eje)));
+ const base=filas.filter(r=>(!CENTRAL||!global||coincideComision(r,fil))&&(!fil.espacio||fil.espacio===r.a.id)&&(!fil.eje||r.ejes.includes(fil.eje)));
  const exactas=q?base.filter(r=>normalizar(r.cod)===q):[];
  const lista=exactas.length?exactas:base.filter(r=>q?r.texto.includes(q):apuestas||r.x);
+ return {fil,filas,apuestas,global,q,base,exactas,lista};
+}
+function resultadosLectura(){
+ const {fil,apuestas,global,q,base,exactas,lista}=coincidenciasLectura();
  const n=lista.filter(r=>r.x).length,m=lista.length-n;
  const titulo=[!apuestas&&(n===1?'1 intervención':n+' intervenciones'),(m||apuestas)&&(m===1?'1 apuesta':m+' apuestas')].filter(Boolean).join(' · ');
- const estado=`<p class="nota" role="status" id="eq-resultados">${exactas.length?'Código exacto · ':''}${titulo}</p>`;
+ const estado=`${CENTRAL&&global?exportarFiltro(lista,apuestas):''}<p class="nota" role="status" id="eq-resultados">${exactas.length?'Código exacto · ':''}${titulo}</p>`;
  if(!lista.length)return estado+`<p>${base.length?'Sin coincidencias. Pruebe otra palabra o quite los filtros.':apuestas?'Sin fichas recibidas para esta selección.':'No hay registros en esta selección.'}</p>`;
  if(!global&&!q&&!fil.eje)return estado+D.ejes.map(e=>{
   const grupo=lista.filter(r=>r.ejes.includes(String(e.n)));
@@ -144,7 +141,7 @@ function filaLectura({a,x,p,f,cod,ejes}){
  const cab=`<span class="rotulo">${esc(a.espacio)} · ${version(a)} · ${esc(cod)} · Eje ${esc(ejes.join(', '))}</span>`;
  if(p)return `<article class="cu-fila cu-apuesta">${cab}<h3>${esc(p.titulo||'Apuesta estratégica')}</h3>
  <p>${esc(p.solicitud)}</p><div class="cu-par">${datoLectura('Meta de la ficha',p.meta)}${datoLectura('Origen y concertación',[p.legitimidad,p.acuerdo,p.disenso].filter(Boolean))}</div>
- <div class="fila">${indiceLectura.apuestas?`<button class="btn chico" data-a="comparar-apuesta" data-ref="${esc(claveComparacion(a,p))}" aria-pressed="${estaElegida(a,p)}">${estaElegida(a,p)?'Quitar de la comparación':'Comparar'}</button>`:''}${botonApuesta(a,f,p)}${origenesFT(a,p).map(x=>botonFuente(a,x)).join('')}</div></article>`;
+ <div class="fila">${CENTRAL&&indiceLectura.apuestas?botonIntegrar(a,f,p):''}${indiceLectura.apuestas?`<button class="btn chico" data-a="comparar-apuesta" data-ref="${esc(claveComparacion(a,p))}" aria-pressed="${estaElegida(a,p)}">${estaElegida(a,p)?'Quitar de la comparación':'Comparar'}</button>`:''}${botonApuesta(a,f,p)}${origenesFT(a,p).map(x=>botonFuente(a,x)).join('')}</div></article>`;
  const pares=esComplemento(x)?[principalDe(a,x)].filter(Boolean):hijosAporte(a,x);
  const refs=(f?.apuestas||[]).filter(b=>b.ids?.includes(x.id));
  return `<article class="cu-fila" data-codigo="${esc(cod)}">${cab}
@@ -155,11 +152,12 @@ function filaLectura({a,x,p,f,cod,ejes}){
 }
 function refrescarBusqueda(){
  const f=indiceLectura.fil;
+ if(CENTRAL&&indiceLectura.global)leerFiltrosComision(f);
  f.texto=$('#eq-comunidad').value;f.eje=$('#cu-eje').value;f.espacio=$('#cu-espacio')?.value||'';f.limite=24;
  $('#cu-hallazgos').innerHTML=resultadosLectura();
 }
 document.addEventListener('input',e=>{if(e.target.id==='eq-comunidad')refrescarBusqueda()});
-document.addEventListener('change',e=>{if(['cu-espacio','cu-eje'].includes(e.target.id))refrescarBusqueda()});
+document.addEventListener('change',e=>{if(['cu-espacio','cu-eje','pn-estado','pn-sector','pn-tipo','pn-vinculo'].includes(e.target.id))refrescarBusqueda()});
 function memorizarOrigen(){
  const retorno={vista:UI.vista,activa:S.activa,seccion:UI.seccion,ft:{...FT},y:window.scrollY,
   grupos:[...document.querySelectorAll('.cu-grupo[open]')].map(el=>el.dataset.grupo)};

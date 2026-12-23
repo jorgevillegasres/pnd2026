@@ -75,6 +75,12 @@ for equipo,nombre in perfiles.items():
     salida.parent.mkdir(parents=True,exist_ok=True)
     pagina = html.replace('__EQUIPO__',equipo).replace('__TITULO__',nombre+' · Cuaderno PND 2026–2030')
     pagina = pagina.replace('__EJEMPLO__',ejemplo if equipo=='Asesor' else '')
+    if equipo == 'Comision':
+        panel_js = '\n'.join((R / 'src' / f'{m}.js').read_text(encoding='utf8') for m in ('comision', 'nacional'))
+        panel_css = '\n'.join((R / 'src' / f'{m}.css').read_text(encoding='utf8') for m in ('comision', 'nacional'))
+        assert '</script' not in panel_js.lower()
+        pagina = pagina.replace('</style>', panel_css + '\n</style>', 1)
+        pagina = pagina.replace('cargar().then(', panel_js + '\ncargar().then(', 1)
     salida.write_text(pagina,encoding='utf8')
     print('Listo:',salida.name,len(pagina.encode('utf8')))
 
@@ -86,5 +92,5 @@ for perfil in ("Tecnico","Asesor","Comision"):
     for prefijo in ("/", "/descargar/"):
         indice = indice.replace('href="'+prefijo+perfil.lower()+'"', 'href="'+perfil+'.html"')
 indice = indice.replace("Descargar ", "Guardar copia de ").replace("la dirección de este sitio", "la dirección HTTPS del servidor que le entregó la coordinación")
-indice = indice.replace("Piloto de sincronización · 1.0.0", "Aplicaciones locales · 1.0.0")
+indice = indice.replace("Piloto de sincronización · 1.1.0", "Aplicaciones locales · 1.1.0")
 (destino/"Inicio.html").write_text(indice, encoding="utf8")

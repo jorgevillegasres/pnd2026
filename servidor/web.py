@@ -183,7 +183,7 @@ def crear_app(directorio, perfiles, origen, prefijo=""):
             exigir(metodo in ("GET", "HEAD"), "Método no permitido.", 405)
             if camino == "/salud":
                 comprobar_base(ruta)
-                return devolver(200, {"estado": "disponible", "version": "1.0.0"})
+                return devolver(200, {"estado": "disponible", "version": "1.1.0"})
             if camino in paginas:
                 cab.append(("Content-Security-Policy", politicas[camino]))
                 return devolver(200, paginas[camino], "text/html; charset=utf-8")

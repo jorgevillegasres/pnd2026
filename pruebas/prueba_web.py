@@ -18,6 +18,7 @@ from xml.etree import ElementTree as ET
 from openpyxl import load_workbook
 from playwright.sync_api import sync_playwright
 import prueba_flujo as p
+from prueba_comision import comprobar_panel
 from servidor.respaldo import copiar
 from servidor.servidor import revision_completa, originales
 
@@ -32,7 +33,7 @@ def iniciar(directorio, port):
             raise RuntimeError("El servidor de prueba se detuvo.")
         try:
             with urlopen(p.direccion + '/salud', timeout=1) as r:
-                if json.load(r)['version'] == '1.0.0':
+                if json.load(r)['version'] == '1.1.0':
                     return proceso
         except OSError:
             time.sleep(.1)
@@ -136,7 +137,10 @@ def probar_consulta(pg,com,f):
     p.accion(com,'volver-origen')
     com.click('.cu-tabs [data-k=encuentros]')
     com.check('.chk-lectura')
-    doc=p.bajar(com,'lectura-doc')[1].decode('utf8')
+    nombre,datos=p.bajar(com,'lectura-doc')
+    assert nombre.endswith('.docx')
+    with zipfile.ZipFile(io.BytesIO(datos)) as z:
+        doc=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
     recibo=p.estado(com)['fichasRecibidas'][0]['ficha']['reciboFicha']
     assert all(v in doc for v in [f['recibo'],recibo,'CHO-P004','CHO-P4.2-02','CHO-P4.2-01','temporada'])
     assert all(x['cod'] in doc for x in f['aportes'])
@@ -345,6 +349,7 @@ if __name__=='__main__':
             conectar(com,p.COMISION)
             assert p.actual(com)['recibo']==recibo
             print("Recuperación en otra base después del reinicio OK")
+            comprobar_panel(com)
         finally:
             server.terminate()
             server.wait()

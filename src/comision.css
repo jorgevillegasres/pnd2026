@@ -1,0 +1,56 @@
+/* Comisión · comparaciones y hojas de trabajo */
+.pn-strip,.pn-line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pn-strip{padding:14px 18px;border:1px solid var(--regla);border-radius:var(--radio-g);background:var(--papel);margin:0 0 18px;color:var(--nav)}
+.pn-strip .fila,.pn-filtros{gap:8px}
+.pn-strip .nota{margin:3px 0}
+.pn-filtros{margin:14px 0}
+.pn-micro{font-size:.85rem;color:var(--marca);overflow-wrap:anywhere;margin-top:5px}
+.pn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pn-grid article{border-top:4px solid var(--marca);padding:15px 0;overflow-wrap:anywhere}
+.pn-grid article:nth-child(even){border-color:#35658c}
+.pn-grid .btn,.pn-nacional .btn{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.pn-apuesta{padding:14px 0;overflow-wrap:anywhere}
+.pn-apuesta h3{font:700 1.45rem/1.2 Cambria,Georgia,serif;margin:8px 0}
+.pn-apuesta blockquote,.pn-region blockquote{border-left:3px solid var(--oro);margin:10px 0;padding-left:14px}
+.pn-estado{border-radius:6px;background:var(--suave);padding:12px;margin:12px 0}
+.pn-strip .btn.pn-alert,.pn-alert{color:#80350f;background:#fff0df}
+.pn-nacional details,.pn-apuesta details,.pn-region details,.pn-ejes details{border-top:1px solid var(--regla);padding:10px 0;margin:10px 0;overflow-wrap:anywhere}
+.pn-nacional summary,.pn-apuesta summary,.pn-region summary,.pn-ejes summary{cursor:pointer;color:var(--marca);font-weight:650}
+.pn-line select.entrada,.pn-region select.entrada{width:auto;max-width:100%}
+.pn-region select[multiple]{width:100%;min-height:165px}
+.pn-scroll{overflow:auto}
+.pn-chart{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;color:var(--nav);font-variant-numeric:tabular-nums}
+.pn-chart td,.pn-chart th{padding:9px 10px;border-bottom:1px solid var(--regla);text-align:right;background:var(--papel)}
+.pn-chart th:first-child{text-align:left;position:sticky;left:0;width:40%;min-width:198px}
+.pn-chart th button{border:none;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%;padding:0}
+.pn-chart td div{display:flex;gap:12px;align-items:center;min-width:120px}
+.pn-chart td div span{flex:1;height:12px;border-radius:4px;background:#edf1eb}
+.pn-chart td i{display:block;background:#137060;height:100%;border-radius:4px}
+.pn-chart td:nth-child(odd) i{background:#35658c}
+.pn-chart tr.pn-elegido>*{background:#fff2cb}
+.pn-chart tr.pn-elegido th{box-shadow:inset 4px 0 var(--oro)}
+.pn-chart tbody tr:hover>*{background:var(--suave)}
+.pn-chart tr:last-child>*,.pn-chart td:last-child{font-weight:700}
+.pn-chart thead tr th,.pn-chart tbody tr:last-child>*{background:var(--suave)}
+#pn-contraste{scroll-margin-top:95px}
+#pn-contraste>.pn-line{margin-bottom:18px}
+.pn-nacional .campo textarea{width:100%;resize:vertical}
+.pn-nacional .campo{min-width:0}
+.pn-nacional .cu-resumen,.pn-nacional+.hoja .cu-resumen{flex-wrap:wrap}
+.pn-nacional .pn-line h2,.pn-ejes .pn-line h2{margin:0}
+body[data-equipo=Comision] .cu-tabs button{flex:1 1 115px}
+body[data-equipo=Comision] .cu-tabs{align-items:stretch}
+@media(max-width:850px){
+ .pn-grid{grid-template-columns:1fr}
+ .pn-chart th:first-child{min-width:128px}
+ .pn-chart td,.pn-chart th{font-size:.83rem;padding:8px 5px}
+ .pn-chart td div{flex-direction:column-reverse;min-width:44px;gap:4px;align-items:flex-end}
+ .pn-chart td div span{flex:none;width:100%;height:6px}
+ .pn-region .chip,.pn-ejes .chip{white-space:normal}
+ body[data-equipo=Comision] .cu-tabs button{flex:1 1 135px}
+}
+.pn-region h3,.pn-nacional h3{margin:16px 0 10px}
+.pn-region h2,.pn-nacional h2{margin-bottom:10px}
+.pn-region p,.pn-nacional p,.pn-apuesta p{margin:8px 0 14px}
+.pn-strip .btn.pn-alert:hover{background:#fce2c5}
+.pn-region>.fila:last-child{margin-bottom:0}

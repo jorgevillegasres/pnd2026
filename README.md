@@ -1,4 +1,4 @@
-# Cuaderno 1.0.0 · Aplicaciones locales y piloto web
+# Cuaderno 1.1.0 · Aplicaciones locales y piloto web
 
 Aplicaciones para Técnico, Asesor y Comisión Segunda. Se conservan los tres HTML autónomos. El servidor ofrece la portada en /, las vistas en /tecnico, /asesor y /comision, las descargas en /descargar/tecnico, /descargar/asesor y /descargar/comision, el control de salud en /salud y la API en /v1.
 
@@ -13,6 +13,15 @@ Abra `dist/Equipos/Inicio.html` para elegir el perfil. Si continúa un trabajo d
 - **Asesor.** En **Después**, revise las demás propuestas de la misma pregunta. Pulse **Vincular** solo si la apuesta recoge esa voz. Para otras preguntas utilice la búsqueda por código. La selección conserva las propuestas independientes. Despliegue **Indicadores, metas y plazo** para precisar qué parte de la meta respalda cada código. Si retira una fuente, revise la meta antes de confirmar.
 - **Excel.** En **Consulta** filtre por código o tratamiento. La columna de apuestas refleja únicamente la ficha ya recibida del mismo cierre al generar el archivo. Si la ficha se entregó después, vuelva a descargar la matriz. **Matriz** conserva sus 24 columnas. En **Análisis guiado** se pueden desplegar las columnas opcionales vacías. Para continuar una revisión en otro equipo, utilice la entrega o la copia JSON.
 - **Comisión.** Compruebe la versión del cierre y el recibo de la ficha. Tras una corrección del cierre, la consulta deja de citar la ficha anterior hasta que se recibe la nueva.
+
+## Consolidación nacional en la Comisión
+
+1. En **Análisis por ejes**, compare las apuestas vigentes e integre las que comparten un problema. En **Consolidación nacional**, verifique cada testimonio adicional.
+2. Construya el borrador desde las fichas o formule manualmente. Redacte la medida común y precise qué componente respalda cada intervención adicional. La pregunta de decisión se puede personalizar.
+3. Adopte los indicadores por separado. Los pendientes llevan al campo correspondiente. Si el aporte y la ficha difieren, registre el criterio elegido. Indique quién verifica y, en porcentajes, defina el periodo y el criterio de cumplimiento.
+4. Revise la hoja de decisión y el soporte técnico antes de guardar. La validación local no acredita concertación. Descargue ambos documentos de la misma versión.
+
+Los borradores y las versiones nacionales se conservan en el navegador, separados por servidor y alcance. Actualice el panel antes de emitir documentos. Una fuente que cambia exige abrir una revisión. Las versiones antiguas mantienen su formato original. Conserve la misma ruta y el perfil de navegador al actualizar los HTML locales.
 
 ## Prácticas por parejas
 
@@ -60,7 +69,7 @@ En Comisión, revise el alcance y la fecha de la consulta. Cada clave tiene su p
 
 En **Explorar aportes**, pruebe con «parteras», seleccione la intervención CHO-P4.2-02 y siga el vínculo a CHO-P004. Use **Volver** para regresar con los filtros. En **Apuestas estratégicas** puede comparar dos fichas por sus propuestas, fuentes y preguntas. En **Encuentros** se pausa la actualización automática mientras selecciona territorios. Actualice antes de preparar la lectura y compruebe los recibos incluidos en el archivo.
 
-## Ensayo por internet de la versión 1.0.0
+## Ensayo por internet de la versión 1.1.0
 
 Para el piloto integral use `/piloto-100/` en los tres equipos. Su base y sus copias del navegador se mantienen separadas del servicio principal y de `/piloto-0161/`. Las descargas de cada piloto solo admiten la dirección de su propio espacio en Ajustes. Ambos pilotos comparten los permisos configurados en el servicio.
 
@@ -79,7 +88,7 @@ Para descargar el HTML de práctica use los enlaces de esa portada. En Ajustes e
 
    La carpeta de destino debe ser nueva y estar fuera del repositorio. El programa crea tres archivos individuales y un archivo reservado al administrador. Comparta con cada participante únicamente su clave por un canal privado. Reserve el archivo completo para el administrador. No lo pegue en chats, incidencias ni archivos del proyecto.
 3. En la primera aprobación, copie el contenido de `PND_ACCESOS.txt` en la variable secreta `PND_ACCESOS`. Render lo solicitará porque está declarada con `sync: false`. Para rotar claves en un servicio existente, actualice esa variable en el panel de Render. No incluya estos valores en Git. La aplicación usa el dominio de Render, sin dominio personalizado. Los cambios futuros requieren revisión manual.
-4. Una vez activo, abra /salud y compruebe la versión 1.0.0. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
+4. Una vez activo, abra /salud y compruebe la versión 1.1.0. Abra la portada HTTPS en cada equipo. En la versión web el servidor ya está configurado. En el HTML descargado escriba la dirección HTTPS del sitio sin /v1 y sin la ruta del rol. Introduzca la clave del perfil en Ajustes. La sesión se pierde al recargar o cerrar. La copia local permanece.
 5. Para contrastar el Blueprint con la CLI de Render en Windows puede instalarla con `winget install render.cli`, iniciar sesión con `render login` y ejecutar `render blueprints validate render.yaml`. La validación no activa el servicio.
 
 ## Recorrido entre tres equipos

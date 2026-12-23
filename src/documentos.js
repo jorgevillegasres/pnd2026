@@ -197,11 +197,12 @@ function wordNativo(a){
 }
 
 /* La lectura breve se deriva de la misma versión que la matriz de intercambio. */
-function consultaMatriz(asambleas){
+function consultaMatriz(asambleas,incluir=()=>true){
  const filas=[['Código','Momento','Voz de la comunidad','Tratamiento','Propuesta o complemento','Indicador','Meta y plazo','Origen de la meta','Códigos relacionados','Apuesta vinculada','Versión de ficha','Asamblea','Cierre']];
  for(const a of asambleas){
   const f=fichaVigente(a);
   for(const x of aportesOrdenados(a)){
+   if(!incluir(a,x))continue;
    const raiz=esComplemento(x)?principalDe(a,x):x;
    const relacion=raiz?[raiz,...hijosAporte(a,raiz)].filter(y=>y.id!==x.id).map(y=>y.cod).join(', '):'';
    const apuestas=f?.apuestas.filter(p=>p.ids?.includes(x.id)).map(p=>codApuesta(a,p.n)).join(', ');
@@ -287,7 +288,7 @@ function estilosMatriz(){
 function hojaXml(h){
  if(h.nombre==='Resumen')return xmlResumen(h);
  const consulta=h.nombre==='Consulta',matriz=h.nombre==='Matriz',guia=h.nombre==='Análisis guiado',datos=h.nombre==='Datos';
- const fija=consulta||guia||matriz||h.nombre==='Control';
+ const fija=h.fijar||consulta||guia||matriz||h.nombre==='Control';
  const clave=matriz?23:0;
  const estilo=(r,c)=>{
   if(datos)return [0,19].includes(r)?1:c===0?14:r===26?15:2;

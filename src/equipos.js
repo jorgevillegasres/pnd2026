@@ -109,12 +109,12 @@ function cabeceraComision(cons){
  return `<div class="titulo-vista"><div><span class="rotulo">Comisión Segunda</span><h1>Panel de control</h1>
  <p>${descripcionAlcance(cons)}</p></div>
  <div class="fila"><button class="btn principal" data-a="actualizar">${icono('nube')}${acceso?'Actualizar ahora':'Conectar al servidor'}</button>
- <button class="btn" data-a="consolidada" ${cons.length?'':'disabled'}>${icono('bajar')}Matriz consolidada</button></div></div>
+ <button class="btn" data-a="consolidada" ${cons.length?'':'disabled'}>${icono('bajar')}Matriz completa (${cons.reduce((n,a)=>n+a.aportes.length,0)})</button></div></div>
  <div class="eq-estado" role="status">${estadoPanel()}</div>`;
 }
 function estadoPanel(){
  return `<b>${ultimoError?'Consulta pendiente':acceso?'Conectado':S.ultimaConsulta?'Copia local':'Modo local'}</b> · ${S.ultimaConsulta?'Última actualización '+esc(fechaCorta(S.ultimaConsulta)):'Sin consulta al servidor'}.
- ${ultimoError?esc(ultimoError):acceso?'Se actualiza cada minuto en el panel. En Encuentros use «Actualizar ahora».':S.ultimaConsulta?'Está viendo la última copia recibida.':'Conecte la Comisión para recibir cierres. Los borradores y ensayos quedan fuera.'}`;
+ ${ultimoError?esc(ultimoError):acceso?'Se actualiza cada minuto en el panel. En Encuentros y Consolidación use «Actualizar ahora».':S.ultimaConsulta?'Está viendo la última copia recibida.':'Conecte la Comisión para recibir cierres. Los borradores y ensayos quedan fuera.'}`;
 }
 // La Comisión sólo conserva la instantánea autorizada. Un fallo de red no elimina la copia anterior.
 let consultandoPanel=false;
@@ -160,7 +160,7 @@ async function actualizarPanel(automatico=false){
  }finally{consultandoPanel=false}
 }
 if(CENTRAL){
- const refrescar=()=>{if(acceso&&UI.vista==='panel'&&!document.hidden&&!$('#dlg').open&&UI.seccion!=='encuentros'&&!['INPUT','SELECT'].includes(document.activeElement?.tagName))actualizarPanel(true)};
+ const refrescar=()=>{if(acceso&&UI.vista==='panel'&&!document.hidden&&!$('#dlg').open&&!['encuentros','nacional'].includes(UI.seccion)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))actualizarPanel(true)};
  setInterval(refrescar,60000);
  window.addEventListener('online',refrescar);
  document.addEventListener('visibilitychange',refrescar);
